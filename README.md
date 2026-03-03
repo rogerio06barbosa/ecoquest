@@ -119,9 +119,9 @@ Optionally, indicate an initial/tentative list of assumptions that you are doing
 
 1) Account Management
 
-    * User registration
+    * User registration [story1](docs/user-stories/story1.md)
 
-    * Login/logout
+    * Login/logout [story1](docs/user-stories/story1.md)
 
     * Profile editing
 
