@@ -1,7 +1,7 @@
-# 1st Story - Track Daily and Weekly Eco-Goals Progress
+# Track Daily and Weekly Eco-Goals Progress
 
 ## User Story
-As an eco-conscious user, I want to view my daily and weekly progress toward my point goals so that I can see how close I am to achieving them and stay motivated to do more sustainable tasks.
+> As an eco-conscious user, I want to view my daily and weekly progress toward my point goals so that I can see how close I am to achieving them and stay motivated to do more sustainable tasks.
 
 ## Acceptance Criteria (Gherkin)
 
