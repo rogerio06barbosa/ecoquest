@@ -145,9 +145,9 @@ Optionally, indicate an initial/tentative list of assumptions that you are doing
 
     * View sustainability statistics
 
-    * Receive reminders
+    * Receive reminders [story9](docs/user-stories/story9.md)
 
-    * Track streaks
+    * Track streaks [story8](docs/user-stories/story8.md)
 
 5) Administration (future scope)
 
