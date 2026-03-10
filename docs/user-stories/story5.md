@@ -1,24 +1,26 @@
-# 1st Story - Track Daily and Weekly Eco-Goals Progress
+# Log Completion of an Eco-Task
 
 ## User Story
-> As an eco-conscious user, I want to view my daily and weekly progress toward my point goals so that I can see how close I am to achieving them and stay motivated to do more sustainable tasks.
+> As an eco-conscious user, I want to mark a specific daily or weekly sustainability task as "complete" so that I can earn the associated eco-points and climb the leaderboard.
 
 ## Acceptance Criteria (Gherkin)
 
-Feature: **Track Eco-Goal Progress**
+Feature: **Complete an Eco-Task**
 
 ```gherkin
-Scenario: Viewing current active progress
-    Given the user has completed tasks worth 50 points today and 1240 points this week 
-    When they navigate to the Eco Points Dashboard 
-    Then the daily progress bar displays "50 / 250 pts"
-    And the weekly progress bar displays "1240 / 1500 pts"
+Scenario: Successfully completing a daily task
+    Given the user is viewing their active daily goals
+    When they select "Use a reusable cup"
+    And tap "Claim Points"
+    Then 20 points are added to their total
+    And the task visually moves to a "Completed" state
+    And a success message appears
 
-Scenario: User overachieves the weekly goal
-    Given the user's weekly goal is 1500 pts
-    When the user earns 1800 pts in Week 1
-    Then the progress UI should not break 
-    And it should display "Over achieved!" and show "1800 out of 1500"
+Scenario: Attempting to complete a task while offline
+    Given the user has no internet connection
+    When they tap "Claim Points" for a task
+    Then the app displays a toast message saying "Offline mode: Task saved. Points will sync when connection is restored"
+    And the task is saved locally on the device until the network returns
 ```
 
 ## UI Mockup
@@ -38,9 +40,11 @@ Scenario: User overachieves the weekly goal
 Must Have
 
 ## Effort
-5 points
+8 points
 
 ## Notes
-- User has a registered account and is logged in.
-- The system has predefined daily (e.g., 250 pts) and weekly (e.g., 1500 pts) targets.
-- Points from completed tasks are successfully synced to the user's profile.
+- A backend database of tasks exists with assigned point values (e.g., "Recycle a plastic bottle" = 10 pts).
+
+- The system can accurately timestamp task completions to count them toward the correct day/week.
+
+- This is the core interaction loop of the application. Without the ability to complete goals, the gamification and monitoring aspects cannot function.
