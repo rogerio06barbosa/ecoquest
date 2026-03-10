@@ -135,9 +135,9 @@ Optionally, indicate an initial/tentative list of assumptions that you are doing
 
 3) Gamification
 
-    * Earn points
+    * Earn points [story10](docs/user-stories/story10.md)
 
-    * View leaderboard
+    * View leaderboard [story11](docs/user-stories/story11.md)
 
     * Unlock achievements [story2](docs/user-stories/story2.md)
 
