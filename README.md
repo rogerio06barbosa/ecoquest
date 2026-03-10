@@ -123,7 +123,7 @@ Optionally, indicate an initial/tentative list of assumptions that you are doing
 
     * Login/logout [story1](docs/user-stories/story1.md)
 
-    * Profile editing
+    * Friend List [story3](docs/user-stories/story3.md)
 
 2) Goal Management
 
@@ -139,7 +139,7 @@ Optionally, indicate an initial/tentative list of assumptions that you are doing
 
     * View leaderboard
 
-    * Unlock achievements
+    * Unlock achievements [story2](docs/user-stories/story2.md)
 
 4) Monitoring & Feedback
 
