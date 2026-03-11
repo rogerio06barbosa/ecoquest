@@ -129,9 +129,9 @@ Optionally, indicate an initial/tentative list of assumptions that you are doing
 
     * View daily/weekly goals
 
-    * Complete a goal
+    * Complete a goal [story5](docs/user-stories/story5.md)
 
-    * Track progress
+    * Track progress [story4](docs/user-stories/story4.md)
 
 3) Gamification
 
