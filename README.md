@@ -117,13 +117,15 @@ Optionally, indicate an initial/tentative list of assumptions that you are doing
 
 #### The main categories of user stories include:
 
-1) Account Management
+1) Account Management & Onboarding
 
     * User registration [story1](docs/user-stories/story1.md)
 
     * Login/logout [story1](docs/user-stories/story1.md)
 
     * Friend List [story3](docs/user-stories/story3.md)
+
+    * User onboarding [story6](docs/user-stories/story6)
 
 2) Goal Management
 
@@ -153,7 +155,7 @@ Optionally, indicate an initial/tentative list of assumptions that you are doing
 
     * Create/edit sustainability tasks
 
-    * Monitor platform usage
+    * Monitor platform usage [story7](docs/user-stories/story7)
 <!-- 
 In this section you should describe all kinds of requirements for your module: functional and non-functional requirements.
 
@@ -194,7 +196,7 @@ Attributes: id\*, name\*, email\*, phone number, password\*[^1], profilePicture,
 
 "\*" marks a field as required.
 
-[^1]: For security reasons, no passowrd will be stored in plain text.
+[^1]: For security reasons, no password will be stored in plain text.
 
 [!NOTE] Some fields (such as the id) are generated and managed automatically.
 
