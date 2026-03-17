@@ -1,4 +1,4 @@
-# Track Daily and Weekly Eco-Goals Progress
+# 4<sup>th </sup> Story - Track Daily and Weekly Eco-Goals Progress
 
 ## User Story
 > As an eco-conscious user, I want to view my daily and weekly progress toward my point goals so that I can see how close I am to achieving them and stay motivated to do more sustainable tasks.

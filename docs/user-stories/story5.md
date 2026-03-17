@@ -1,4 +1,4 @@
-# Log Completion of an Eco-Task
+# 5<sup>th </sup> Story - Log Completion of an Eco-Task
 
 ## User Story
 > As an eco-conscious user, I want to mark a specific daily or weekly sustainability task as "complete" so that I can earn the associated eco-points and climb the leaderboard.
