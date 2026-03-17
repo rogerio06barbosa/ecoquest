@@ -1,4 +1,4 @@
-# 3<sup>rd</sup> Story - Community Leaderboard
+# 11<sup>th</sup> Story - Community Leaderboard
 
 ## User Story
 > **As a** competitive user, **I want to** view a ranking of users based on their total eco-points, **So that** I can compare my progress with others and feel motivated to climb the ranks.

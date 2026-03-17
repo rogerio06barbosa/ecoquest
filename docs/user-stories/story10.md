@@ -1,4 +1,4 @@
-# 2<sup>nd</sup> Story - Earning Eco-Points
+# 10<sup>th</sup> Story - Earning Eco-Points
 
 ## User Story
 > **As an** environmentally conscious user, **I want to** complete specific eco-friendly missions and log them in the app,  **So that** I can earn points and track my positive impact on the planet.
