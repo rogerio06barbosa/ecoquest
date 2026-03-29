@@ -125,7 +125,7 @@ Optionally, indicate an initial/tentative list of assumptions that you are doing
 
     * Friend List [story3](docs/user-stories/story3.md)
 
-    * User onboarding [story6](docs/user-stories/story6)
+    * User onboarding [story6](docs/user-stories/story6.md)
 
 2) Goal Management
 
@@ -155,7 +155,7 @@ Optionally, indicate an initial/tentative list of assumptions that you are doing
 
     * Create/edit sustainability tasks
 
-    * Monitor platform usage [story7](docs/user-stories/story7)
+    * Monitor platform usage [story7](docs/user-stories/story7.md)
 <!-- 
 In this section you should describe all kinds of requirements for your module: functional and non-functional requirements.
 
