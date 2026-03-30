@@ -25,6 +25,16 @@ Scenario: Email already exists
     When I insert an email already registered
     Then I should see an error message
     And I should see a link to the login page
+
+Scenario: Weak password
+    Given I am on the registration screen
+    When I insert a weak password
+    Then I should see how to improve it
+    
+Scenario: Empty fields
+    Given I am on the registration screen
+    When I press the "Create account" button without filling in any of the fields
+    Then I should see red text marking the required fields
 ```
 
 Feature: **User Authentication**
@@ -57,7 +67,7 @@ Scenario: Login with unregistered email
 Scenario: Login with empty fields
     Given I am on the login screen
     When I press the "Login" button without filling in the fields
-    Then I should see validation error messages
+    Then I should see red text marking the required fields
 
 Scenario: Successful logout
     Given I am logged into the application
