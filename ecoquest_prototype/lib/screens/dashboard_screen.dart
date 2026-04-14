@@ -59,16 +59,31 @@ class DashboardScreen extends StatelessWidget {
           final fullName = '$firstName $lastName'.trim();
 
           return Center(
-            child: Text(
-              'Hello, $fullName',
-              style: const TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Hello, $fullName',
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pushNamed(context, '/ecotask');
+                  },
+                  child: const Text('EcoTask'),
+                ),
+              ],
             ),
           );
         },
       ),
+      
     );
   }
 }

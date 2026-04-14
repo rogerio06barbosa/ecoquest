@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:eco_task_app/eco_task_page.dart';
+import 'package:ecoquest_prototype/eco_task_page.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  group('Integration – Story 5 Acceptance Tests', () {
+  group('Integration - Story 5 Acceptance Tests', () {
     // ── Scenario 1 ──────────────────────────────────────────────────────────
     testWidgets(
-      'Scenario 1 – Successfully completing a daily task',
+      'Scenario 1 - Successfully completing a daily task',
       (WidgetTester tester) async {
         await tester.pumpWidget(
           const MaterialApp(home: EcoTaskPage(isOnline: true)),

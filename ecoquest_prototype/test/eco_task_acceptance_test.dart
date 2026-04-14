@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:eco_task_app/main.dart';
-import 'package:eco_task_app/eco_task_page.dart';
+import 'package:ecoquest_prototype/main.dart';
+import 'package:ecoquest_prototype/eco_task_page.dart';
 
 /// Acceptance Tests for Story 5 - Log Completion of an Eco-Task
 ///
@@ -21,7 +21,7 @@ import 'package:eco_task_app/eco_task_page.dart';
 ///   And the task is saved locally on the device until the network returns
 
 void main() {
-  group('Story 5 – Acceptance Tests: Log Completion of an Eco-Task', () {
+  group('Story 5 - Acceptance Tests: Log Completion of an Eco-Task', () {
     // ────────────────────────────────────────────────────────────────────────
     // SCENARIO 1 – Successfully completing a daily task
     // ────────────────────────────────────────────────────────────────────────
@@ -222,7 +222,7 @@ void main() {
     // ────────────────────────────────────────────────────────────────────────
     group('General: App initialisation', () {
       testWidgets('App renders without errors', (WidgetTester tester) async {
-        await tester.pumpWidget(const EcoTaskApp());
+        await tester.pumpWidget(const MyApp());
         await tester.pumpAndSettle();
         expect(find.text("Today's Goals"), findsOneWidget);
       });
