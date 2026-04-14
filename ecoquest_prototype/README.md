@@ -1,17 +1,30 @@
-# ecoquest_prototype
+# Eco Task App – TPC#3 Acceptance Tests
 
-A new Flutter project.
+Story 5: Log Completion of an Eco-Task
 
-## Getting Started
+## Quick Start
 
-This project is a starting point for a Flutter application.
+```bash
+# 1. Install dependencies
+flutter pub get
 
-A few resources to get you started if this is your first Flutter project:
+# 2. Run widget acceptance tests (no device needed, ~2s)
+flutter test test/eco_task_acceptance_test.dart --reporter expanded
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+# 3. Run integration tests (requires running emulator or device)
+flutter test integration_test/eco_task_integration_test.dart
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Test Coverage
+
+| Scenario | Test file | Tests |
+|---|---|---|
+| Scenario 1 – Complete a daily task (online) | `test/eco_task_acceptance_test.dart` | 4 |
+| Scenario 2 – Complete a task while offline | `test/eco_task_acceptance_test.dart` | 2 |
+| General app initialisation | `test/eco_task_acceptance_test.dart` | 3 |
+| Scenario 1 (integration) | `integration_test/` | 1 |
+| Scenario 2 (integration) | `integration_test/` | 1 |
+
+## Branch
+
+`yourname-tpc3`
