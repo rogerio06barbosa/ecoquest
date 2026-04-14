@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:email_validator/email_validator.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class RegisterScreen extends StatefulWidget {
   final FirebaseAuth auth;
@@ -123,6 +124,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       await credential.user?.updateDisplayName(fullName);
       await credential.user?.reload();
+
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(credential.user!.uid)
+          .set({
+        'uid': credential.user!.uid,
+        'first_name': firstName,
+        'last_name': lastName,
+        'email': emailController.text.trim(),
+        'phone_number': phoneController.text.trim(),
+        // 'createdAt': FieldValue.serverTimestamp(),
+      });
 
       if (!mounted) return;
 
