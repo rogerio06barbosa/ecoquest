@@ -13,7 +13,7 @@ class EcoTaskApp extends StatelessWidget {
     return MaterialApp(
       title: 'Eco Task App',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color.fromARGB(255, 76, 142, 175)),
         useMaterial3: true,
       ),
       home: const EcoTaskPage(),

@@ -20,36 +20,46 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     EcoTask(id: 'task_walk_to_work', title: 'Walk to work', points: 50),
   ];
 
-  EcoTask? selectedTask;
+  final Set<EcoTask> selectedTasks = {};
 
-  void selectTask(EcoTask task) {
+  void toggleTaskSelection(EcoTask task) {
     if (!task.isCompleted) {
       setState(() {
-        selectedTask = task;
+        if (selectedTasks.contains(task)) {
+          selectedTasks.remove(task); // Se já estava selecionada, desmarca
+        } else {
+          selectedTasks.add(task);    // Se não estava, marca
+        }
       });
     }
   }
 
   Future<void> claimPoints() async {
-    if (selectedTask == null) return;
+    if (selectedTasks.isEmpty) return; 
 
     if (!widget.isOnline) {
       setState(() {
         lastMessage =
-            'Offline mode: Task saved. Points will sync when connection is restored';
+            'Offline mode: Tasks saved. Points will sync when connection is restored';
         showMessage = true;
       });
-
       await Future.delayed(const Duration(milliseconds: 100));
       return;
     }
 
     setState(() {
-      selectedTask!.isCompleted = true;
-      totalPoints += selectedTask!.points;
-      lastMessage = 'Well done! +${selectedTask!.points} eco-points earned 🌱';
+      int earnedPoints = 0;
+
+      for (var task in selectedTasks) {
+        task.isCompleted = true;
+        earnedPoints += task.points;
+      }
+
+      totalPoints += earnedPoints; 
+      lastMessage = 'Well done! +$earnedPoints eco-points earned 🌱';
       showMessage = true;
-      selectedTask = null;
+      
+      selectedTasks.clear(); 
     });
   }
 
@@ -90,7 +100,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
               itemCount: tasks.length,
               itemBuilder: (context, index) {
                 final task = tasks[index];
-                final isSelected = selectedTask?.id == task.id;
+    final bool isSelected = selectedTasks.contains(task);
                 return _buildTaskTile(task, isSelected);
               },
             ),
@@ -103,7 +113,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
               height: 50,
               child: ElevatedButton(
                 key: const Key('claim_points_button'),
-                onPressed: selectedTask != null ? claimPoints : null,
+                onPressed: selectedTasks.isNotEmpty ? claimPoints : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green,
                   foregroundColor: Colors.white,
@@ -144,7 +154,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
 
   Widget _buildTaskTile(EcoTask task, bool isSelected) {
     return GestureDetector(
-      onTap: () => selectTask(task),
+      onTap: () => toggleTaskSelection(task),
       child: Container(
         key: Key('task_${task.id}'),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -165,8 +175,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
               ? const Icon(Icons.check_circle, color: Colors.green, key: Key('completed_icon'))
               : Icon(
                   isSelected
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_unchecked,
+                      ? Icons.check_box   
+                      : Icons.check_box_outline_blank,
                   color: isSelected ? Colors.green : Colors.grey,
                 ),
           title: Text(
