@@ -20,6 +20,12 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (user == null) {
+      return const Scaffold(
+        body: Center(child: Text('No user logged in')),
+      );
+    }
+
     final String name =
         (user?.displayName != null && user!.displayName!.trim().isNotEmpty)
             ? user!.displayName!
