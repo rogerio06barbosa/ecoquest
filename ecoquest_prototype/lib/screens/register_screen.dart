@@ -94,6 +94,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         firstName: firstNameController.text.trim(),
         lastName: lastNameController.text.trim(),
         email: emailController.text.trim(),
+        phoneNumber: phoneController.text.trim(),
       );
 
       await Future.wait([
@@ -193,7 +194,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
                     ),
                   ),
-                  onChanged: (_) => setState(() {}), // Para atualizar o widget de requisitos
+                  onChanged: (_) => setState(() {}), 
                   validator: (value) => !isPasswordValid(value ?? '') ? "Password does not meet requirements" : null,
                 ),
 
