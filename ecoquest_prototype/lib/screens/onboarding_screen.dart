@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-class InitialPage extends StatelessWidget {
-  const InitialPage({super.key}); 
+class OnboardingScreen extends StatelessWidget {
+  const OnboardingScreen({super.key}); 
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: PageView(
         children: [
-          _buildStep(context, "Bem-vindo ao EcoQuest", "A tua jornada sustentável começa aqui."),
-          _buildStep(context, "Preserva a Natureza", "Completa desafios e ganha pontos."),
+          _buildStep(context, "Welcome to EcoQuest", "Your sustainable journey starts here"),
+          _buildStep(context, "Preserve Nature", "Complete challenges and earn points"),
           Center(
             child: ElevatedButton(
               onPressed: () => Navigator.pop(context),
