@@ -25,6 +25,8 @@ dependencies:
   # Email Validator for auth
   email_validator: ^2.1.17
 
+  smooth_page_indicator: ^1.1.0
+
 
 dev_dependencies:
   flutter_test:
@@ -59,16 +61,16 @@ flutter_launcher_icons:
 
 flutter_native_splash:
   color: "#58ED62"
-  image: assets/images/splashBg.png
+  image: assets/images/splashNoBg.png
   fullscreen: true
 
   # Parâmetros de modo escuro (Nível Principal)
   color_dark: "#58ED62"
-  image_dark: assets/images/splashBg.png
+  image_dark: assets/images/splashNoBg.png
 
   # Configuração Android 12+ (Apenas parâmetros nativos da API 31)
   android_12:
-    image: assets/images/splashBg.png
+    image: assets/images/splashNoBg.png
     color: "#58ED62"
     # No Android 12, para o modo escuro, o parâmetro correto é este:
     icon_background_color_dark: "#58ED62"
