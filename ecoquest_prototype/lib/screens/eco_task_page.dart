@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/eco_task.dart';
 import '../widgets/task_tile.dart';
 
@@ -15,53 +17,155 @@ class EcoTaskPageState extends State<EcoTaskPage> {
   int totalPoints = 0;
   String? lastMessage;
   bool showMessage = false;
+  bool isLoading = true;
 
-  final List<EcoTask> tasks = [
-    EcoTask(id: 'task_reusable_cup', title: 'Use a reusable cup', points: 20),
-    EcoTask(id: 'task_walk_to_work', title: 'Walk to work', points: 50),
-  ];
-
-  final Set<EcoTask> selectedTasks = {};
+  final Set<String> selectedTaskIds = {};
+  List<EcoTask> allTasks = [];
 
   void toggleTaskSelection(EcoTask task) {
-    if (!task.isCompleted) {
+    if (!task.isClaimed) {
       setState(() {
-        if (selectedTasks.contains(task)) {
-          selectedTasks.remove(task); // Se já estava selecionada, desmarca
+        if (selectedTaskIds.contains(task.id)) {
+          selectedTaskIds.remove(task.id);
         } else {
-          selectedTasks.add(task);    // Se não estava, marca
+          selectedTaskIds.add(task.id);
         }
       });
     }
   }
 
+  Future<List<EcoTask>> loadTasks() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return [];
+
+    final firestore = FirebaseFirestore.instance;
+
+    final claimedSnapshot = await firestore
+        .collection('claimed_points')
+        .where('user_id', isEqualTo: user.uid)
+        .get();
+
+    final claimedIds = claimedSnapshot.docs
+        .map((doc) => doc['task_id'] as String)
+        .toSet();
+
+    final tasksSnapshot = await firestore.collection('eco_tasks').get();
+
+    final tasks = tasksSnapshot.docs.map((doc) {
+      final task = EcoTask.fromFirestore(doc.id, doc.data());
+      task.isClaimed = claimedIds.contains(task.id);
+      return task;
+    }).toList();
+
+    return tasks;
+  }
+
   Future<void> claimPoints() async {
-    if (selectedTasks.isEmpty) return;
+    if (selectedTaskIds.isEmpty) return;
 
-    if (!widget.isOnline) {
-      setState(() {
-        lastMessage =
-            'Offline mode: Tasks saved. Points will sync when connection is restored';
-        showMessage = true;
-      });
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
 
-      await Future.delayed(const Duration(milliseconds: 100));
-      return;
-    }
+    final firestore = FirebaseFirestore.instance;
+    int earnedPoints = 0;
 
-    setState(() {
-      int earnedPoints = 0;
+    try {
+      final tasks = allTasks;
+      final batch = firestore.batch();
 
-      for (var task in selectedTasks) {
-        task.isCompleted = true;
+      for (final task in tasks) {
+        if (!selectedTaskIds.contains(task.id)) continue;
+
+        final claimId = '${user.uid}_${task.id}';
+        final claimRef = firestore.collection('claimed_points').doc(claimId);
+
+        final existingClaim = await claimRef.get();
+        if (existingClaim.exists) continue;
+
+        batch.set(claimRef, {
+          'user_id': user.uid,
+          'task_id': task.id,
+          'claimed_at': FieldValue.serverTimestamp(),
+        });
+
         earnedPoints += task.points;
       }
 
-      totalPoints += earnedPoints; 
-      lastMessage = 'Well done! +$earnedPoints eco-points earned 🌱';
-      showMessage = true;
-      selectedTasks.clear(); 
-    });
+      if (earnedPoints == 0) {
+        setState(() {
+          lastMessage = 'All selected tasks were already claimed';
+          showMessage = true;
+          selectedTaskIds.clear();
+        });
+        return;
+      }
+
+      final userRef = firestore.collection('users').doc(user.uid);
+
+      await firestore.runTransaction((transaction) async {
+        final userSnap = await transaction.get(userRef);
+        final currentPoints = (userSnap.data()?['points'] ?? 0) as int;
+
+        transaction.update(userRef, {
+          'points': currentPoints + earnedPoints,
+        });
+      });
+
+      await batch.commit();
+
+      setState(() {
+        totalPoints += earnedPoints;
+        lastMessage = 'Well done! +$earnedPoints eco-points earned 🌱';
+        showMessage = true;
+
+        for (final task in allTasks) {
+          if (selectedTaskIds.contains(task.id)) {
+            task.isClaimed = true;
+          }
+        }
+
+        selectedTaskIds.clear();
+      });
+    } catch (e) {
+      setState(() {
+        lastMessage = 'Error claiming tasks';
+        showMessage = true;
+      });
+    }
+  }
+
+  Future<void> loadUserData() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      setState(() {
+        isLoading = false;
+      });
+      return;
+    }
+
+    try {
+      final firestore = FirebaseFirestore.instance;
+      final userDoc = await firestore.collection('users').doc(user.uid).get();
+      final loadedTasks = await loadTasks();
+
+      setState(() {
+        allTasks = loadedTasks;
+        totalPoints = (userDoc.data()?['points'] ?? 0) as int;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        lastMessage = 'Error loading data';
+        showMessage = true;
+        isLoading = false;
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    loadUserData();
   }
 
   @override
@@ -69,7 +173,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Today's Goals"),
-        backgroundColor: Color(0xFF58ED62),
+        backgroundColor: const Color(0xFF58ED62),
         foregroundColor: Colors.white,
       ),
       body: Column(
@@ -95,21 +199,25 @@ class EcoTaskPageState extends State<EcoTaskPage> {
               ],
             ),
           ),
-
           Expanded(
-            child: ListView.builder(
-              itemCount: tasks.length,
-              itemBuilder: (context, index) {
-                final task = tasks[index];
-                return TaskTile(
-                  task: task,
-                  isSelected: selectedTasks.contains(task),
-                  onTap: () => toggleTaskSelection(task),
-                );
-              },
-            ),
-          ),
+            child: isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : allTasks.isEmpty
+                    ? const Center(child: Text('No tasks available'))
+                    : ListView.builder(
+                        itemCount: allTasks.length,
+                        itemBuilder: (context, index) {
+                          final task = allTasks[index];
 
+                          return TaskTile(
+                            task: task,
+                            isSelected: selectedTaskIds.contains(task.id),
+                            isClaimed: task.isClaimed,
+                            onTap: () => toggleTaskSelection(task),
+                          );
+                        },
+                      ),
+          ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: SizedBox(
@@ -117,9 +225,9 @@ class EcoTaskPageState extends State<EcoTaskPage> {
               height: 50,
               child: ElevatedButton(
                 key: const Key('claim_points_button'),
-                onPressed: selectedTasks.isNotEmpty ? claimPoints : null,
+                onPressed: selectedTaskIds.isNotEmpty ? claimPoints : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFF58ED62),
+                  backgroundColor: const Color(0xFF58ED62),
                   foregroundColor: Colors.white,
                   disabledBackgroundColor: Colors.grey.shade300,
                 ),
@@ -130,7 +238,6 @@ class EcoTaskPageState extends State<EcoTaskPage> {
               ),
             ),
           ),
-
           if (showMessage && lastMessage != null)
             Container(
               key: const Key('status_message'),
@@ -155,4 +262,4 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       ),
     );
   }
-}    
+}

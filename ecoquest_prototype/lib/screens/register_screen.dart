@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../widgets/password_requirements_view.dart';
-import '../widgets/confirm_password_view.dart';
+import '../widgets/register/password_requirements_view.dart';
+import '../widgets/register/confirm_password_requirements_view.dart';
+import '../widgets/register/email_requirements_view.dart';
 import '../models/user_model.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -45,6 +46,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (value == null || value.isEmpty) return 'Email is required';
     if (!EmailValidator.validate(value)) return 'Invalid email format';
     return null;
+  }
+
+  bool isEmailValid(String? value) {
+    if (emailValidator(value) == null) return true;
+    return false;
   }
 
   String? requiredValidator(String? value, String fieldName) {
@@ -183,8 +189,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   keyboardType: TextInputType.emailAddress,
                   decoration: inputDecoration('Email'),
                   validator: emailValidator,
+                  onChanged: (_) => setState(() {}), 
                 ),
-                const SizedBox(height: 16),
+
+                EmailRequirementsView(
+                  email: emailController.text,
+                  valid: isEmailValid(emailController.text),
+                ),
 
                 TextFormField(
                   controller: phoneController,
