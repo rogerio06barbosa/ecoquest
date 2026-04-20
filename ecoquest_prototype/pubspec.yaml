@@ -40,8 +40,35 @@ dev_dependencies:
   # For automated testing, such as Auth testing
   mocktail: ^1.0.4
 
+  flutter_launcher_icons: "^0.13.1"
+  flutter_native_splash: ^2.4.0
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/logo.png" # O caminho para o teu logo
+  adaptive_icon_background: "#ffffff" # Opcional para Android
+
+flutter_native_splash:
+  color: "#ffffff"
+  image: assets/images/splashBg.png
+  fullscreen: true
+
+  # Parâmetros de modo escuro (Nível Principal)
+  color_dark: "#ffffff"
+  image_dark: assets/images/splashBg.png
+
+  # Configuração Android 12+ (Apenas parâmetros nativos da API 31)
+  android_12:
+    image: assets/images/splashBg.png
+    color: "#ffffff"
+    # No Android 12, para o modo escuro, o parâmetro correto é este:
+    icon_background_color_dark: "#ffffff"
