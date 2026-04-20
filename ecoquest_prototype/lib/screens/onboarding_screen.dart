@@ -12,8 +12,8 @@ class OnboardingScreen extends StatelessWidget {
           _buildStep(context, "Preserve Nature", "Complete challenges and earn points"),
           Center(
             child: ElevatedButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text("Começar agora!"),
+              onPressed: () => Navigator.pushReplacementNamed(context, '/login'),
+              child: const Text("Press to start!"),
             ),
           ),
         ],

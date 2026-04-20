@@ -4,7 +4,7 @@ import '../models/eco_task.dart';
 class TaskTile extends StatelessWidget {
   final EcoTask task;
   final bool isSelected;
-  final VoidCallback onTap;
+  final VoidCallback onTap; 
 
   const TaskTile({
     super.key,
@@ -16,7 +16,7 @@ class TaskTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: onTap, 
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
