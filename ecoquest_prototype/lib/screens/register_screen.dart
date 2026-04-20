@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../widgets/password_requirements_view.dart';
+import '../widgets/confirm_password_view.dart';
 import '../models/user_model.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -66,6 +67,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
         RegExp(r'[a-z]').hasMatch(password) &&
         RegExp(r'[0-9]').hasMatch(password) &&
         RegExp(r'[^A-Za-z0-9]').hasMatch(password);
+  }
+
+  bool passwordMatch(String password, String confirmPassword) {
+    return password == confirmPassword;
+  }
+
+  bool passwordMatch_() {
+    return passwordMatch(passwordController.text, confirmPasswordController.text);
   }
 
   String? confirmPasswordValidator(String? value) {
@@ -198,14 +207,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   validator: (value) => !isPasswordValid(value ?? '') ? "Password does not meet requirements" : null,
                 ),
 
-                const SizedBox(height: 12),
-
                 PasswordRequirementsView(
                   password: passwordController.text,
+                  valid: isPasswordValid(passwordController.text),
+                  match: passwordMatch_(),
                   // validator: (password) => passwordErrors(password),
                 ),
-
-                const SizedBox(height: 16),
 
                 TextFormField(
                   controller: confirmPasswordController,
@@ -216,10 +223,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       icon: Icon(_obscureConfirmPassword ? Icons.visibility_off : Icons.visibility),
                     ),
                   ),
+                  onChanged: (_) => setState(() {}), 
                   validator: confirmPasswordValidator,
                 ),
 
-                const SizedBox(height: 24),
+                ConfirmPasswordView(
+                  password: passwordController.text,
+                  confirmPassword: confirmPasswordController.text,
+                  valid: isPasswordValid(passwordController.text),
+                  match: passwordMatch_(),
+                ),
 
                 SizedBox(
                   height: 50,
