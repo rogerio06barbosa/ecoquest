@@ -20,7 +20,7 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (currentUser == null) {
-      return const Scaffold(body: Center(child: Text('Nenhum utilizador ligado')));
+      return const Scaffold(body: Center(child: Text('No user connected.')));
     }
 
     return Scaffold(
@@ -30,7 +30,7 @@ class DashboardScreen extends StatelessWidget {
           IconButton(
             onPressed: () => _logout(context),
             icon: const Icon(Icons.logout),
-            tooltip: 'Sair',
+            tooltip: 'Exit',
           ),
         ],
       ),
@@ -41,7 +41,7 @@ class DashboardScreen extends StatelessWidget {
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(child: Text('Erro ao carregar dados.'));
+            return const Center(child: Text('Error on loading data.'));
           }
 
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -49,7 +49,7 @@ class DashboardScreen extends StatelessWidget {
           }
 
           if (!snapshot.hasData || !snapshot.data!.exists) {
-            return const Center(child: Text('Perfil não encontrado no sistema.'));
+            return const Center(child: Text('Profile not found on system.'));
           }
 
           final userData = UserModel.fromFirestore(
@@ -64,7 +64,7 @@ class DashboardScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Olá, ${userData.firstName} ${userData.lastName}',
+                    'Hi, ${userData.firstName} ${userData.lastName}',
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
                   ),
@@ -76,7 +76,7 @@ class DashboardScreen extends StatelessWidget {
                     child: ElevatedButton.icon(
                       onPressed: () => Navigator.pushNamed(context, '/ecotask'),
                       icon: const Icon(Icons.eco),
-                      label: const Text('Ver Tarefas Ecológicas'),
+                      label: const Text('See Ecological Tasks!'),
                     ),
                   ),
                 ],

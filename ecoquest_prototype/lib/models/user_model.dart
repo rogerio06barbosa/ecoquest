@@ -4,6 +4,7 @@ class UserModel {
   final String lastName;
   final String email;
   final String ? phoneNumber;
+  final bool hasSeenGuide;
 
   UserModel({
     required this.uid,
@@ -11,6 +12,7 @@ class UserModel {
     required this.lastName,
     required this.email,
     this.phoneNumber,
+    this.hasSeenGuide = false,
   });
 
   Map<String, dynamic> toMap() {
@@ -20,6 +22,7 @@ class UserModel {
       'last_name': lastName,
       'email': email,
       'phone_number': phoneNumber,
+      'has_seen_guide': hasSeenGuide,
     };
   }
 
@@ -30,6 +33,7 @@ class UserModel {
       lastName: data['last_name'] ?? '',
       email: data['email'] ?? '',
       phoneNumber: data['phone_number'] ?? '',
+      hasSeenGuide: data['hasSeenGuide'] ?? false,
     );
   }
 }

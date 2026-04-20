@@ -55,20 +55,20 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/images/logo.png" # O caminho para o teu logo
-  adaptive_icon_background: "#ffffff" # Opcional para Android
+  adaptive_icon_background: "#58ED62" # Opcional para Android
 
 flutter_native_splash:
-  color: "#ffffff"
+  color: "#58ED62"
   image: assets/images/splashBg.png
   fullscreen: true
 
   # Parâmetros de modo escuro (Nível Principal)
-  color_dark: "#ffffff"
+  color_dark: "#58ED62"
   image_dark: assets/images/splashBg.png
 
   # Configuração Android 12+ (Apenas parâmetros nativos da API 31)
   android_12:
     image: assets/images/splashBg.png
-    color: "#ffffff"
+    color: "#58ED62"
     # No Android 12, para o modo escuro, o parâmetro correto é este:
-    icon_background_color_dark: "#ffffff"
+    icon_background_color_dark: "#58ED62"

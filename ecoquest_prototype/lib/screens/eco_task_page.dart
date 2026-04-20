@@ -69,7 +69,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Today's Goals"),
-        backgroundColor: Colors.green,
+        backgroundColor: Color(0xFF58ED62),
         foregroundColor: Colors.white,
       ),
       body: Column(
@@ -81,7 +81,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.eco, color: Colors.green),
+                const Icon(Icons.eco, color: Color(0xFF58ED62)),
                 const SizedBox(width: 8),
                 Text(
                   'Total Points: $totalPoints',
@@ -89,7 +89,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Colors.green,
+                    color: Color(0xFF58ED62),
                   ),
                 ),
               ],
@@ -119,7 +119,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
                 key: const Key('claim_points_button'),
                 onPressed: selectedTasks.isNotEmpty ? claimPoints : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
+                  backgroundColor: Color(0xFF58ED62),
                   foregroundColor: Colors.white,
                   disabledBackgroundColor: Colors.grey.shade300,
                 ),
