@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '/widgets/form_build_rule.dart';
+// import 'package:ecoquest_prototype/views/widgets/password_rule.dart';
 
 class PasswordRequirementsView extends StatelessWidget {
   final String password;
@@ -22,7 +24,7 @@ class PasswordRequirementsView extends StatelessWidget {
       return Column(
         children: [
           SizedBox(height: 12),
-          _buildRule('Valid', true),
+          BuildRule(text: 'Valid', satisfied: true),
           SizedBox(height: 16),
         ],
       );
@@ -35,33 +37,13 @@ class PasswordRequirementsView extends StatelessWidget {
     return Column(
       children: [
         SizedBox(height: 12),
-        _buildRule('Minimum 8 characters', password.length >= 8),
-        _buildRule('One uppercase letter', RegExp(r'[A-Z]').hasMatch(password)),
-        _buildRule('One lowercase letter', RegExp(r'[a-z]').hasMatch(password)),
-        _buildRule('One number', RegExp(r'[0-9]').hasMatch(password)),
-        _buildRule('One special character', RegExp(r'[^A-Za-z0-9]').hasMatch(password)),
+          BuildRule(text: 'Minimum 8 characters', satisfied: password.length >= 8),
+          BuildRule(text: 'One uppercase letter', satisfied: RegExp(r'[A-Z]').hasMatch(password)),
+          BuildRule(text: 'One lowercase letter', satisfied: RegExp(r'[a-z]').hasMatch(password)),
+          BuildRule(text: 'One number', satisfied: RegExp(r'[0-9]').hasMatch(password)),
+          BuildRule(text: 'One special character', satisfied: RegExp(r'[^A-Za-z0-9]').hasMatch(password)),
         SizedBox(height: 16),
       ],
-    );
-  }
-
-  Widget _buildRule(String text, bool satisfied) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Row(
-        children: [
-          Icon(
-            satisfied ? Icons.check_circle : Icons.cancel,
-            size: 16,
-            color: satisfied ? Colors.green : Colors.red,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: TextStyle(fontSize: 12, color: satisfied ? Colors.green : Colors.red),
-          ),
-        ],
-      ),
     );
   }
 }

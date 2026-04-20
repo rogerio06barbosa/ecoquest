@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/widgets/form_build_rule.dart';
 
 class ConfirmPasswordView extends StatelessWidget {
   final String password;
@@ -26,7 +27,7 @@ class ConfirmPasswordView extends StatelessWidget {
       return Column(
         children: [
           SizedBox(height: 12),
-          _buildRule('Valid', true),
+          BuildRule(text: 'Valid', satisfied: true),
           SizedBox(height: 16),
         ],
       );
@@ -35,29 +36,9 @@ class ConfirmPasswordView extends StatelessWidget {
     return Column(
       children: [
         SizedBox(height: 12),
-        _buildRule('The passwords don\'t match', false),
+          BuildRule(text: 'The passwords don\'t match', satisfied: false),
           SizedBox(height: 16),
       ],
-    );
-  }
-
-  Widget _buildRule(String text, bool satisfied) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Row(
-        children: [
-          Icon(
-            satisfied ? Icons.check_circle : Icons.cancel,
-            size: 16,
-            color: satisfied ? Colors.green : Colors.red,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: TextStyle(fontSize: 12, color: satisfied ? Colors.green : Colors.red),
-          ),
-        ],
-      ),
     );
   }
 }
