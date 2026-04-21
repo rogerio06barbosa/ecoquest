@@ -111,7 +111,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           ),
 
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 60),
             child: SizedBox(
               width: double.infinity,
               height: 50,
@@ -135,7 +135,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
             Container(
               key: const Key('status_message'),
               width: double.infinity,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.only(left: 16, right: 16, bottom: 60),
               color: widget.isOnline
                   ? Colors.green.shade100
                   : Colors.orange.shade100,
