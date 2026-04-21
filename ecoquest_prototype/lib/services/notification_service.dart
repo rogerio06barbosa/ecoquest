@@ -3,74 +3,105 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class NotificationService {
-  final FlutterLocalNotificationsPlugin _notificationsPlugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _notificationsPlugin =
+      FlutterLocalNotificationsPlugin();
 
-  // Singleton para acesso fácil
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
   NotificationService._internal();
 
   Future<void> init() async {
-    const AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const DarwinInitializationSettings iosSettings = DarwinInitializationSettings();
+    const AndroidInitializationSettings androidSettings =
+        AndroidInitializationSettings('@mipmap/ic_launcher');
+
+    const DarwinInitializationSettings darwinSettings =
+        DarwinInitializationSettings(
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true,
+    );
 
     const InitializationSettings settings = InitializationSettings(
       android: androidSettings,
-      iOS: iosSettings,
+      iOS: darwinSettings,
+      macOS: darwinSettings,
     );
 
     await _notificationsPlugin.initialize(settings);
+
+    // Request permissions explicitly for iOS/macOS
+    await _notificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin>()
+        ?.requestPermissions(alert: true, badge: true, sound: true);
+
+    await _notificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            MacOSFlutterLocalNotificationsPlugin>()
+        ?.requestPermissions(alert: true, badge: true, sound: true);
   }
 
-  // Lógica para verificar metas e disparar notificações
-  // FIXME
   Future<void> checkGoalsAndNotify() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
-    // Aceder aos dados do utilizador no Firestore
-    final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+    final userDoc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get();
+
     if (!userDoc.exists) return;
 
+    final data = userDoc.data();
+    if (data == null) return;
 
-    final int daysWithoutGoal = userDoc.data()?['days_without_goal'] ?? 0;
-    final bool reachedWeeklyGoal = userDoc.data()?['reached_weekly_goal'] ?? false;
+    final int daysWithoutGoal = (data['days_without_goal'] as num?)?.toInt() ?? 0;
+    final bool reachedWeeklyGoal = data['reached_weekly_goal'] as bool? ?? false;
 
-    // CENÁRIO 1: Falha consecutiva (3 dias)
+    // Scenario 1: No goal reached for 3+ consecutive days
     if (daysWithoutGoal >= 3) {
-      await _showNotification(
-        id: 1,
-        title: "EcoQuest",
-        body: "Hey, you haven't reached the daily goal in a while. It's time to get back on track!",
-      );
+      await showIncentiveNotification();
     }
 
-    // CENÁRIO 2: Excelente performance (Fim de semana)
+    // Scenario 2: Weekly goal reached on Sunday
     if (DateTime.now().weekday == DateTime.sunday && reachedWeeklyGoal) {
-      await _showNotification(
-        id: 2,
-        title: "EcoQuest",
-        body: "Congratulations! You've reached all of your goals! Keep it up! :)",
-      );
+      await showCongratulationNotification();
     }
   }
 
-  Future<void> _showNotification({required int id, required String title, required String body}) async {
-    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+  Future<void> _showNotification({
+    required int id,
+    required String title,
+    required String body,
+  }) async {
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
       'ecoquest_notifications',
-      'Metas Ambientais',
+      'Environmental Goals',
+      channelDescription: 'Notifications for EcoQuest goals and achievements',
       importance: Importance.max,
       priority: Priority.high,
     );
 
-    const NotificationDetails details = NotificationDetails(android: androidDetails);
+    const DarwinNotificationDetails darwinDetails = DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    );
+
+    const NotificationDetails details = NotificationDetails(
+      android: androidDetails,
+      iOS: darwinDetails,
+      macOS: darwinDetails,
+    );
+
     await _notificationsPlugin.show(id, title, body, details);
   }
 
   Future<void> showIncentiveNotification() async {
     await _showNotification(
       id: 1,
-      title: "EcoQuest",
+      title: 'EcoQuest',
       body: "Hey, you haven't reached the daily goal in a while. It's time to get back on track!",
     );
   }
@@ -78,7 +109,7 @@ class NotificationService {
   Future<void> showCongratulationNotification() async {
     await _showNotification(
       id: 2,
-      title: "EcoQuest",
+      title: 'EcoQuest',
       body: "Congratulations! You've reached all of your goals! Keep it up! :)",
     );
   }

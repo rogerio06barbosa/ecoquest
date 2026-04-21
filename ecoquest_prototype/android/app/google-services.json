@@ -29,6 +29,13 @@
             {
               "client_id": "850962818926-75h70fd2t1msabv46roq5ga8mmdo66hv.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "850962818926-anqpks5sjji8k2ick2nmkbc76i7vhahi.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.ecoquestPrototype"
+              }
             }
           ]
         }
