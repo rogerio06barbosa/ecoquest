@@ -103,19 +103,19 @@ class DashboardScreen extends StatelessWidget {
                   
                   const SizedBox(height: 10),
 
-                  // BOTÃO DE TESTE 2: Testa a Lógica lendo do Firebase
-                  SizedBox(
-                    width: double.infinity,
-                    height: 45,
-                    child: ElevatedButton.icon(
-                      onPressed: () async {
-                        await NotificationService().checkGoalsAndNotify();
-                      },
-                      icon: const Icon(Icons.cloud_sync),
-                      label: const Text('Testar Lógica Firebase'),
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.blue[100]),
-                    ),
-                  ),
+                  // // BOTÃO DE TESTE 2: Testa a Lógica lendo do Firebase
+                  // SizedBox(
+                  //   width: double.infinity,
+                  //   height: 45,
+                  //   child: ElevatedButton.icon(
+                  //     onPressed: () async {
+                  //       await NotificationService().checkGoalsAndNotify();
+                  //     },
+                  //     icon: const Icon(Icons.cloud_sync),
+                  //     label: const Text('Testar Lógica Firebase'),
+                  //     style: ElevatedButton.styleFrom(backgroundColor: Colors.blue[100]),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
