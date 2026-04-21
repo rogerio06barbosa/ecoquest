@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/user_model.dart';
+import '../services/notification_service.dart'; 
 
 class DashboardScreen extends StatelessWidget {
   final FirebaseAuth auth;
@@ -77,6 +78,42 @@ class DashboardScreen extends StatelessWidget {
                       onPressed: () => Navigator.pushNamed(context, '/ecotask'),
                       icon: const Icon(Icons.eco),
                       label: const Text('See Ecological Tasks!'),
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 40),
+                  const Divider(),
+                  const SizedBox(height: 20),
+                  const Text('Área de Testes (Notificações)', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10),
+
+                  // BOTÃO DE TESTE 1: Testa apenas o UI da Notificação
+                  SizedBox(
+                    width: double.infinity,
+                    height: 45,
+                    child: ElevatedButton.icon(
+                      onPressed: () async {
+                        await NotificationService().showIncentiveNotification();
+                      },
+                      icon: const Icon(Icons.notifications_active),
+                      label: const Text('Testar Notificação (Direta)'),
+                      style: ElevatedButton.styleFrom(backgroundColor: Colors.orange[100]),
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 10),
+
+                  // BOTÃO DE TESTE 2: Testa a Lógica lendo do Firebase
+                  SizedBox(
+                    width: double.infinity,
+                    height: 45,
+                    child: ElevatedButton.icon(
+                      onPressed: () async {
+                        await NotificationService().checkGoalsAndNotify();
+                      },
+                      icon: const Icon(Icons.cloud_sync),
+                      label: const Text('Testar Lógica Firebase'),
+                      style: ElevatedButton.styleFrom(backgroundColor: Colors.blue[100]),
                     ),
                   ),
                 ],

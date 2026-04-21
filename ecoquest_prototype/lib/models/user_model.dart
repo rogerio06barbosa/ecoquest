@@ -6,6 +6,9 @@ class UserModel {
   final String ? phoneNumber;
   final bool hasSeenGuide;
 
+  final int daysWithoutGoal;
+  final bool reachedWeeklyGoal;
+
   UserModel({
     required this.uid,
     required this.firstName,
@@ -13,6 +16,8 @@ class UserModel {
     required this.email,
     this.phoneNumber,
     this.hasSeenGuide = false,
+    this.daysWithoutGoal = 0, 
+    this.reachedWeeklyGoal = false,
   });
 
   Map<String, dynamic> toMap() {
@@ -23,6 +28,8 @@ class UserModel {
       'email': email,
       'phone_number': phoneNumber,
       'has_seen_guide': hasSeenGuide,
+      'days_without_goal': daysWithoutGoal,
+      'reached_weekly_goal': reachedWeeklyGoal,
     };
   }
 
@@ -33,7 +40,9 @@ class UserModel {
       lastName: data['last_name'] ?? '',
       email: data['email'] ?? '',
       phoneNumber: data['phone_number'] ?? '',
-      hasSeenGuide: data['hasSeenGuide'] ?? false,
+      hasSeenGuide: data['has_seen_guide'] ?? false, 
+      daysWithoutGoal: data['days_without_goal'] ?? 0,
+      reachedWeeklyGoal: data['reached_weekly_goal'] ?? false,
     );
   }
 }
