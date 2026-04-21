@@ -4,12 +4,14 @@ import '../models/eco_task.dart';
 class TaskTile extends StatelessWidget {
   final EcoTask task;
   final bool isSelected;
+  final bool isClaimed;
   final VoidCallback onTap; 
 
   const TaskTile({
     super.key,
     required this.task,
     required this.isSelected,
+    required this.isClaimed,
     required this.onTap,
   });
 
@@ -20,7 +22,7 @@ class TaskTile extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
-          color: task.isCompleted
+          color: isClaimed
               ? Colors.grey.shade100
               : isSelected
                   ? Colors.green.shade50
@@ -32,7 +34,7 @@ class TaskTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
         ),
         child: ListTile(
-          leading: task.isCompleted
+          leading: task.isClaimed
               ? const Icon(Icons.check_circle, color: Colors.green)
               : Icon(
                   isSelected ? Icons.check_box : Icons.check_box_outline_blank,
@@ -41,14 +43,14 @@ class TaskTile extends StatelessWidget {
           title: Text(
             task.title,
             style: TextStyle(
-              decoration: task.isCompleted ? TextDecoration.lineThrough : null,
-              color: task.isCompleted ? Colors.grey : Colors.black87,
+              decoration: isClaimed ? TextDecoration.lineThrough : null,
+              color: isClaimed ? Colors.grey : Colors.black87,
             ),
           ),
           trailing: Text(
             '+${task.points} pts',
             style: TextStyle(
-              color: task.isCompleted ? Colors.grey : Colors.green,
+              color: isClaimed ? Colors.grey : Colors.green,
               fontWeight: FontWeight.bold,
             ),
           ),

@@ -47,6 +47,7 @@ class NotificationService {
   }
 
   // Lógica para verificar metas e disparar notificações
+  // FIXME
   Future<void> checkGoalsAndNotify() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
