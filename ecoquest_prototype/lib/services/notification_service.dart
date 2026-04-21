@@ -22,6 +22,30 @@ class NotificationService {
     await _notificationsPlugin.initialize(settings);
   }
 
+  Future<bool> requestPermission() async {
+    // Android (13+)
+    final androidImplementation = _notificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+
+    final androidGranted =
+        await androidImplementation?.requestNotificationsPermission() ?? false;
+
+    // iOS
+    final iosImplementation = _notificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin>();
+
+    final iosGranted = await iosImplementation?.requestPermissions(
+          alert: true,
+          badge: true,
+          sound: true,
+        ) ??
+        false;
+
+    return androidGranted || iosGranted;
+  }
+
   // Lógica para verificar metas e disparar notificações
   Future<void> checkGoalsAndNotify() async {
     final user = FirebaseAuth.instance.currentUser;

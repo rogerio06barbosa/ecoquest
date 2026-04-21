@@ -101,21 +101,42 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ),
                   
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 10),                 
 
-                  // BOTÃO DE TESTE 2: Testa a Lógica lendo do Firebase
                   SizedBox(
                     width: double.infinity,
                     height: 45,
-                    child: ElevatedButton.icon(
+                    child: ElevatedButton(
                       onPressed: () async {
-                        await NotificationService().checkGoalsAndNotify();
+                        final granted = await NotificationService().requestPermission();
+
+                        if (granted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Permissão concedida')),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Permissão recusada')),
+                          );
+                        }
                       },
-                      icon: const Icon(Icons.cloud_sync),
-                      label: const Text('Testar Lógica Firebase'),
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.blue[100]),
+                      child: const Text('Ativar notificações'),
                     ),
                   ),
+
+                  // BOTÃO DE TESTE 2: Testa a Lógica lendo do Firebase
+                  // SizedBox(
+                  //   width: double.infinity,
+                  //   height: 45,
+                  //   child: ElevatedButton.icon(
+                  //     onPressed: () async {
+                  //       await NotificationService().checkGoalsAndNotify();
+                  //     },
+                  //     icon: const Icon(Icons.cloud_sync),
+                  //     label: const Text('Testar Lógica Firebase'),
+                  //     style: ElevatedButton.styleFrom(backgroundColor: Colors.blue[100]),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
