@@ -101,9 +101,30 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ),
                   
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 10),                 
 
-                  // // BOTÃO DE TESTE 2: Testa a Lógica lendo do Firebase
+                  SizedBox(
+                    width: double.infinity,
+                    height: 45,
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        final granted = await NotificationService().requestPermission();
+
+                        if (granted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Permissão concedida')),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Permissão recusada')),
+                          );
+                        }
+                      },
+                      child: const Text('Ativar notificações'),
+                    ),
+                  ),
+
+                  // BOTÃO DE TESTE 2: Testa a Lógica lendo do Firebase
                   // SizedBox(
                   //   width: double.infinity,
                   //   height: 45,
