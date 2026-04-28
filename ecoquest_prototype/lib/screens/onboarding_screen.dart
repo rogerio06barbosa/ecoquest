@@ -32,9 +32,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               if (index == _numPages - 1) {
                 await Future.delayed(const Duration(milliseconds: 200));
                 
+                /*
                 if (mounted) {
                   Navigator.pushReplacementNamed(context, '/login');
                 }
+                */
               }
             },
             itemBuilder: (context, index) {
@@ -42,8 +44,38 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 return _buildStep(context, "Welcome to EcoQuest", "Your sustainable journey starts here");
               } else if (index == 1) {
                 return _buildStep(context, "Preserve Nature", "Complete challenges and earn points");
-              }
-              return const SizedBox.shrink();
+              } else {
+                return Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _buildStep(context, "Ready to Go?", "Join our community today"),
+                    const SizedBox(height: 30),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 40),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF58ED62),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onPressed: () {
+                            Navigator.pushReplacementNamed(context, '/login');
+                          },
+                          child: const Text(
+                            'Get Started',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }       
             },
           ),
 
