@@ -296,7 +296,7 @@ You can find below information and references related with the project managemen
 
 `End`
 
-![image](docs/images/sprint-1.png)
+![image](docs/images/sprint-1_end.png)
 
 ### Sprint 2
 
