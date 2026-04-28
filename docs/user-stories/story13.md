@@ -72,4 +72,4 @@ Scenario: Handling API Rate Limits or Errors
 It is fundamental to enhancing various app features, ensuring a scalable user experience through AI-driven capabilities.
 
 ## Effort
-5 points
+8 points
