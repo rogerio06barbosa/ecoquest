@@ -6,9 +6,9 @@ class BuildRule extends StatelessWidget {
   // final bool Function(String) validator;
 
   const BuildRule({
-    super.key, 
+    super.key,
     required this.text,
-    required this.satisfied, 
+    required this.satisfied,
     // required this.validator
   });
 
@@ -26,7 +26,8 @@ class BuildRule extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             text,
-            style: TextStyle(fontSize: 12, color: satisfied ? Colors.green : Colors.red),
+            style: TextStyle(
+                fontSize: 12, color: satisfied ? Colors.green : Colors.red),
           ),
         ],
       ),

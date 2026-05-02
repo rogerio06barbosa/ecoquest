@@ -23,6 +23,6 @@ class PageIndicator extends StatelessWidget {
         dotWidth: 10,
         expansionFactor: 3,
       ),
-    );  
+    );
   }
 }

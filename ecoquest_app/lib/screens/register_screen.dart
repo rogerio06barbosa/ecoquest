@@ -80,7 +80,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   bool passwordMatch_() {
-    return passwordMatch(passwordController.text, confirmPasswordController.text);
+    return passwordMatch(
+        passwordController.text, confirmPasswordController.text);
   }
 
   String? confirmPasswordValidator(String? value) {
@@ -113,7 +114,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
 
       await Future.wait([
-        credential.user!.updateDisplayName('${userModel.firstName} ${userModel.lastName}'),
+        credential.user!
+            .updateDisplayName('${userModel.firstName} ${userModel.lastName}'),
         FirebaseFirestore.instance
             .collection('users')
             .doc(userModel.uid)
@@ -123,16 +125,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       if (!mounted) return;
       Navigator.pushReplacementNamed(context, '/dashboard');
-
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
       String message = 'Error: ${e.message ?? e.code}';
-      if (e.code == 'email-already-in-use') message = 'This email is already in use';
-      
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      if (e.code == 'email-already-in-use')
+        message = 'This email is already in use';
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Unexpected error: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Unexpected error: $e')));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -162,14 +166,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 24),
-
                 Row(
                   children: [
                     Expanded(
                       child: TextFormField(
                         controller: firstNameController,
                         decoration: inputDecoration('First name'),
-                        validator: (value) => requiredValidator(value, 'First name'),
+                        validator: (value) =>
+                            requiredValidator(value, 'First name'),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -177,26 +181,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       child: TextFormField(
                         controller: lastNameController,
                         decoration: inputDecoration('Last name'),
-                        validator: (value) => requiredValidator(value, 'Last name'),
+                        validator: (value) =>
+                            requiredValidator(value, 'Last name'),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-
                 TextFormField(
                   controller: emailController,
                   keyboardType: TextInputType.emailAddress,
                   decoration: inputDecoration('Email'),
                   validator: emailValidator,
-                  onChanged: (_) => setState(() {}), 
+                  onChanged: (_) => setState(() {}),
                 ),
-
                 EmailRequirementsView(
                   email: emailController.text,
                   valid: isEmailValid(emailController.text),
                 ),
-
                 TextFormField(
                   controller: phoneController,
                   keyboardType: TextInputType.phone,
@@ -204,68 +206,71 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   validator: phoneValidator,
                 ),
                 const SizedBox(height: 16),
-
                 TextFormField(
                   controller: passwordController,
                   obscureText: _obscurePassword,
                   decoration: inputDecoration('Password').copyWith(
                     suffixIcon: IconButton(
-                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                      icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
+                      onPressed: () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
+                      icon: Icon(_obscurePassword
+                          ? Icons.visibility_off
+                          : Icons.visibility),
                     ),
                   ),
-                  onChanged: (_) => setState(() {}), 
-                  validator: (value) => !isPasswordValid(value ?? '') ? "Password does not meet requirements" : null,
+                  onChanged: (_) => setState(() {}),
+                  validator: (value) => !isPasswordValid(value ?? '')
+                      ? "Password does not meet requirements"
+                      : null,
                 ),
-
                 PasswordRequirementsView(
                   password: passwordController.text,
                   valid: isPasswordValid(passwordController.text),
                   match: passwordMatch_(),
                   // validator: (password) => passwordErrors(password),
                 ),
-
                 TextFormField(
                   controller: confirmPasswordController,
                   obscureText: _obscureConfirmPassword,
                   decoration: inputDecoration('Repeat password').copyWith(
                     suffixIcon: IconButton(
-                      onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
-                      icon: Icon(_obscureConfirmPassword ? Icons.visibility_off : Icons.visibility),
+                      onPressed: () => setState(() =>
+                          _obscureConfirmPassword = !_obscureConfirmPassword),
+                      icon: Icon(_obscureConfirmPassword
+                          ? Icons.visibility_off
+                          : Icons.visibility),
                     ),
                   ),
-                  onChanged: (_) => setState(() {}), 
+                  onChanged: (_) => setState(() {}),
                   validator: confirmPasswordValidator,
                 ),
-
                 ConfirmPasswordView(
                   password: passwordController.text,
                   confirmPassword: confirmPasswordController.text,
                   valid: isPasswordValid(passwordController.text),
                   match: passwordMatch_(),
                 ),
-
                 SizedBox(
                   height: 50,
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : register,
                     child: _isLoading
                         ? const SizedBox(
-                            height: 20, width: 20,
+                            height: 20,
+                            width: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Text('Create account'),
                   ),
                 ),
-
                 const SizedBox(height: 16),
-
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text('Already have an account?'),
                     TextButton(
-                      onPressed: () => Navigator.pushReplacementNamed(context, '/login'),
+                      onPressed: () =>
+                          Navigator.pushReplacementNamed(context, '/login'),
                       child: const Text('Sign in'),
                     ),
                   ],

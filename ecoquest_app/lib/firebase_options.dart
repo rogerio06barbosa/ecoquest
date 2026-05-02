@@ -64,7 +64,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '850962818926',
     projectId: 'feup-es-2025-26-t3',
     storageBucket: 'feup-es-2025-26-t3.firebasestorage.app',
-    iosClientId: '850962818926-anqpks5sjji8k2ick2nmkbc76i7vhahi.apps.googleusercontent.com',
+    iosClientId:
+        '850962818926-anqpks5sjji8k2ick2nmkbc76i7vhahi.apps.googleusercontent.com',
     iosBundleId: 'com.example.ecoquestPrototype',
   );
 
@@ -74,7 +75,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '850962818926',
     projectId: 'feup-es-2025-26-t3',
     storageBucket: 'feup-es-2025-26-t3.firebasestorage.app',
-    iosClientId: '850962818926-anqpks5sjji8k2ick2nmkbc76i7vhahi.apps.googleusercontent.com',
+    iosClientId:
+        '850962818926-anqpks5sjji8k2ick2nmkbc76i7vhahi.apps.googleusercontent.com',
     iosBundleId: 'com.example.ecoquestPrototype',
   );
 

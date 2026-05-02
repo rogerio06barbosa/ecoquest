@@ -45,9 +45,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         .where('user_id', isEqualTo: user.uid)
         .get();
 
-    final claimedIds = claimedSnapshot.docs
-        .map((doc) => doc['task_id'] as String)
-        .toSet();
+    final claimedIds =
+        claimedSnapshot.docs.map((doc) => doc['task_id'] as String).toSet();
 
     final tasksSnapshot = await firestore.collection('eco_tasks').get();
 
@@ -219,7 +218,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
                       ),
           ),
           Padding(
-            padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 60),
+            padding:
+                const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 60),
             child: SizedBox(
               width: double.infinity,
               height: 50,

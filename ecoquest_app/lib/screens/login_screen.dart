@@ -63,7 +63,7 @@ class _LoginScreenState extends State<LoginScreen> {
         case 'user-not-found':
         case 'invalid-email':
         case 'wrong-password':
-        case 'invalid-credential': 
+        case 'invalid-credential':
           message = 'Invalid email or password';
           break;
         case 'user-disabled':
@@ -112,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
-                      color: Colors.green, 
+                      color: Colors.green,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -122,7 +122,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(fontSize: 16, color: Colors.grey),
                   ),
                   const SizedBox(height: 40),
-
                   TextFormField(
                     controller: emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -134,32 +133,33 @@ class _LoginScreenState extends State<LoginScreen> {
                     key: const Key('login_email'),
                   ),
                   const SizedBox(height: 16),
-
                   TextFormField(
                     controller: passwordController,
                     obscureText: _obscurePassword,
                     textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => login(), 
+                    onFieldSubmitted: (_) => login(),
                     decoration: inputDecoration('Password').copyWith(
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon: IconButton(
-                        onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                        onPressed: () => setState(
+                            () => _obscurePassword = !_obscurePassword),
                         icon: Icon(
-                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                          _obscurePassword
+                              ? Icons.visibility_off
+                              : Icons.visibility,
                         ),
                       ),
                     ),
                     validator: passwordValidator,
                     key: const Key('login_password'),
                   ),
-
                   const SizedBox(height: 24),
-
                   SizedBox(
                     height: 55,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
                       ),
                       onPressed: _isLoading ? null : login,
                       key: const Key('login_submit'),
@@ -169,12 +169,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               width: 24,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Log in', style: TextStyle(fontSize: 18)),
+                          : const Text('Log in',
+                              style: TextStyle(fontSize: 18)),
                     ),
                   ),
-
                   const SizedBox(height: 24),
-
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -183,7 +182,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         onPressed: () {
                           Navigator.pushReplacementNamed(context, '/register');
                         },
-                        child: const Text('Sign up', style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: const Text('Sign up',
+                            style: TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ],
                   ),

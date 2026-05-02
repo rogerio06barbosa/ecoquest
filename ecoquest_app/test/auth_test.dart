@@ -8,11 +8,15 @@ import 'package:ecoquest_prototype/screens/login_screen.dart';
 import 'package:ecoquest_prototype/screens/register_screen.dart';
 
 class MockFirebaseAuth extends Mock implements FirebaseAuth {}
+
 class MockUserCredential extends Mock implements UserCredential {}
+
 class MockUser extends Mock implements User {}
 
 class FakeAuthCredential extends Fake implements AuthCredential {}
+
 class FakeUserCredential extends Fake implements UserCredential {}
+
 class FakeUser extends Fake implements User {}
 
 class ProtectedDashboardGate extends StatelessWidget {
@@ -83,12 +87,18 @@ void main() {
         ),
       );
 
-      await tester.enterText(find.byKey(const Key('register_first_name')), 'John');
-      await tester.enterText(find.byKey(const Key('register_last_name')), 'Doe');
-      await tester.enterText(find.byKey(const Key('register_email')), 'john@example.com');
-      await tester.enterText(find.byKey(const Key('register_phone')), '912345678');
-      await tester.enterText(find.byKey(const Key('register_password')), 'StrongPass1!');
-      await tester.enterText(find.byKey(const Key('register_confirm_password')), 'StrongPass1!');
+      await tester.enterText(
+          find.byKey(const Key('register_first_name')), 'John');
+      await tester.enterText(
+          find.byKey(const Key('register_last_name')), 'Doe');
+      await tester.enterText(
+          find.byKey(const Key('register_email')), 'john@example.com');
+      await tester.enterText(
+          find.byKey(const Key('register_phone')), '912345678');
+      await tester.enterText(
+          find.byKey(const Key('register_password')), 'StrongPass1!');
+      await tester.enterText(
+          find.byKey(const Key('register_confirm_password')), 'StrongPass1!');
 
       await tester.tap(find.byKey(const Key('register_submit')));
       await tester.pumpAndSettle();
@@ -112,11 +122,16 @@ void main() {
         ),
       );
 
-      await tester.enterText(find.byKey(const Key('register_first_name')), 'John');
-      await tester.enterText(find.byKey(const Key('register_last_name')), 'Doe');
-      await tester.enterText(find.byKey(const Key('register_email')), 'johnexample.com');
-      await tester.enterText(find.byKey(const Key('register_password')), 'StrongPass1!');
-      await tester.enterText(find.byKey(const Key('register_confirm_password')), 'StrongPass1!');
+      await tester.enterText(
+          find.byKey(const Key('register_first_name')), 'John');
+      await tester.enterText(
+          find.byKey(const Key('register_last_name')), 'Doe');
+      await tester.enterText(
+          find.byKey(const Key('register_email')), 'johnexample.com');
+      await tester.enterText(
+          find.byKey(const Key('register_password')), 'StrongPass1!');
+      await tester.enterText(
+          find.byKey(const Key('register_confirm_password')), 'StrongPass1!');
 
       await tester.tap(find.byKey(const Key('register_submit')));
       await tester.pumpAndSettle();
@@ -150,16 +165,22 @@ void main() {
         ),
       );
 
-      await tester.enterText(find.byKey(const Key('register_first_name')), 'John');
-      await tester.enterText(find.byKey(const Key('register_last_name')), 'Doe');
-      await tester.enterText(find.byKey(const Key('register_email')), 'john@example.com');
-      await tester.enterText(find.byKey(const Key('register_password')), 'StrongPass1!');
-      await tester.enterText(find.byKey(const Key('register_confirm_password')), 'StrongPass1!');
+      await tester.enterText(
+          find.byKey(const Key('register_first_name')), 'John');
+      await tester.enterText(
+          find.byKey(const Key('register_last_name')), 'Doe');
+      await tester.enterText(
+          find.byKey(const Key('register_email')), 'john@example.com');
+      await tester.enterText(
+          find.byKey(const Key('register_password')), 'StrongPass1!');
+      await tester.enterText(
+          find.byKey(const Key('register_confirm_password')), 'StrongPass1!');
 
       await tester.tap(find.byKey(const Key('register_submit')));
       await tester.pumpAndSettle();
 
-      expect(find.text('This email is already on our database'), findsOneWidget);
+      expect(
+          find.text('This email is already on our database'), findsOneWidget);
       expect(find.text('Sign in'), findsOneWidget);
     });
 
@@ -230,8 +251,10 @@ void main() {
         ),
       );
 
-      await tester.enterText(find.byKey(const Key('login_email')), 'john@example.com');
-      await tester.enterText(find.byKey(const Key('login_password')), 'StrongPass1!');
+      await tester.enterText(
+          find.byKey(const Key('login_email')), 'john@example.com');
+      await tester.enterText(
+          find.byKey(const Key('login_password')), 'StrongPass1!');
 
       await tester.tap(find.byKey(const Key('login_submit')));
       await tester.pumpAndSettle();
@@ -267,8 +290,10 @@ void main() {
         ),
       );
 
-      await tester.enterText(find.byKey(const Key('login_email')), 'john@example.com');
-      await tester.enterText(find.byKey(const Key('login_password')), 'WrongPass1!');
+      await tester.enterText(
+          find.byKey(const Key('login_email')), 'john@example.com');
+      await tester.enterText(
+          find.byKey(const Key('login_password')), 'WrongPass1!');
 
       await tester.tap(find.byKey(const Key('login_submit')));
       await tester.pumpAndSettle();
@@ -297,8 +322,10 @@ void main() {
         ),
       );
 
-      await tester.enterText(find.byKey(const Key('login_email')), 'nobody@example.com');
-      await tester.enterText(find.byKey(const Key('login_password')), 'Whatever1!');
+      await tester.enterText(
+          find.byKey(const Key('login_email')), 'nobody@example.com');
+      await tester.enterText(
+          find.byKey(const Key('login_password')), 'Whatever1!');
 
       await tester.tap(find.byKey(const Key('login_submit')));
       await tester.pumpAndSettle();

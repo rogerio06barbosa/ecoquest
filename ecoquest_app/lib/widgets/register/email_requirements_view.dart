@@ -6,8 +6,8 @@ class EmailRequirementsView extends StatelessWidget {
   final bool valid;
 
   const EmailRequirementsView({
-    super.key, 
-    required this.email, 
+    super.key,
+    required this.email,
     required this.valid,
   });
 

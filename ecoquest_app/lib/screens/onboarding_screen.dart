@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import '../widgets/page_indicator.dart';
 
-
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key}); 
+  const OnboardingScreen({super.key});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -31,7 +30,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             onPageChanged: (index) async {
               if (index == _numPages - 1) {
                 await Future.delayed(const Duration(milliseconds: 200));
-                
+
                 /*
                 if (mounted) {
                   Navigator.pushReplacementNamed(context, '/login');
@@ -41,14 +40,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             },
             itemBuilder: (context, index) {
               if (index == 0) {
-                return _buildStep(context, "Welcome to EcoQuest", "Your sustainable journey starts here");
+                return _buildStep(context, "Welcome to EcoQuest",
+                    "Your sustainable journey starts here");
               } else if (index == 1) {
-                return _buildStep(context, "Preserve Nature", "Complete challenges and earn points");
+                return _buildStep(context, "Preserve Nature",
+                    "Complete challenges and earn points");
               } else {
                 return Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _buildStep(context, "Ready to Go?", "Join our community today"),
+                    _buildStep(
+                        context, "Ready to Go?", "Join our community today"),
                     const SizedBox(height: 30),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -68,31 +70,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           },
                           child: const Text(
                             'Get Started',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                         ),
                       ),
                     ),
                   ],
                 );
-              }       
+              }
             },
           ),
-
           Positioned(
             bottom: 80,
             left: 0,
             right: 0,
             child: Center(
               child: PageIndicator(
-                controller: _pageController, 
-                countPages: _numPages, 
+                controller: _pageController,
+                countPages: _numPages,
               ),
             ),
-          ),  
+          ),
         ],
       ),
-    );  
+    );
   }
 
   Widget _buildStep(BuildContext context, String title, String sub) {

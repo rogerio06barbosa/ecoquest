@@ -17,21 +17,22 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.asset("assets/videos/splash_animation_green.mp4")
-      ..initialize().then((_) {
-        FlutterNativeSplash.remove();
+    _controller =
+        VideoPlayerController.asset("assets/videos/splash_animation_green.mp4")
+          ..initialize().then((_) {
+            FlutterNativeSplash.remove();
 
-        if (mounted) {
-          setState(() {});
-          _controller.play();
-        }
-      }).catchError((error) {
-        debugPrint("Erro ao carregar vídeo: $error");
-        if (mounted) {
-          setState(() => _hasError = true);
-          _goToNext();
-        }
-      });
+            if (mounted) {
+              setState(() {});
+              _controller.play();
+            }
+          }).catchError((error) {
+            debugPrint("Erro ao carregar vídeo: $error");
+            if (mounted) {
+              setState(() => _hasError = true);
+              _goToNext();
+            }
+          });
 
     _controller.addListener(_videoListener);
   }
@@ -46,9 +47,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
   void _goToNext() {
     if (_isNavigating || !mounted) return;
-    
+
     _isNavigating = true;
-    
+
     // Pequeno delay ou uso de Microtask garante que o ciclo de renderização atual termine
     Future.microtask(() {
       if (mounted) {
@@ -74,7 +75,8 @@ class _SplashScreenState extends State<SplashScreen> {
       backgroundColor: const Color(0xFF54CA69),
       body: Center(
         child: _hasError || !_controller.value.isInitialized
-            ? Image.asset('assets/images/splashNoBg.png', width: 200) // Fallback
+            ? Image.asset('assets/images/splashNoBg.png',
+                width: 200) // Fallback
             : AspectRatio(
                 aspectRatio: _controller.value.aspectRatio,
                 child: VideoPlayer(_controller),

@@ -185,7 +185,6 @@ void main() {
             reason: 'Message must mention syncing when connection is restored',
           );
 
-          
           expect(
             find.text('Total Points: 0'),
             findsOneWidget,

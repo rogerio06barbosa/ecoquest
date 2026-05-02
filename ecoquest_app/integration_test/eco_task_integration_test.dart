@@ -52,7 +52,8 @@ void main() {
           find.byKey(const Key('status_message_text')),
         );
         expect(msg.data, contains('Offline mode'));
-        expect(msg.data, contains('Points will sync when connection is restored'));
+        expect(
+            msg.data, contains('Points will sync when connection is restored'));
 
         expect(find.text('Total Points: 0'), findsOneWidget);
       },

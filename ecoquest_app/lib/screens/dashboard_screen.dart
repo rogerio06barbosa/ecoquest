@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/user_model.dart';
-import '../services/notification_service.dart'; 
+import '../services/notification_service.dart';
 
 class DashboardScreen extends StatelessWidget {
   final FirebaseAuth auth;
-  
+
   DashboardScreen({super.key, FirebaseAuth? auth})
       : auth = auth ?? FirebaseAuth.instance;
 
@@ -54,9 +54,7 @@ class DashboardScreen extends StatelessWidget {
           }
 
           final userData = UserModel.fromFirestore(
-            snapshot.data!.data() as Map<String, dynamic>, 
-            snapshot.data!.id
-          );
+              snapshot.data!.data() as Map<String, dynamic>, snapshot.data!.id);
 
           return Center(
             child: Padding(
@@ -67,10 +65,11 @@ class DashboardScreen extends StatelessWidget {
                   Text(
                     'Hi, ${userData.firstName} ${userData.lastName}',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        fontSize: 26, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 30),
-                  
+
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -80,11 +79,12 @@ class DashboardScreen extends StatelessWidget {
                       label: const Text('See Ecological Tasks!'),
                     ),
                   ),
-                  
+
                   const SizedBox(height: 40),
                   const Divider(),
                   const SizedBox(height: 20),
-                  const Text('Área de Testes (Notificações)', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text('Área de Testes (Notificações)',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 10),
 
                   // BOTÃO DE TESTE 1: Testa apenas o UI da Notificação
@@ -97,22 +97,25 @@ class DashboardScreen extends StatelessWidget {
                       },
                       icon: const Icon(Icons.notifications_active),
                       label: const Text('Testar Notificação (Direta)'),
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.orange[100]),
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.orange[100]),
                     ),
                   ),
-                  
-                  const SizedBox(height: 10),                 
+
+                  const SizedBox(height: 10),
 
                   SizedBox(
                     width: double.infinity,
                     height: 45,
                     child: ElevatedButton(
                       onPressed: () async {
-                        final granted = await NotificationService().requestPermission();
+                        final granted =
+                            await NotificationService().requestPermission();
 
                         if (granted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Permissão concedida')),
+                            const SnackBar(
+                                content: Text('Permissão concedida')),
                           );
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(

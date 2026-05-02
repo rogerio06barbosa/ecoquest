@@ -19,7 +19,6 @@ class NotificationService {
               AndroidFlutterLocalNotificationsPlugin>();
 
       granted = await androidImplementation?.requestNotificationsPermission();
-      
     } else if (Platform.isIOS) {
       final IOSFlutterLocalNotificationsPlugin? iosImplementation =
           _notificationsPlugin.resolvePlatformSpecificImplementation<
@@ -30,7 +29,6 @@ class NotificationService {
         badge: true,
         sound: true,
       );
-      
     } else if (Platform.isMacOS) {
       final MacOSFlutterLocalNotificationsPlugin? macOsImplementation =
           _notificationsPlugin.resolvePlatformSpecificImplementation<
@@ -44,7 +42,7 @@ class NotificationService {
     }
 
     // If granted is null (e.g., older Android versions where it's granted by default), return true
-    return granted ?? true; 
+    return granted ?? true;
   }
 
   Future<void> init() async {
@@ -92,8 +90,10 @@ class NotificationService {
     final data = userDoc.data();
     if (data == null) return;
 
-    final int daysWithoutGoal = (data['days_without_goal'] as num?)?.toInt() ?? 0;
-    final bool reachedWeeklyGoal = data['reached_weekly_goal'] as bool? ?? false;
+    final int daysWithoutGoal =
+        (data['days_without_goal'] as num?)?.toInt() ?? 0;
+    final bool reachedWeeklyGoal =
+        data['reached_weekly_goal'] as bool? ?? false;
 
     // Scenario 1: No goal reached for 3+ consecutive days
     if (daysWithoutGoal >= 3) {
@@ -139,7 +139,8 @@ class NotificationService {
     await _showNotification(
       id: 1,
       title: 'EcoQuest',
-      body: "Hey, you haven't reached the daily goal in a while. It's time to get back on track!",
+      body:
+          "Hey, you haven't reached the daily goal in a while. It's time to get back on track!",
     );
   }
 

@@ -3,7 +3,7 @@ class UserModel {
   final String firstName;
   final String lastName;
   final String email;
-  final String ? phoneNumber;
+  final String? phoneNumber;
   final bool hasSeenGuide;
 
   final int daysWithoutGoal;
@@ -16,7 +16,7 @@ class UserModel {
     required this.email,
     this.phoneNumber,
     this.hasSeenGuide = false,
-    this.daysWithoutGoal = 0, 
+    this.daysWithoutGoal = 0,
     this.reachedWeeklyGoal = false,
   });
 
@@ -40,7 +40,7 @@ class UserModel {
       lastName: data['last_name'] ?? '',
       email: data['email'] ?? '',
       phoneNumber: data['phone_number'] ?? '',
-      hasSeenGuide: data['has_seen_guide'] ?? false, 
+      hasSeenGuide: data['has_seen_guide'] ?? false,
       daysWithoutGoal: data['days_without_goal'] ?? 0,
       reachedWeeklyGoal: data['reached_weekly_goal'] ?? false,
     );
