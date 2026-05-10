@@ -29,6 +29,7 @@ class DashboardScreen extends StatelessWidget {
         title: const Text('EcoQuest Dashboard'),
         actions: [
           IconButton(
+            key: const Key('dashboard_logout'),
             onPressed: () => _logout(context),
             icon: const Icon(Icons.logout),
             tooltip: 'Exit',
@@ -50,7 +51,10 @@ class DashboardScreen extends StatelessWidget {
           }
 
           if (!snapshot.hasData || !snapshot.data!.exists) {
-            return const Center(child: Text('Profile not found on system.'));
+            final displayName = currentUser!.displayName ?? '';
+            return Center(
+              child: Text('Hi, $displayName'),
+            );
           }
 
           final userData = UserModel.fromFirestore(
@@ -64,12 +68,12 @@ class DashboardScreen extends StatelessWidget {
                 children: [
                   Text(
                     'Hi, ${userData.firstName} ${userData.lastName}',
+                    key: const Key('dashboard_greeting'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                         fontSize: 26, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 30),
-
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -79,15 +83,12 @@ class DashboardScreen extends StatelessWidget {
                       label: const Text('See Ecological Tasks!'),
                     ),
                   ),
-
                   const SizedBox(height: 40),
                   const Divider(),
                   const SizedBox(height: 20),
                   const Text('Área de Testes (Notificações)',
                       style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 10),
-
-                  // BOTÃO DE TESTE 1: Testa apenas o UI da Notificação
                   SizedBox(
                     width: double.infinity,
                     height: 45,
@@ -101,9 +102,7 @@ class DashboardScreen extends StatelessWidget {
                           backgroundColor: Colors.orange[100]),
                     ),
                   ),
-
                   const SizedBox(height: 10),
-
                   SizedBox(
                     width: double.infinity,
                     height: 45,
@@ -111,7 +110,6 @@ class DashboardScreen extends StatelessWidget {
                       onPressed: () async {
                         final granted =
                             await NotificationService().requestPermission();
-
                         if (granted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
@@ -126,20 +124,6 @@ class DashboardScreen extends StatelessWidget {
                       child: const Text('Ativar notificações'),
                     ),
                   ),
-
-                  // BOTÃO DE TESTE 2: Testa a Lógica lendo do Firebase
-                  // SizedBox(
-                  //   width: double.infinity,
-                  //   height: 45,
-                  //   child: ElevatedButton.icon(
-                  //     onPressed: () async {
-                  //       await NotificationService().checkGoalsAndNotify();
-                  //     },
-                  //     icon: const Icon(Icons.cloud_sync),
-                  //     label: const Text('Testar Lógica Firebase'),
-                  //     style: ElevatedButton.styleFrom(backgroundColor: Colors.blue[100]),
-                  //   ),
-                  // ),
                 ],
               ),
             ),

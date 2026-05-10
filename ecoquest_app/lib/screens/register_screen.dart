@@ -170,6 +170,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   children: [
                     Expanded(
                       child: TextFormField(
+                        key: const Key('register_first_name'),
                         controller: firstNameController,
                         decoration: inputDecoration('First name'),
                         validator: (value) =>
@@ -179,6 +180,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: TextFormField(
+                        key: const Key('register_last_name'),
                         controller: lastNameController,
                         decoration: inputDecoration('Last name'),
                         validator: (value) =>
@@ -189,6 +191,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
+                  key: const Key('register_email'),
                   controller: emailController,
                   keyboardType: TextInputType.emailAddress,
                   decoration: inputDecoration('Email'),
@@ -200,6 +203,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   valid: isEmailValid(emailController.text),
                 ),
                 TextFormField(
+                  key: const Key('register_phone'),
                   controller: phoneController,
                   keyboardType: TextInputType.phone,
                   decoration: inputDecoration('Phone number (optional)'),
@@ -207,6 +211,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
+                  key: const Key('register_password'),
                   controller: passwordController,
                   obscureText: _obscurePassword,
                   decoration: inputDecoration('Password').copyWith(
@@ -227,9 +232,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   password: passwordController.text,
                   valid: isPasswordValid(passwordController.text),
                   match: passwordMatch_(),
-                  // validator: (password) => passwordErrors(password),
                 ),
                 TextFormField(
+                  key: const Key('register_confirm_password'),
                   controller: confirmPasswordController,
                   obscureText: _obscureConfirmPassword,
                   decoration: inputDecoration('Repeat password').copyWith(
@@ -253,6 +258,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 SizedBox(
                   height: 50,
                   child: ElevatedButton(
+                    key: const Key('register_submit'),
                     onPressed: _isLoading ? null : register,
                     child: _isLoading
                         ? const SizedBox(

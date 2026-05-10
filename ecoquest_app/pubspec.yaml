@@ -9,7 +9,6 @@ environment:
   sdk: '>=3.0.0 <4.0.0'
   flutter: ">=3.10.0"
 
-
 dependencies:
   flutter:
     sdk: flutter
@@ -31,7 +30,6 @@ dependencies:
   smooth_page_indicator: ^1.1.0
 
   video_player: ^2.8.1
-
 
 dev_dependencies:
   flutter_test:
