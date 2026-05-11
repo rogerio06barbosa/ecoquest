@@ -90,7 +90,8 @@ class DashboardScreen extends StatelessWidget {
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton.icon(
-                      onPressed: () => Navigator.pushNamed(context, '/aiDashboard'),
+                      onPressed: () =>
+                          Navigator.pushNamed(context, '/aiDashboard'),
                       icon: const Icon(Icons.eco),
                       label: const Text('AI Dashboard'),
                     ),

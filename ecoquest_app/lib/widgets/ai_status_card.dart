@@ -10,7 +10,7 @@ class AiStatusCard extends StatefulWidget {
 }
 
 class _AiStatusCardState extends State<AiStatusCard> {
-  Timer? _timer;  
+  Timer? _timer;
   int? _lastLatency;
   bool? _lastConnectionStatus;
   String? _lastModelName;
@@ -41,14 +41,14 @@ class _AiStatusCardState extends State<AiStatusCard> {
         child: FutureBuilder<Map<String, dynamic>>(
           future: aiService.checkStatus(),
           builder: (context, snapshot) {
-            
             if (snapshot.hasData) {
               _lastConnectionStatus = snapshot.data?['connected'];
               _lastLatency = snapshot.data?['latency'];
               _lastModelName = snapshot.data?['model'];
             }
 
-            if (_lastLatency == null && snapshot.connectionState == ConnectionState.waiting) {
+            if (_lastLatency == null &&
+                snapshot.connectionState == ConnectionState.waiting) {
               return const SizedBox(
                 height: 80,
                 child: Center(child: CircularProgressIndicator()),
@@ -62,12 +62,11 @@ class _AiStatusCardState extends State<AiStatusCard> {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Center (
-                  child:
-                    const Text(
-                      "AI System Status",
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-                    ),
+                Center(
+                  child: const Text(
+                    "AI System Status",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                  ),
                 ),
                 const Divider(),
                 _buildInfoRow("Model:", modelName),

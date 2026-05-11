@@ -5,8 +5,8 @@ final aiService = AIService();
 
 class AIService {
   GenerativeModel get _model => FirebaseAI.googleAI().generativeModel(
-    model: 'gemini-3-flash-preview',
-  );
+        model: 'gemini-3-flash-preview',
+      );
 
   Future<String> AIChat(String msg) async {
     try {
@@ -24,7 +24,7 @@ class AIService {
       // Teste de conectividade real
       final content = [Content.text('ping')];
       await _model.generateContent(content);
-      
+
       stopwatch.stop();
       return {
         'connected': true,
@@ -33,8 +33,8 @@ class AIService {
       };
     } catch (e) {
       stopwatch.stop();
-      debugPrint("Detailed AI Error: $e"); 
-      
+      debugPrint("Detailed AI Error: $e");
+
       return {
         'connected': false,
         'latency': 0,

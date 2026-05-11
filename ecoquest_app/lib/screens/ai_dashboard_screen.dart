@@ -18,7 +18,7 @@ class _AiDashboardScreenState extends State<AiDashboardScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          setState(() {}); 
+          setState(() {});
         },
         child: ListView(
           padding: const EdgeInsets.all(16.0),
