@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/user_model.dart';
-import '../services/notification_service.dart';
+import '../models/services/notification_service.dart';
 
 class DashboardScreen extends StatelessWidget {
   final FirebaseAuth auth;
@@ -76,7 +76,19 @@ class DashboardScreen extends StatelessWidget {
                     child: ElevatedButton.icon(
                       onPressed: () => Navigator.pushNamed(context, '/ecotask'),
                       icon: const Icon(Icons.eco),
-                      label: const Text('See Ecological Tasks!'),
+                      label: const Text('See Ecological Tasks'),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton.icon(
+                      onPressed: () => Navigator.pushNamed(context, '/aiDashboard'),
+                      icon: const Icon(Icons.eco),
+                      label: const Text('AI Dashboard'),
                     ),
                   ),
 
@@ -85,7 +97,7 @@ class DashboardScreen extends StatelessWidget {
                   const SizedBox(height: 20),
                   const Text('Área de Testes (Notificações)',
                       style: TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 20),
 
                   // BOTÃO DE TESTE 1: Testa apenas o UI da Notificação
                   SizedBox(
@@ -102,7 +114,7 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 20),
 
                   SizedBox(
                     width: double.infinity,

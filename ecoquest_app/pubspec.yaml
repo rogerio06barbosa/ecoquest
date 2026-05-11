@@ -31,6 +31,7 @@ dependencies:
   smooth_page_indicator: ^1.1.0
 
   video_player: ^2.8.1
+  firebase_ai: ^3.11.0
 
 
 dev_dependencies:

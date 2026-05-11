@@ -1,5 +1,7 @@
+import 'package:ecoquest_app/screens/ai_dashboard_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/login_screen.dart';
@@ -7,8 +9,7 @@ import 'screens/register_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/eco_task_page.dart';
 import 'screens/splash_screen.dart';
-import 'services/notification_service.dart';
-import 'firebase_options.dart';
+import 'models/services/notification_service.dart';
 
 void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
@@ -37,6 +38,7 @@ class MyApp extends StatelessWidget {
         '/register': (context) => RegisterScreen(),
         '/dashboard': (context) => DashboardScreen(),
         '/ecotask': (context) => const EcoTaskPage(),
+        '/aiDashboard': (context) => const AiDashboardScreen(),
         '/onboarding': (context) => const OnboardingScreen(),
       },
     );
