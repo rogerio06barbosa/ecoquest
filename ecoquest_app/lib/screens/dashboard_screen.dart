@@ -96,6 +96,19 @@ class DashboardScreen extends StatelessWidget {
                       label: const Text('AI Dashboard'),
                     ),
                   ),
+
+                  const SizedBox(height: 20),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton.icon(
+                      onPressed: () => Navigator.pushNamed(context, '/achievements'),
+                      icon: const Icon(Icons.emoji_events),
+                      label: const Text('Achievements'),
+                    ),
+                  ),
+
                   const SizedBox(height: 40),
                   const Divider(),
                   const SizedBox(height: 20),

@@ -10,6 +10,7 @@ import 'screens/dashboard_screen.dart';
 import 'screens/eco_task_page.dart';
 import 'screens/splash_screen.dart';
 import 'models/services/notification_service.dart';
+import 'screens/achievements_screen.dart';
 
 void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
@@ -40,6 +41,7 @@ class MyApp extends StatelessWidget {
         '/ecotask': (context) => const EcoTaskPage(),
         '/aiDashboard': (context) => const AiDashboardScreen(),
         '/onboarding': (context) => const OnboardingScreen(),
+        '/achievements': (context) => const AchievementsScreen(),
       },
     );
   }

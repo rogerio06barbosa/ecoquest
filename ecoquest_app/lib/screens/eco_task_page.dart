@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/eco_task.dart';
 import '../widgets/task_tile.dart';
+import '../models/services/achievement_service.dart';
 
 class EcoTaskPage extends StatefulWidget {
   final bool isOnline;
@@ -112,6 +113,15 @@ class EcoTaskPageState extends State<EcoTaskPage> {
 
       await batch.commit();
 
+      final claimedSnap = await firestore
+          .collection('claimed_points')
+          .where('user_id', isEqualTo: user.uid)
+          .get();
+
+      final totalClaimed = claimedSnap.docs.length;
+      final newAchievements =
+          await AchievementService().checkAndUnlock(user.uid, totalClaimed);
+
       setState(() {
         totalPoints += earnedPoints;
         lastMessage = 'Well done! +$earnedPoints eco-points earned 🌱';
@@ -125,6 +135,19 @@ class EcoTaskPageState extends State<EcoTaskPage> {
 
         selectedTaskIds.clear();
       });
+
+      if (mounted) {
+        for (final a in newAchievements) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('🏆 Achievement unlocked: ${a.title}!'),
+              backgroundColor: const Color(0xFF58ED62),
+              duration: const Duration(seconds: 3),
+            ),
+          );
+        }
+      }
+
     } catch (e) {
       setState(() {
         lastMessage = 'Error claiming tasks';
