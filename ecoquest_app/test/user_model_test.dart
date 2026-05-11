@@ -57,22 +57,30 @@ void main() {
     });
 
     test('default hasSeenGuide is false', () {
-      final user = UserModel(uid: 'u', firstName: 'A', lastName: 'B', email: 'a@b.com');
+      final user =
+          UserModel(uid: 'u', firstName: 'A', lastName: 'B', email: 'a@b.com');
       expect(user.hasSeenGuide, isFalse);
     });
 
     test('default daysWithoutGoal is 0', () {
-      final user = UserModel(uid: 'u', firstName: 'A', lastName: 'B', email: 'a@b.com');
+      final user =
+          UserModel(uid: 'u', firstName: 'A', lastName: 'B', email: 'a@b.com');
       expect(user.daysWithoutGoal, 0);
     });
 
     test('phoneNumber is optional and can be null', () {
-      final user = UserModel(uid: 'u', firstName: 'A', lastName: 'B', email: 'a@b.com');
+      final user =
+          UserModel(uid: 'u', firstName: 'A', lastName: 'B', email: 'a@b.com');
       expect(user.phoneNumber, isNull);
     });
 
     test('toMap includes reached_weekly_goal', () {
-      final user = UserModel(uid: 'u', firstName: 'A', lastName: 'B', email: 'a@b.com', reachedWeeklyGoal: true);
+      final user = UserModel(
+          uid: 'u',
+          firstName: 'A',
+          lastName: 'B',
+          email: 'a@b.com',
+          reachedWeeklyGoal: true);
       final map = user.toMap();
       expect(map['reached_weekly_goal'], isTrue);
     });

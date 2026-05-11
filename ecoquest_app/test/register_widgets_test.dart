@@ -30,7 +30,8 @@ void main() {
 
     testWidgets('Valid password with no match shows Valid', (tester) async {
       await tester.pumpWidget(_wrap(
-        PasswordRequirementsView(password: 'StrongPass1!', valid: true, match: false),
+        PasswordRequirementsView(
+            password: 'StrongPass1!', valid: true, match: false),
       ));
 
       expect(find.text('Valid'), findsOneWidget);
@@ -38,7 +39,8 @@ void main() {
 
     testWidgets('Valid password with match shows nothing', (tester) async {
       await tester.pumpWidget(_wrap(
-        PasswordRequirementsView(password: 'StrongPass1!', valid: true, match: true),
+        PasswordRequirementsView(
+            password: 'StrongPass1!', valid: true, match: true),
       ));
 
       expect(find.text('Valid'), findsNothing);
@@ -74,16 +76,22 @@ void main() {
   group('ConfirmPasswordView', () {
     testWidgets('Empty fields show nothing', (tester) async {
       await tester.pumpWidget(_wrap(
-        ConfirmPasswordView(password: '', confirmPassword: '', valid: false, match: false),
+        ConfirmPasswordView(
+            password: '', confirmPassword: '', valid: false, match: false),
       ));
 
       expect(find.text('Valid'), findsNothing);
       expect(find.text("The passwords don't match"), findsNothing);
     });
 
-    testWidgets('Invalid password shows nothing even with confirm filled', (tester) async {
+    testWidgets('Invalid password shows nothing even with confirm filled',
+        (tester) async {
       await tester.pumpWidget(_wrap(
-        ConfirmPasswordView(password: 'weak', confirmPassword: 'weak', valid: false, match: true),
+        ConfirmPasswordView(
+            password: 'weak',
+            confirmPassword: 'weak',
+            valid: false,
+            match: true),
       ));
 
       expect(find.text('Valid'), findsNothing);
@@ -102,7 +110,8 @@ void main() {
       expect(find.text('Valid'), findsOneWidget);
     });
 
-    testWidgets('Valid but not matching shows mismatch message', (tester) async {
+    testWidgets('Valid but not matching shows mismatch message',
+        (tester) async {
       await tester.pumpWidget(_wrap(
         ConfirmPasswordView(
           password: 'StrongPass1!',

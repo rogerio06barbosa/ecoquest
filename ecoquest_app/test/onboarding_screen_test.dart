@@ -5,7 +5,8 @@ import 'package:ecoquest_app/screens/onboarding_screen.dart';
 
 Widget _wrap() => MaterialApp(
       routes: {
-        '/login': (_) => const Scaffold(body: Center(child: Text('Login Page'))),
+        '/login': (_) =>
+            const Scaffold(body: Center(child: Text('Login Page'))),
       },
       home: const OnboardingScreen(),
     );
@@ -36,7 +37,8 @@ void main() {
       expect(find.text('Preserve Nature'), findsOneWidget);
     });
 
-    testWidgets('Swiping to third page shows Get Started button', (tester) async {
+    testWidgets('Swiping to third page shows Get Started button',
+        (tester) async {
       await tester.pumpWidget(_wrap());
 
       await tester.fling(find.byType(PageView), const Offset(-800, 0), 1000);

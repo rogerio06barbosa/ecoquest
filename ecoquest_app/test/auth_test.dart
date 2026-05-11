@@ -10,10 +10,15 @@ import 'package:ecoquest_app/screens/login_screen.dart';
 import 'package:ecoquest_app/screens/register_screen.dart';
 
 class MockFirebaseAuth extends Mock implements FirebaseAuth {}
+
 class MockUserCredential extends Mock implements UserCredential {}
+
 class MockUser extends Mock implements User {}
+
 class FakeAuthCredential extends Fake implements AuthCredential {}
+
 class FakeUserCredential extends Fake implements UserCredential {}
+
 class FakeUser extends Fake implements User {}
 
 class MockFirebasePlatform extends FirebasePlatform {
@@ -43,7 +48,6 @@ class MockFirebaseApp extends FirebaseAppPlatform {
           ),
         );
 }
-
 
 class ProtectedDashboardGate extends StatelessWidget {
   final FirebaseAuth auth;
@@ -91,23 +95,28 @@ void main() {
     });
 
     testWidgets('Login screen renders title', (tester) async {
-      await tester.pumpWidget(buildTestApp(auth: auth, home: LoginScreen(auth: auth)));
+      await tester
+          .pumpWidget(buildTestApp(auth: auth, home: LoginScreen(auth: auth)));
       expect(find.text('Log in'), findsOneWidget);
     });
 
-    testWidgets('Successful login calls signInWithEmailAndPassword', (tester) async {
+    testWidgets('Successful login calls signInWithEmailAndPassword',
+        (tester) async {
       when(() => auth.signInWithEmailAndPassword(
             email: any(named: 'email'),
             password: any(named: 'password'),
           )).thenAnswer((_) async => MockUserCredential());
 
-      await tester.pumpWidget(buildTestApp(auth: auth, home: LoginScreen(auth: auth)));
+      await tester
+          .pumpWidget(buildTestApp(auth: auth, home: LoginScreen(auth: auth)));
 
-      await tester.enterText(find.byKey(const Key('login_email')), 'test@example.com');
-      await tester.enterText(find.byKey(const Key('login_password')), 'Password123!');
-      
+      await tester.enterText(
+          find.byKey(const Key('login_email')), 'test@example.com');
+      await tester.enterText(
+          find.byKey(const Key('login_password')), 'Password123!');
+
       await tester.tap(find.byKey(const Key('login_submit')));
-      await tester.pump(); 
+      await tester.pump();
 
       verify(() => auth.signInWithEmailAndPassword(
             email: 'test@example.com',
@@ -128,28 +137,33 @@ void main() {
     });
 
     testWidgets('Register screen renders title', (tester) async {
-      await tester.pumpWidget(buildTestApp(auth: auth, home: RegisterScreen(auth: auth)));
+      await tester.pumpWidget(
+          buildTestApp(auth: auth, home: RegisterScreen(auth: auth)));
       expect(find.text('Create an account'), findsOneWidget);
     });
 
     testWidgets('Register screen has all required fields', (tester) async {
-      await tester.pumpWidget(buildTestApp(auth: auth, home: RegisterScreen(auth: auth)));
+      await tester.pumpWidget(
+          buildTestApp(auth: auth, home: RegisterScreen(auth: auth)));
 
       expect(find.byKey(const Key('register_first_name')), findsOneWidget);
       expect(find.byKey(const Key('register_last_name')), findsOneWidget);
       expect(find.byKey(const Key('register_email')), findsOneWidget);
       expect(find.byKey(const Key('register_password')), findsOneWidget);
-      expect(find.byKey(const Key('register_confirm_password')), findsOneWidget);
+      expect(
+          find.byKey(const Key('register_confirm_password')), findsOneWidget);
       expect(find.byKey(const Key('register_submit')), findsOneWidget);
     });
 
     testWidgets('Valid password shows Valid in requirements', (tester) async {
-      await tester.pumpWidget(buildTestApp(auth: auth, home: RegisterScreen(auth: auth)));
+      await tester.pumpWidget(
+          buildTestApp(auth: auth, home: RegisterScreen(auth: auth)));
 
-      await tester.enterText(find.byKey(const Key('register_password')), 'StrongPass1!');
+      await tester.enterText(
+          find.byKey(const Key('register_password')), 'StrongPass1!');
       await tester.pump();
-      
-      expect(find.text('Valid'), findsOneWidget); 
+
+      expect(find.text('Valid'), findsOneWidget);
     });
   });
 
@@ -165,8 +179,9 @@ void main() {
     });
 
     testWidgets('Dashboard shows logout button', (tester) async {
-      await tester.pumpWidget(buildTestApp(auth: auth, home: DashboardScreen(auth: auth)));
-      await tester.pump(); 
+      await tester.pumpWidget(
+          buildTestApp(auth: auth, home: DashboardScreen(auth: auth)));
+      await tester.pump();
 
       expect(find.byKey(const Key('dashboard_logout')), findsOneWidget);
     });
@@ -174,7 +189,8 @@ void main() {
     testWidgets('Successful logout calls signOut', (tester) async {
       when(() => auth.signOut()).thenAnswer((_) async {});
 
-      await tester.pumpWidget(buildTestApp(auth: auth, home: DashboardScreen(auth: auth)));
+      await tester.pumpWidget(
+          buildTestApp(auth: auth, home: DashboardScreen(auth: auth)));
       await tester.pump();
 
       await tester.tap(find.byKey(const Key('dashboard_logout')));

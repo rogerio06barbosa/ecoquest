@@ -42,7 +42,8 @@ void main() {
   });
 
   group('EcoTaskPage UI', () {
-    testWidgets('Claim Points button is disabled when no task selected', (tester) async {
+    testWidgets('Claim Points button is disabled when no task selected',
+        (tester) async {
       await tester.pumpWidget(const MaterialApp(home: EcoTaskPage()));
       await tester.pumpAndSettle();
 
@@ -89,7 +90,8 @@ void main() {
       expect(button.onPressed, isNotNull);
     });
 
-    testWidgets('Deselecting a task disables Claim Points button again', (tester) async {
+    testWidgets('Deselecting a task disables Claim Points button again',
+        (tester) async {
       await tester.pumpWidget(const MaterialApp(home: EcoTaskPage()));
       await tester.pumpAndSettle();
 

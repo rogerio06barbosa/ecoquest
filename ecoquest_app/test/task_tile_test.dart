@@ -38,7 +38,8 @@ void main() {
       expect(find.text('+20 pts'), findsOneWidget);
     });
 
-    testWidgets('Unclaimed unchecked shows outline checkbox icon', (tester) async {
+    testWidgets('Unclaimed unchecked shows outline checkbox icon',
+        (tester) async {
       await tester.pumpWidget(_wrap(TaskTile(
         task: _task(),
         isSelected: false,

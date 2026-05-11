@@ -5,12 +5,14 @@ import 'package:ecoquest_app/models/eco_task.dart';
 void main() {
   group('EcoTask model', () {
     test('Default isClaimed is false', () {
-      final task = EcoTask(id: '1', title: 'Test', description: 'Desc', points: 10);
+      final task =
+          EcoTask(id: '1', title: 'Test', description: 'Desc', points: 10);
       expect(task.isClaimed, isFalse);
     });
 
     test('Can set isClaimed to true', () {
-      final task = EcoTask(id: '1', title: 'Test', description: 'Desc', points: 10);
+      final task =
+          EcoTask(id: '1', title: 'Test', description: 'Desc', points: 10);
       task.isClaimed = true;
       expect(task.isClaimed, isTrue);
     });
@@ -43,7 +45,8 @@ void main() {
     });
 
     test('points field stores correct value', () {
-      final task = EcoTask(id: '2', title: 'Walk', description: 'Walk to work', points: 50);
+      final task = EcoTask(
+          id: '2', title: 'Walk', description: 'Walk to work', points: 50);
       expect(task.points, 50);
     });
   });

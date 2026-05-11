@@ -42,14 +42,16 @@ void main() {
 
   group('Integration - EcoTaskPage', () {
     testWidgets('Page loads and shows title', (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: EcoTaskPage(isOnline: true)));
+      await tester
+          .pumpWidget(const MaterialApp(home: EcoTaskPage(isOnline: true)));
       await tester.pumpAndSettle();
 
       expect(find.text("Today's Goals"), findsOneWidget);
     });
 
     testWidgets('Claim Points button starts disabled', (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: EcoTaskPage(isOnline: true)));
+      await tester
+          .pumpWidget(const MaterialApp(home: EcoTaskPage(isOnline: true)));
       await tester.pumpAndSettle();
 
       final button = tester.widget<ElevatedButton>(
@@ -59,21 +61,24 @@ void main() {
     });
 
     testWidgets('Points display is visible after load', (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: EcoTaskPage(isOnline: true)));
+      await tester
+          .pumpWidget(const MaterialApp(home: EcoTaskPage(isOnline: true)));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('points_display')), findsOneWidget);
     });
 
     testWidgets('No status message shown on initial load', (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: EcoTaskPage(isOnline: true)));
+      await tester
+          .pumpWidget(const MaterialApp(home: EcoTaskPage(isOnline: true)));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('status_message')), findsNothing);
     });
 
     testWidgets('Offline mode renders without crash', (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: EcoTaskPage(isOnline: false)));
+      await tester
+          .pumpWidget(const MaterialApp(home: EcoTaskPage(isOnline: false)));
       await tester.pumpAndSettle();
 
       expect(find.text("Today's Goals"), findsOneWidget);
