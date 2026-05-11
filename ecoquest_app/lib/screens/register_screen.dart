@@ -128,8 +128,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
       String message = 'Error: ${e.message ?? e.code}';
-      if (e.code == 'email-already-in-use')
+      if (e.code == 'email-already-in-use') {
         message = 'This email is already in use';
+      }
 
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));

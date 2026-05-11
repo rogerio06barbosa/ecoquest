@@ -19,8 +19,9 @@ class ConfirmPasswordView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (password.isEmpty || confirmPassword.isEmpty)
+    if (password.isEmpty || confirmPassword.isEmpty) {
       return const SizedBox(height: 16);
+    }
 
     if (!valid) return const SizedBox(height: 16);
 

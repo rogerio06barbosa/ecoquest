@@ -110,6 +110,7 @@ class DashboardScreen extends StatelessWidget {
                       onPressed: () async {
                         final granted =
                             await NotificationService().requestPermission();
+                        if (!context.mounted) return;
                         if (granted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(

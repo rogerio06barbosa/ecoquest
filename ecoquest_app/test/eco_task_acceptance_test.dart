@@ -114,6 +114,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final state = tester.state<EcoTaskPageState>(find.byType(EcoTaskPage));
+      // ignore: invalid_use_of_protected_member
       state.setState(() {
         state.allTasks = [];
         state.isLoading = false;
