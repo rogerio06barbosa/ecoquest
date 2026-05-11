@@ -1,0 +1,86 @@
+name: ecoquest_app
+description: Eco Task App
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: ">=3.10.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_local_notifications: ^17.1.2
+  workmanager: ^0.9.0
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+  
+  # Firebase
+  firebase_core: ^4.7.0
+  firebase_auth: ^6.3.0
+  cloud_firestore: ^6.2.0
+
+  # Email Validator for auth
+  email_validator: ^2.1.17
+
+  smooth_page_indicator: ^1.1.0
+
+  video_player: ^2.8.1
+  firebase_ai: ^3.11.0
+
+  flutter_native_splash: ^2.4.0
+  
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # The "flutter_lints" package below contains a set of recommended lints to
+  # encourage good coding practices. The lint set provided by the package is
+  # activated in the `analysis_options.yaml` file located at the root of your
+  # package. See that file for information about deactivating specific lint
+  # rules and activating additional ones.
+  flutter_lints: ^6.0.0
+
+  # For automated testing, such as Auth testing
+  mocktail: ^1.0.4
+
+  flutter_launcher_icons: "^0.13.1"
+
+
+  firebase_core_platform_interface: any
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/videos/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/logo.png" # O caminho para o teu logo
+  adaptive_icon_background: "#58ED62" # Opcional para Android
+
+flutter_native_splash:
+  color: "#58ED62"
+  image: assets/images/splashNoBg.png
+  fullscreen: true
+
+  # Parâmetros de modo escuro (Nível Principal)
+  color_dark: "#58ED62"
+  image_dark: assets/images/splashNoBg.png
+
+  # Configuração Android 12+ (Apenas parâmetros nativos da API 31)
+  android_12:
+    image: assets/images/splashNoBg.png
+    color: "#58ED62"
+    # No Android 12, para o modo escuro, o parâmetro correto é este:
+    icon_background_color_dark: "#58ED62"
