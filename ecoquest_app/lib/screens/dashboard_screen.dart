@@ -3,17 +3,44 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/user_model.dart';
 import '../models/services/notification_service.dart';
+import '../models/services/achievement_service.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   final FirebaseAuth auth;
 
   DashboardScreen({super.key, FirebaseAuth? auth})
       : auth = auth ?? FirebaseAuth.instance;
 
-  User? get currentUser => auth.currentUser;
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  User? get currentUser => widget.auth.currentUser;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAchievements();
+  }
+
+  Future<void> _checkAchievements() async {
+    final newAchievements = await AchievementService().checkOnStartup();
+    if (!mounted) return;
+
+    for (final a in newAchievements) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('🏆 Achievement unlocked: ${a.title}!'),
+          backgroundColor: const Color(0xFF58ED62),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
 
   Future<void> _logout(BuildContext context) async {
-    await auth.signOut();
+    await widget.auth.signOut();
     if (!context.mounted) return;
     Navigator.pushReplacementNamed(context, '/login');
   }
