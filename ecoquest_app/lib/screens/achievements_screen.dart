@@ -48,10 +48,12 @@ class AchievementsScreen extends StatelessWidget {
               final achievement =
                   items[index]['achievement'] as AchievementModel;
               final isUnlocked = items[index]['unlocked'] as bool;
+              final progress = items[index]['progress'] as int;
 
               return AchievementCard(
                 achievement: achievement,
                 isUnlocked: isUnlocked,
+                currentProgress: progress,
               );
             },
           );

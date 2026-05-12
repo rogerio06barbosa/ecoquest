@@ -113,14 +113,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
 
       await batch.commit();
 
-      final claimedSnap = await firestore
-          .collection('claimed_points')
-          .where('user_id', isEqualTo: user.uid)
-          .get();
-
-      final totalClaimed = claimedSnap.docs.length;
-      final newAchievements =
-          await AchievementService().checkAndUnlock(user.uid, totalClaimed);
+      final newAchievements = await AchievementService().checkAfterClaim(user.uid);
 
       setState(() {
         totalPoints += earnedPoints;
