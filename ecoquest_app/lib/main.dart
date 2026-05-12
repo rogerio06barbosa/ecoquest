@@ -1,4 +1,5 @@
 import 'package:ecoquest_app/screens/ai_dashboard_screen.dart';
+import 'package:ecoquest_app/screens/friends_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
@@ -42,6 +43,7 @@ class MyApp extends StatelessWidget {
         '/aiDashboard': (context) => const AiDashboardScreen(),
         '/onboarding': (context) => const OnboardingScreen(),
         '/achievements': (context) => const AchievementsScreen(),
+        '/friends': (context) => const FriendsScreen(),
       },
     );
   }

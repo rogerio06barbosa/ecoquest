@@ -45,7 +45,8 @@ class AchievementsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 12),
             itemCount: items.length,
             itemBuilder: (context, index) {
-              final achievement = items[index]['achievement'] as AchievementModel;
+              final achievement =
+                  items[index]['achievement'] as AchievementModel;
               final isUnlocked = items[index]['unlocked'] as bool;
 
               return AchievementCard(

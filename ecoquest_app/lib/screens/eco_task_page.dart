@@ -147,7 +147,6 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           );
         }
       }
-
     } catch (e) {
       setState(() {
         lastMessage = 'Error claiming tasks';

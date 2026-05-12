@@ -8,7 +8,7 @@ class AIService {
         model: 'gemini-3-flash-preview',
       );
 
-  Future<String> AIChat(String msg) async {
+  Future<String> aiChat(String msg) async {
     try {
       final prompt = [Content.text(msg)];
       final response = await _model.generateContent(prompt);

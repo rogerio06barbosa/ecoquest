@@ -43,16 +43,19 @@ class AchievementService {
         .collection('achievements')
         .snapshots()
         .asyncMap((userSnap) async {
-          final allAchievements = await _db.collection('achievements').get();
-          final unlockedIds = userSnap.docs.where((d) => d['unlocked'] == true).map((d) => d.id).toSet();
+      final allAchievements = await _db.collection('achievements').get();
+      final unlockedIds = userSnap.docs
+          .where((d) => d['unlocked'] == true)
+          .map((d) => d.id)
+          .toSet();
 
-          return allAchievements.docs.map((doc) {
-            final a = AchievementModel.fromFirestore(doc);
-            return {
-              'achievement': a,
-              'unlocked': unlockedIds.contains(a.id),
-            };
-          }).toList();
+      return allAchievements.docs.map((doc) {
+        final a = AchievementModel.fromFirestore(doc);
+        return {
+          'achievement': a,
+          'unlocked': unlockedIds.contains(a.id),
+        };
+      }).toList();
     });
   }
 }
