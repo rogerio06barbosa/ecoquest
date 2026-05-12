@@ -195,6 +195,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Today's Goals"),
+        centerTitle: true,
         backgroundColor: const Color(0xFF58ED62),
         foregroundColor: Colors.white,
       ),

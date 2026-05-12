@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/ai_api_model.dart';
+import '../models/services/ai_service.dart';
 import 'dart:async';
 
 class AiStatusCard extends StatefulWidget {

@@ -22,6 +22,7 @@ class AchievementsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Achievements'),
+        centerTitle: true,
         backgroundColor: const Color(0xFF58ED62),
         foregroundColor: Colors.white,
       ),
