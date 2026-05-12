@@ -52,9 +52,7 @@ class DashboardScreen extends StatelessWidget {
 
           if (!snapshot.hasData || !snapshot.data!.exists) {
             final displayName = currentUser!.displayName ?? '';
-            return Center(
-              child: Text('Hi, $displayName'),
-            );
+            return Center(child: Text('Hi, $displayName'));
           }
 
           final userData = UserModel.fromFirestore(
@@ -83,9 +81,7 @@ class DashboardScreen extends StatelessWidget {
                       label: const Text('See Ecological Tasks'),
                     ),
                   ),
-
-                  const SizedBox(height: 20),
-
+                  const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -96,14 +92,34 @@ class DashboardScreen extends StatelessWidget {
                       label: const Text('AI Dashboard'),
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton.icon(
+                      onPressed: () =>
+                          Navigator.pushNamed(context, '/achievements'),
+                      icon: const Icon(Icons.emoji_events),
+                      label: const Text('Achievements'),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton.icon(
+                      key: const Key('dashboard_friends'),
+                      onPressed: () => Navigator.pushNamed(context, '/friends'),
+                      icon: const Icon(Icons.people),
+                      label: const Text('Friends'),
+                    ),
+                  ),
                   const SizedBox(height: 40),
                   const Divider(),
                   const SizedBox(height: 20),
                   const Text('Área de Testes (Notificações)',
                       style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 20),
-
-                  // BOTÃO DE TESTE 1: Testa apenas o UI da Notificação
                   SizedBox(
                     width: double.infinity,
                     height: 45,
@@ -117,9 +133,7 @@ class DashboardScreen extends StatelessWidget {
                           backgroundColor: Colors.orange[100]),
                     ),
                   ),
-
                   const SizedBox(height: 20),
-
                   SizedBox(
                     width: double.infinity,
                     height: 45,
