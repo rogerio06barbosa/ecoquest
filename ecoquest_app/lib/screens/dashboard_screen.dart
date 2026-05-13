@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/user_model.dart';
-import '../models/services/notification_service.dart';
-import '../models/services/ai_service.dart';
 import '../widgets/quiz_invite_card.dart';
+//import '../models/services/notification_service.dart';
+//import '../models/services/ai_service.dart';
 
 class DashboardScreen extends StatelessWidget {
   final FirebaseAuth auth;
@@ -53,7 +53,7 @@ class DashboardScreen extends StatelessWidget {
           if (isLocked) {
             final hoursLeft = 23 - difference.inHours;
             final minsLeft = 59 - (difference.inMinutes % 60);
-            timeRemaining = "${hoursLeft}h ${minsLeft}m";
+            timeRemaining = "${hoursLeft}h${minsLeft}m";
           }
         }
 
@@ -65,19 +65,19 @@ class DashboardScreen extends StatelessWidget {
             actions: [
               Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  margin: const EdgeInsets.only(right: 50),
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                  margin: const EdgeInsets.only(right: 15),
                   decoration: BoxDecoration(
                     color: Colors.green.shade700,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.eco, size: 16, color: Colors.white),
+                      const Icon(Icons.eco, size: 20, color: Colors.white),
                       const SizedBox(width: 5),
                       Text(
                         '$currentPoints',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17),
                       ),
                     ],
                   ),
@@ -94,10 +94,10 @@ class DashboardScreen extends StatelessWidget {
               padding: const EdgeInsets.all(20.0),
               child: Column(
                 children: [
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 80),
                   Text(
                     'Welcome, ${userData?.firstName ?? 'Eco-Warrior'}!',
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 25),
                   
@@ -124,9 +124,10 @@ class DashboardScreen extends StatelessWidget {
                     color: Colors.orange.shade600
                   ),
 
+                  /*
                   const Divider(height: 50),
                   
-                  const Text('Developer Tools', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
+                  const Text('Admin Tools', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 15),
                   Column(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -153,12 +154,13 @@ class DashboardScreen extends StatelessWidget {
                       SizedBox(height: 20),
 
                       ElevatedButton.icon(
-                        onPressed: () => Navigator.pushNamed(context, '/ai_dashboard'),              
+                        onPressed: () => Navigator.pushNamed(context, '/aiDashboard'),              
                         icon: const Icon(Icons.psychology, color: Colors.blue),
                         label: Text('AI Dashboard', style: TextStyle(color: Colors.blue.shade900)),
                       ),
                     ],
                   ),
+                  */
                 ],
               ),
             ),

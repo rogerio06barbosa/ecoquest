@@ -10,11 +10,10 @@ class AIService {
         model: 'gemini-3-flash-preview',
       );
 
-  Future<String> generateTasks() async {
+  Future<String> generateTasks({int count = 3}) async {
     try {
-      const msg = "Generate 3 eco-friendly daily tasks. Return the response strictly in JSON format as a list of objects with 'title' and 'description'. Example: [{'title': '...', 'description': '...'}]. No conversational text.";
-      final prompt = [Content.text(msg)];
-      final response = await _model.generateContent(prompt);
+      final msg = "Generate $count eco-friendly daily tasks. Return strictly raw JSON: [{'title': '...', 'description': '...'}]. No markdown, no conversational text.";
+      final response = await _model.generateContent([Content.text(msg)]);
       return response.text ?? "[]";
     } catch (e) {
       debugPrint("Error generating tasks: $e");
@@ -22,11 +21,74 @@ class AIService {
     }
   }
 
-  Future<String> generateQuestions() async {
+  Future<void> populateTasksPool(int totalToGenerate) async {
+    int generated = 0;
+    const stepSize = 15;
+
+    while (generated < totalToGenerate) {
+      int remaining = totalToGenerate - generated;
+      int currentRequestCount = (remaining > stepSize) ? stepSize : remaining;
+
+      bool success = await refreshGlobalTaskPool(currentRequestCount);
+      if (success) {
+        generated += currentRequestCount;
+        debugPrint("🚀 Tasks Progress: $generated/$totalToGenerate added.");
+      }
+      
+      await Future.delayed(const Duration(seconds: 4));
+    }
+    debugPrint("✅ Tasks Pool populated successfully!");
+  }
+
+  Future<bool> refreshGlobalTaskPool(int count) async {
     try {
-      const msg = "Generate 5 multiple-choice questions about sustainability. Return strictly raw JSON: [{'question': '...', 'options': ['...', '...', '...', '...'], 'answer': '...'}]. No markdown.";
-      final prompt = [Content.text(msg)];
-      final response = await _model.generateContent(prompt);
+      final msg = "Generate $count unique eco-friendly daily tasks for sustainability. "
+          "Return strictly raw JSON format without markdown: [{'title': '...', 'description': '...'}].";
+
+      final response = await _model.generateContent([Content.text(msg)]);
+
+      if (response.text != null) {
+        String cleanJson = response.text!
+            .replaceAll('```json', '')
+            .replaceAll('```', '')
+            .trim();
+        
+        List<dynamic> newTasks = jsonDecode(cleanJson);
+        final collection = FirebaseFirestore.instance.collection('tasks_pool');
+
+        WriteBatch batch = FirebaseFirestore.instance.batch();
+        int operationCount = 0;
+
+        for (var t in newTasks) {
+          if (t['title'] != null && t['description'] != null) {
+            batch.set(collection.doc(), {
+              ...t,
+              'createdAt': FieldValue.serverTimestamp(),
+            });
+            operationCount++;
+
+            if (operationCount >= 450) {
+              await batch.commit();
+              batch = FirebaseFirestore.instance.batch();
+              operationCount = 0;
+            }
+          }
+        }
+        
+        if (operationCount > 0) await batch.commit();
+        return true;
+      }
+      return false;
+    } catch (e) {
+      debugPrint("Detailed Error Refreshing Tasks Pool: $e");
+      return false;
+    }
+  }
+
+  Future<String> generateQuestions({int count = 5}) async {
+    try {
+      final msg = "Generate $count multiple-choice questions about sustainability. Return strictly raw JSON: [{'question': '...', 'options': ['...', '...', '...', '...'], 'answer': '...'}]. No markdown.";
+      final response = await _model.generateContent([Content.text(msg)]);
       return response.text ?? "[]";
     } catch (e) {
       debugPrint("Error generating questions: $e");
@@ -34,9 +96,9 @@ class AIService {
     }
   }
 
-  Future<void> populateMassivePool(int totalToGenerate) async {
+  Future<void> populateQuestionsPool(int totalToGenerate) async {
     int generated = 0;
-    const stepSize = 10; 
+    const stepSize = 15; 
 
     while (generated < totalToGenerate) {
       int remaining = totalToGenerate - generated;
@@ -45,20 +107,21 @@ class AIService {
       bool success = await refreshGlobalQuestionPool(currentRequestCount);
       if (success) {
         generated += currentRequestCount;
-        debugPrint("Progress: $generated/$totalToGenerate questions added.");
+        debugPrint("🚀 Questions Progress: $generated/$totalToGenerate added.");
       }
-      await Future.delayed(const Duration(seconds: 3));
+      await Future.delayed(const Duration(seconds: 4));
     }
+    debugPrint("✅ Questions Pool populated successfully!");
   }
 
+  /// Gera e salva um número arbitrário de perguntas no Firestore
   Future<bool> refreshGlobalQuestionPool(int count) async {
     try {
       final msg = "Generate $count unique multiple-choice questions about sustainability and ecology. "
           "Return strictly raw JSON format: [{'question': '...', 'options': ['...', '...', '...', '...'], 'answer': '...'}]. "
-          "Do not use markdown code blocks.";
+          "No markdown.";
 
-      final prompt = [Content.text(msg)];
-      final response = await _model.generateContent(prompt);
+      final response = await _model.generateContent([Content.text(msg)]);
 
       if (response.text != null) {
         String cleanJson = response.text!
@@ -67,26 +130,33 @@ class AIService {
             .trim();
         
         List<dynamic> newQuestions = jsonDecode(cleanJson);
-
-        final batch = FirebaseFirestore.instance.batch();
         final collection = FirebaseFirestore.instance.collection('questions_pool');
+
+        WriteBatch batch = FirebaseFirestore.instance.batch();
+        int operationCount = 0;
 
         for (var q in newQuestions) {
           if (q['question'] != null && q['answer'] != null) {
-            final docRef = collection.doc(); 
-            batch.set(docRef, {
+            batch.set(collection.doc(), {
               ...q,
               'createdAt': FieldValue.serverTimestamp(),
             });
+            operationCount++;
+
+            if (operationCount >= 450) {
+              await batch.commit();
+              batch = FirebaseFirestore.instance.batch();
+              operationCount = 0;
+            }
           }
         }
         
-        await batch.commit();
+        if (operationCount > 0) await batch.commit();
         return true;
       }
       return false;
     } catch (e) {
-      debugPrint("Detailed Error Refreshing Pool: $e");
+      debugPrint("Detailed Error Refreshing Questions Pool: $e");
       return false;
     }
   }
@@ -94,9 +164,7 @@ class AIService {
   Future<Map<String, dynamic>> checkStatus() async {
     final stopwatch = Stopwatch()..start();
     try {
-      final content = [Content.text('ping')];
-      await _model.generateContent(content);
-
+      await _model.generateContent([Content.text('ping')]);
       stopwatch.stop();
       return {
         'connected': true,
