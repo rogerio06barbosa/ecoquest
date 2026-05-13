@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/user_model.dart';
 import '../models/services/notification_service.dart';
 import '../models/services/achievement_service.dart';
+import '../widgets/quiz_invite_card.dart';
 
 class DashboardScreen extends StatefulWidget {
   final FirebaseAuth auth;
@@ -51,143 +52,178 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return const Scaffold(body: Center(child: Text('No user connected.')));
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('EcoQuest Dashboard'),
-        actions: [
-          IconButton(
-            key: const Key('dashboard_logout'),
-            onPressed: () => _logout(context),
-            icon: const Icon(Icons.logout),
-            tooltip: 'Exit',
+    return StreamBuilder<DocumentSnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('users')
+          .doc(currentUser!.uid)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Scaffold(body: Center(child: Text('Error loading data.')));
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        }
+
+        if (!snapshot.hasData || !snapshot.data!.exists) {
+           return Scaffold(body: Center(child: Text('Hi, ${currentUser!.displayName ?? "User"}')));
+        }
+
+        final data = snapshot.data!.data() as Map<String, dynamic>;
+        final userData = UserModel.fromFirestore(data, snapshot.data!.id);
+
+        bool isLocked = false;
+        String timeRemaining = "";
+        if (userData.lastQuizDate != null) {
+          final difference = DateTime.now().difference(userData.lastQuizDate!);
+          isLocked = difference.inHours < 24;
+          if (isLocked) {
+            final hoursLeft = 23 - difference.inHours;
+            final minsLeft = 59 - (difference.inMinutes % 60);
+            timeRemaining = "${hoursLeft}h${minsLeft}m";
+          }
+        }
+
+        final bool hasSavedProgress = userData.quizCache != null && userData.quizCache!.isNotEmpty;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('EcoQuest Dashboard'),
+            actions: [
+              _buildPointsBadge(userData.points),
+              IconButton(
+                onPressed: () => _logout(context),
+                icon: const Icon(Icons.logout),
+              ),
+            ],
           ),
-        ],
-      ),
-      body: StreamBuilder<DocumentSnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('users')
-            .doc(currentUser!.uid)
-            .snapshots(),
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return const Center(child: Text('Error on loading data.'));
-          }
-
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (!snapshot.hasData || !snapshot.data!.exists) {
-            final displayName = currentUser!.displayName ?? '';
-            return Center(child: Text('Hi, $displayName'));
-          }
-
-          final userData = UserModel.fromFirestore(
-              snapshot.data!.data() as Map<String, dynamic>, snapshot.data!.id);
-
-          return Center(
+          body: SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.all(20.0),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  const SizedBox(height: 100),
                   Text(
-                    'Hi, ${userData.firstName} ${userData.lastName}',
-                    key: const Key('dashboard_greeting'),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        fontSize: 26, fontWeight: FontWeight.bold),
+                    'Welcome, ${userData.firstName ?? 'Eco-Warrior'}!',
+                    style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 30),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton.icon(
-                      onPressed: () => Navigator.pushNamed(context, '/ecotask'),
-                      icon: const Icon(Icons.eco),
-                      label: const Text('See Ecological Tasks'),
-                    ),
+                  const SizedBox(height: 25),
+                  QuizInviteCard(
+                    isLocked: isLocked,
+                    timeRemaining: timeRemaining,
+                    hasProgress: hasSavedProgress,
                   ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton.icon(
-                      onPressed: () =>
-                          Navigator.pushNamed(context, '/aiDashboard'),
-                      icon: const Icon(Icons.eco),
-                      label: const Text('AI Dashboard'),
-                    ),
+                  const SizedBox(height: 25),
+                  _buildDashButton(
+                    context,
+                    label: 'Daily Eco-Tasks',
+                    icon: Icons.assignment_turned_in,
+                    route: '/ecotask',
+                    color: Colors.green.shade600,
                   ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton.icon(
-                      onPressed: () =>
-                          Navigator.pushNamed(context, '/achievements'),
-                      icon: const Icon(Icons.emoji_events),
-                      label: const Text('Achievements'),
-                    ),
+                  _buildDashButton(
+                    context,
+                    label: 'My Achievements',
+                    icon: Icons.emoji_events,
+                    route: '/achievements',
+                    color: Colors.orange.shade600,
                   ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton.icon(
-                      key: const Key('dashboard_friends'),
-                      onPressed: () => Navigator.pushNamed(context, '/friends'),
-                      icon: const Icon(Icons.people),
-                      label: const Text('Friends'),
-                    ),
+                   _buildDashButton(
+                    context,
+                    label: 'Friends',
+                    icon: Icons.people,
+                    route: '/friends',
+                    color: Colors.deepPurple.shade600,
                   ),
                   const SizedBox(height: 40),
-                  const Divider(),
-                  const SizedBox(height: 20),
-                  const Text('Área de Testes (Notificações)',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 45,
-                    child: ElevatedButton.icon(
-                      onPressed: () async {
-                        await NotificationService().showIncentiveNotification();
-                      },
-                      icon: const Icon(Icons.notifications_active),
-                      label: const Text('Testar Notificação (Direta)'),
-                      style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.orange[100]),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 45,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        final granted =
-                            await NotificationService().requestPermission();
-                        if (!context.mounted) return;
-                        if (granted) {
+                  /*
+                  const Divider(height: 50),
+                  
+                  const Text('Admin Tools', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 15),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      ElevatedButton.icon(
+                        onPressed: () => NotificationService().showIncentiveNotification(),
+                        icon: const Icon(Icons.notifications),
+                        label: const Text('Notify'),
+                      ),
+
+                      SizedBox(height: 20),
+
+                      ElevatedButton.icon(
+                        onPressed: () async {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text('Permissão concedida')),
+                            const SnackBar(content: Text('Filling pool with 10 questions...'))
                           );
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Permissão recusada')),
-                          );
-                        }
-                      },
-                      child: const Text('Ativar notificações'),
-                    ),
+                          await aiService.refreshGlobalQuestionPool(10);
+                        },
+                        icon: const Icon(Icons.data_object, color: Colors.orange),
+                        label: Text('Fill Pool', style: TextStyle(color: Colors.amber.shade900)),
+                      ),
+
+                      SizedBox(height: 20),
+
+                      ElevatedButton.icon(
+                        onPressed: () => Navigator.pushNamed(context, '/aiDashboard'),              
+                        icon: const Icon(Icons.psychology, color: Colors.blue),
+                        label: Text('AI Dashboard', style: TextStyle(color: Colors.blue.shade900)),
+                      ),
+                    ],
                   ),
+                  */
                 ],
               ),
             ),
-          );
-        },
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPointsBadge(int points) {
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        margin: const EdgeInsets.only(right: 20),
+        decoration: BoxDecoration(
+          color: Colors.green.shade700,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.eco, size: 20, color: Colors.white),
+            const SizedBox(width: 5),
+            Text('$points', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDashButton(BuildContext context, {
+    required String label,
+    required IconData icon,
+    required String route,
+    required Color color,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: SizedBox(
+        width: double.infinity,
+        height: 60,
+        child: ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: color,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          ),
+          onPressed: () => Navigator.pushNamed(context, route),
+          icon: Icon(icon),
+          label: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        ),
       ),
     );
   }

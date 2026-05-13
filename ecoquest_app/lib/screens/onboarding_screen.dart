@@ -30,12 +30,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             onPageChanged: (index) async {
               if (index == _numPages - 1) {
                 await Future.delayed(const Duration(milliseconds: 200));
-
-                /*
-                if (mounted) {
-                  Navigator.pushReplacementNamed(context, '/login');
-                }
-                */
               }
             },
             itemBuilder: (context, index) {

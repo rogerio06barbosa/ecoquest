@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class UserModel {
   final String uid;
   final String firstName;
@@ -5,9 +7,12 @@ class UserModel {
   final String email;
   final String? phoneNumber;
   final bool hasSeenGuide;
-
+  final int points; 
   final int daysWithoutGoal;
   final bool reachedWeeklyGoal;
+  final DateTime? lastQuizDate;      
+  final List<dynamic>? quizCache;    
+  final int quizCurrentIndex;
 
   UserModel({
     required this.uid,
@@ -16,8 +21,12 @@ class UserModel {
     required this.email,
     this.phoneNumber,
     this.hasSeenGuide = false,
+    this.points = 0, 
     this.daysWithoutGoal = 0,
     this.reachedWeeklyGoal = false,
+    this.lastQuizDate,       
+    this.quizCache,
+    this.quizCurrentIndex = 0,
   });
 
   Map<String, dynamic> toMap() {
@@ -28,8 +37,12 @@ class UserModel {
       'email': email,
       'phone_number': phoneNumber,
       'has_seen_guide': hasSeenGuide,
+      'points': points,
       'days_without_goal': daysWithoutGoal,
       'reached_weekly_goal': reachedWeeklyGoal,
+      'lastQuizDate': lastQuizDate != null ? Timestamp.fromDate(lastQuizDate!) : null,
+      'quizCache': quizCache,
+      'quizCurrentIndex': quizCurrentIndex,
     };
   }
 
@@ -41,8 +54,12 @@ class UserModel {
       email: data['email'] ?? '',
       phoneNumber: data['phone_number'] ?? '',
       hasSeenGuide: data['has_seen_guide'] ?? false,
+      points: data['points'] ?? 0,
       daysWithoutGoal: data['days_without_goal'] ?? 0,
       reachedWeeklyGoal: data['reached_weekly_goal'] ?? false,
+      lastQuizDate: (data['lastQuizDate'] as Timestamp?)?.toDate(),
+      quizCache: data['quizCache'] as List<dynamic>?,
+      quizCurrentIndex: data['quizCurrentIndex'] ?? 0,
     );
   }
 }

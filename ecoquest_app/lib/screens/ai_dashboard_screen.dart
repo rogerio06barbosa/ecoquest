@@ -15,6 +15,8 @@ class _AiDashboardScreenState extends State<AiDashboardScreen> {
       appBar: AppBar(
         title: const Text("AI Dashboard"),
         centerTitle: true,
+        backgroundColor: const Color(0xFF58ED62),
+        foregroundColor: Colors.white,
       ),
       body: RefreshIndicator(
         onRefresh: () async {

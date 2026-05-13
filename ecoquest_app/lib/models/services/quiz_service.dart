@@ -1,0 +1,70 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+class QuizService {
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  String? get _userId => _auth.currentUser?.uid;
+
+  Future<bool> isQuizLocked() async {
+    if (_userId == null) return false;
+
+    try {
+      final doc = await _db.collection('users').doc(_userId).get();
+      if (!doc.exists) return false;
+
+      final lastDate = doc.data()?['lastQuizDate'] as Timestamp?;
+      if (lastDate == null) return false;
+
+      final difference = DateTime.now().difference(lastDate.toDate());
+      
+      return difference.inHours < 24;
+    } catch (e) {
+      print("Error verifying quiz lock: $e");
+      return false;
+    }
+  }
+
+  Future<void> saveProgress(List<dynamic> questions, int currentIndex) async {
+    if (_userId == null) return;
+
+    try {
+      await _db.collection('users').doc(_userId).update({
+        'quizCache': questions,
+        'quizCurrentIndex': currentIndex,
+      });
+    } catch (e) {
+      print("Error saving quiz progress: $e");
+    }
+  }
+
+  Future<void> completeQuiz() async {
+    if (_userId == null) return;
+
+    try {
+      await _db.collection('users').doc(_userId).update({
+        'lastQuizDate': FieldValue.serverTimestamp(),
+        'quizCache': null,        
+        'quizCurrentIndex': 0,     
+      });
+    } catch (e) {
+      print("Error ending quiz: $e");
+    }
+  }
+
+  Future<String> getTimeRemaining() async {
+    if (_userId == null) return "";
+
+    final doc = await _db.collection('users').doc(_userId).get();
+    final lastDate = doc.data()?['lastQuizDate'] as Timestamp?;
+    
+    if (lastDate == null) return "0h";
+
+    final nextAvailable = lastDate.toDate().add(const Duration(hours: 24));
+    final remaining = nextAvailable.difference(DateTime.now());
+
+    if (remaining.isNegative) return "0h";
+    return "${remaining.inHours}h";
+  }
+}
