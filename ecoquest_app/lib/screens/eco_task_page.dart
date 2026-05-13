@@ -58,9 +58,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           setState(() {
             isRefillButtonLocked = true; 
             remainingTime = 
-                "${difference.inHours.toString().padLeft(2, '0')}:"
-                "${(difference.inMinutes % 60).toString().padLeft(2, '0')}:"
-                "${(difference.inSeconds % 60).toString().padLeft(2, '0')}";
+                "${difference.inHours.toString().padLeft(2, '0')}h"
+                "${(difference.inMinutes % 60).toString().padLeft(2, '0')}m";
           });
         }
       }
