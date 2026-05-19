@@ -27,6 +27,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
   int tasksLimit = 10;
   Timer? _countdownTimer;
   String remainingTime = "";
+  bool isUndo = false;
 
   final Set<String> selectedTaskIds = {};
   List<EcoTask> allTasks = [];
@@ -64,6 +65,61 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         }
       }
     });
+  }
+
+  Future<void> undoTaskCompletion() async {
+    if (selectedTaskIds.isEmpty) return;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final firestore = FirebaseFirestore.instance;
+    int removedPoints = 0;
+
+    try {
+      final batch = firestore.batch();
+
+      for (final task in allTasks) {
+        if (!selectedTaskIds.contains(task.id)) continue;
+
+        final claimId = '${user.uid}_${task.id}';
+        final claimRef = firestore.collection('claimed_points').doc(claimId);
+
+        batch.delete(claimRef);
+        removedPoints += task.points;
+      }
+
+      final userRef = firestore.collection('users').doc(user.uid);
+      await firestore.runTransaction((transaction) async {
+        final userSnap = await transaction.get(userRef);
+        final currentPoints = (userSnap.data()?['points'] ?? 0) as int;
+        transaction.update(userRef, {'points': currentPoints - removedPoints});
+      });
+
+      await batch.commit();
+
+      if (mounted) {
+        setState(() {
+          totalPoints -= removedPoints;
+          lastMessage = 'Tasks unclaimed. -$removedPoints points removed.';
+          showMessage = true;
+
+          for (final task in allTasks) {
+            if (selectedTaskIds.contains(task.id)) {
+              task.isClaimed = false;
+            }
+          }
+          selectedTaskIds.clear();
+        });
+        await checkRefillStatus();
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          lastMessage = 'Error to undo task completion';
+          showMessage = true;
+        });
+      }
+    }
   }
 
   Future<void> checkRefillStatus() async {
@@ -222,16 +278,28 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     }
   }
 
+  bool get _isUndoMode {
+    if (selectedTaskIds.isEmpty) return false;
+    final firstSelectedId = selectedTaskIds.first;
+    final task = allTasks.firstWhere((t) => t.id == firstSelectedId, orElse: () => allTasks.first);
+    return task.isClaimed;
+  }
+
   void toggleTaskSelection(EcoTask task) {
-    if (!task.isClaimed) {
-      setState(() {
-        if (selectedTaskIds.contains(task.id)) {
-          selectedTaskIds.remove(task.id);
-        } else {
-          selectedTaskIds.add(task.id);
-        }
-      });
-    }
+    setState(() {
+      bool targetsClaimed = task.isClaimed;
+      
+      bool hasMixed = allTasks.any((t) => selectedTaskIds.contains(t.id) && t.isClaimed != targetsClaimed);
+      if (hasMixed) {
+        selectedTaskIds.clear();
+      }
+
+      if (selectedTaskIds.contains(task.id)) {
+        selectedTaskIds.remove(task.id);
+      } else {
+        selectedTaskIds.add(task.id);
+      }
+    });
   }
 
   Future<void> claimPoints() async {
@@ -271,20 +339,6 @@ class EcoTaskPageState extends State<EcoTaskPage> {
 
       final newAchievements = await AchievementService().checkAfterClaim(user.uid);
 
-      setState(() {
-        totalPoints += earnedPoints;
-        lastMessage = 'Well done! +$earnedPoints eco-points earned 🌱';
-        showMessage = true;
-
-        for (final task in allTasks) {
-          if (selectedTaskIds.contains(task.id)) {
-            task.isClaimed = true;
-          }
-        }
-
-        selectedTaskIds.clear();
-      });
-
       if (mounted) {
         setState(() {
           totalPoints += earnedPoints;
@@ -292,7 +346,9 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           showMessage = true;
 
           for (final task in allTasks) {
-            if (selectedTaskIds.contains(task.id)) task.isClaimed = true;
+            if (selectedTaskIds.contains(task.id)) {
+              task.isClaimed = true;
+            }
           }
           selectedTaskIds.clear();
         });
@@ -317,7 +373,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       }
     }
 
-    await checkRefillStatus(); 
+    await checkRefillStatus();
   }
 
   @override
@@ -346,7 +402,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
                             task: task,
                             isSelected: selectedTaskIds.contains(task.id),
                             isClaimed: task.isClaimed,
-                            onTap: () => toggleTaskSelection(task),
+                            onTap: () => toggleTaskSelection(task)
                           );
                         },
                       ),
@@ -444,19 +500,26 @@ class EcoTaskPageState extends State<EcoTaskPage> {
   }
 
   Widget _buildClaimButton() {
+    final isUndo = _isUndoMode;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
       child: SizedBox(
         width: double.infinity,
         height: 50,
         child: ElevatedButton(
-          onPressed: selectedTaskIds.isNotEmpty ? claimPoints : null,
+          onPressed: selectedTaskIds.isNotEmpty 
+            ? (isUndo ? undoTaskCompletion : claimPoints)
+            : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF58ED62),
+            backgroundColor: isUndo ? Colors.orange.shade600 : const Color(0xFF58ED62),
             foregroundColor: Colors.white,
             disabledBackgroundColor: Colors.grey.shade300,
           ),
-          child: const Text('CLAIM POINTS', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          child: Text(
+            isUndo ? 'UNDO TASK' : 'CLAIM POINTS', 
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
         ),
       ),
     );
