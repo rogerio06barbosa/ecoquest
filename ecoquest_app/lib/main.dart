@@ -12,6 +12,7 @@ import 'screens/eco_task_page.dart';
 import 'screens/splash_screen.dart';
 import 'models/services/notification_service.dart';
 import 'screens/achievements_screen.dart';
+import 'screens/leaderboard_screen.dart';
 
 void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
@@ -44,6 +45,7 @@ class MyApp extends StatelessWidget {
         '/onboarding': (context) => const OnboardingScreen(),
         '/achievements': (context) => const AchievementsScreen(),
         '/friends': (context) => const FriendsScreen(),
+        '/leaderboard': (context) => const LeaderboardScreen(),
       },
     );
   }

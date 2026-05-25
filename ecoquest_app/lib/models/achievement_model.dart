@@ -56,7 +56,7 @@ class AchievementModel {
       case AchievementType.friends:
         return 'friends';
       case AchievementType.leaderboard:
-        return 'FIXME';
+        return 'rank';
       case AchievementType.clan:
         return 'FIXME';
       case AchievementType.streak:
