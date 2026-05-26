@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/services/leaderboard_service.dart';
+import '../models/services/achievement_service.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
@@ -30,6 +33,28 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       if (_currentType == LeaderboardType.global) {
         entries = await _service.getGlobalLeaderboard(limit: 100);
         _userGlobalRank = await _service.getCurrentUserGlobalRank();
+
+        // Check leaderboard achievements
+        if (_userGlobalRank != null && _service.currentUserId != null) {
+          final newAchievements = await AchievementService()
+              .checkLeaderboardAchievements(
+              _service.currentUserId!,
+              _userGlobalRank!
+          );
+
+          // Show achievement notifications
+          if (mounted && newAchievements.isNotEmpty) {
+            for (final achievement in newAchievements) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('🏆 Achievement unlocked: ${achievement.title}!'),
+                  backgroundColor: const Color(0xFF58ED62),
+                  duration: const Duration(seconds: 3),
+                ),
+              );
+            }
+          }
+        }
       } else {
         entries = await _service.getFriendsLeaderboard();
         _userGlobalRank = null;
@@ -265,7 +290,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       ),
       child: Center(
         child: isTopThree
-            ? Icon(
+            ? const Icon(
           Icons.emoji_events,
           color: Colors.white,
           size: 28,

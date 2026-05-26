@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../friend_model.dart';
 
 enum LeaderboardType { global, friends }
 
@@ -45,12 +44,11 @@ class LeaderboardEntry {
 
 class LeaderboardService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
-  String? get _currentUserId => FirebaseAuth.instance.currentUser?.uid;
+  String? get currentUserId => FirebaseAuth.instance.currentUser?.uid;
 
-  // Get global leaderboard (top N users)
   Future<List<LeaderboardEntry>> getGlobalLeaderboard({int limit = 50}) async {
-    final currentUserId = _currentUserId;
-    if (currentUserId == null) return [];
+    final currentUid = currentUserId;  // Changed from _currentUserId
+    if (currentUid == null) return [];
 
     try {
       final snapshot = await _db
@@ -65,8 +63,8 @@ class LeaderboardService {
           .map((entry) => LeaderboardEntry.fromFirestore(
         entry.value.data(),
         entry.value.id,
-        entry.key + 1, // rank starts at 1
-        currentUserId,
+        entry.key + 1,
+        currentUid,
       ))
           .toList();
     } catch (e) {
@@ -75,30 +73,24 @@ class LeaderboardService {
     }
   }
 
-  // Get friends-only leaderboard
   Future<List<LeaderboardEntry>> getFriendsLeaderboard() async {
-    final currentUserId = _currentUserId;
-    if (currentUserId == null) return [];
+    final currentUid = currentUserId;  // Changed from _currentUserId
+    if (currentUid == null) return [];
 
     try {
-      // Get friend UIDs
       final friendsSnapshot = await _db
           .collection('users')
-          .doc(currentUserId)
+          .doc(currentUid)
           .collection('friends')
           .get();
 
       final friendUids = friendsSnapshot.docs.map((doc) => doc.id).toList();
-
-      // Include current user
-      friendUids.add(currentUserId);
+      friendUids.add(currentUid);
 
       if (friendUids.isEmpty) return [];
 
-      // Fetch all friends' data
       final List<LeaderboardEntry> entries = [];
 
-      // Firestore 'in' query supports max 10 items, so batch if needed
       for (int i = 0; i < friendUids.length; i += 10) {
         final batch = friendUids.skip(i).take(10).toList();
         final usersSnapshot = await _db
@@ -110,13 +102,12 @@ class LeaderboardService {
           usersSnapshot.docs.map((doc) => LeaderboardEntry.fromFirestore(
             doc.data(),
             doc.id,
-            0, // Will assign rank after sorting
-            currentUserId,
+            0,
+            currentUid,
           )),
         );
       }
 
-      // Sort by points and assign ranks
       entries.sort((a, b) => b.points.compareTo(a.points));
       for (int i = 0; i < entries.length; i++) {
         entries[i] = LeaderboardEntry(
@@ -137,13 +128,12 @@ class LeaderboardService {
     }
   }
 
-  // Get current user's rank in global leaderboard
   Future<int?> getCurrentUserGlobalRank() async {
-    final currentUserId = _currentUserId;
-    if (currentUserId == null) return null;
+    final currentUid = currentUserId;  // Changed from _currentUserId
+    if (currentUid == null) return null;
 
     try {
-      final userDoc = await _db.collection('users').doc(currentUserId).get();
+      final userDoc = await _db.collection('users').doc(currentUid).get();
       final userPoints = (userDoc.data()?['points'] ?? 0) as int;
 
       final higherRankedCount = await _db
@@ -159,10 +149,9 @@ class LeaderboardService {
     }
   }
 
-  // Stream for real-time updates (global)
   Stream<List<LeaderboardEntry>> globalLeaderboardStream({int limit = 50}) {
-    final currentUserId = _currentUserId;
-    if (currentUserId == null) return const Stream.empty();
+    final currentUid = currentUserId;  // Changed from _currentUserId
+    if (currentUid == null) return const Stream.empty();
 
     return _db
         .collection('users')
@@ -176,7 +165,7 @@ class LeaderboardService {
       entry.value.data(),
       entry.value.id,
       entry.key + 1,
-      currentUserId,
+      currentUid,
     ))
         .toList());
   }
