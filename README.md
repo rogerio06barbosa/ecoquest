@@ -195,6 +195,9 @@ To document the architecture requires describing the decomposition of the system
 In this section you should start by briefly describing the components of the project and their interrelations. You should describe how you solved typical problems you may have encountered, pointing to well-known architectural and design patterns, if applicable.
 -->
 
+EcoQuest is a Flutter mobile application backed by Firebase. The codebase follows a simple layered structure separating UI, business logic, and data concerns, without the overhead of full clean architecture.
+
+
 ### Logical Architecture
 <!--
 The purpose of this subsection is to document the high-level logical structure of the code (Logical View), using a UML diagram with logical packages, without the worry of allocating to components, processes or machines.
@@ -206,19 +209,29 @@ Example of _UML package diagram_ showing a _logical view_ of the Eletronic Ticke
 ![LogicalView](https://user-images.githubusercontent.com/9655877/160585416-b1278ad7-18d7-463c-b8c6-afa4f7ac7639.png)
 -->
 
-EcoQuest follows a layered clean architecture, divided into four packages:
+The system is organized into four logical layers:
 
-| Package | Responsibility |
-|---|---|
-| `presentation/` | Widgets and screens — no business logic |
-| `domain/` | Entities (`User`, `EcoTask`, `Points`, `Streak`, `Goal`) and use cases |
-| `data/` | Repositories, Firestore data sources, and data models |
-| `core/` | Shared utilities, constants, theme, and routing |
+| Layer | Package | Responsibility |
+|---|---|---|
+| **Presentation** | `screens/`, `widgets/` | UI screens and reusable components — no business logic |
+| **Service** | `models/services/` | Firebase business logic, one service per domain |
+| **Domain** | `models/` | Core data models and entities |
+| **Infrastructure** | Firebase (Firestore, Auth) | Persistence, authentication, and notifications |
 
-The presentation layer depends only on the domain layer. The data layer implements domain-defined repository interfaces, keeping Firebase details isolated from business logic.
+![LogicalView](docs/images/logical_architecture.png)
 
-> [!CAUTION]
-> A UML package diagram will be added here. FIXME
+**Presentation layer** (`screens/`, `widgets/`)
+Screens handle full-page navigation flows — `dashboard`, `eco_task_page`, `achievements`, `friends`, `leaderboard`, `ai_dashboard`, `login`, `register`, `onboarding`, `splash`, and `forgot_password`. Widgets are reusable components (`achievement_card`, `task_tile`, `quiz_dialog`, etc.) shared across screens. The `widgets/register/` sub-package groups form validation components specific to the registration flow.
+
+**Service layer** (`models/services/`)
+Each service encapsulates Firestore reads/writes and business rules for a single domain: `achievement_service`, `friends_service`, `leaderboard_service`, `quiz_service`, `ai_service`, and `notification_service`. Screens interact with Firebase exclusively through these services.
+
+**Domain layer** (`models/`)
+Plain Dart classes representing core entities: `UserModel`, `EcoTask`, `AchievementModel`, `FriendModel`, and `FriendRequestModel`. No Firebase or Flutter dependencies at this layer.
+
+**Infrastructure layer** (Firebase)
+Firestore is the primary data store (see [Database Schema](#database-schema)). Firebase Auth handles user identity.
+
 
 ### Physical Architecture
 <!--
