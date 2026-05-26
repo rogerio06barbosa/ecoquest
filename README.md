@@ -22,6 +22,7 @@ It is organised by the following activities:
   - [Sprint 2](#sprint-2)
   - [Sprint 3](#sprint-3)
   - [Final Release](#final-release)
+- [Happiness Meter](#happiness-meter)
 
 Contributions are currently expected to be made exclusively by the initial team, but we may open them to the community after the course ends — in all areas: requirements, technologies, development, experimentation, testing, etc.
 
@@ -308,7 +309,10 @@ Sprint boards are tracked on [GitHub Projects](https://github.com/orgs/FEUP-LEIC
 - **Puzzles** — open questions
 - **Improvements** — actions for the next sprint
 
-Release tags follow the scheme: `v0.1.x` (Sprint 1) · `v0.2.x` (Sprint 2) · `v0.3.x` (Sprint 3) · `v1.x.x` (Final release).
+<!-- 
+(Not used)
+Release tags follow the scheme: `v0.1.x` (Sprint 1) · `v0.2.x` (Sprint 2) · `v0.3.x` (Sprint 3) · `v1.x.x` (Final release). 
+-->
 
 ---
 
@@ -364,3 +368,21 @@ Release tags follow the scheme: `v0.1.x` (Sprint 1) · `v0.2.x` (Sprint 2) · `v
 ---
 
 ### Final Release
+
+
+---
+
+## Happiness Meter
+
+To assess the relative performance of each team member, we use the **Happiness Meter** technique across five criteria: attendance, helpfulness, efficiency, initiative, and quality.
+
+Each team member should fill in the form using the following qualitative scale:
+
+| | Level | Meaning |
+|--|-------|---------|
+| ⭐️ | **Excellent** | Always available, very helpful, efficient, taking initiative, high quality of work |
+| 😊 | **Good** | Always available, helpful, efficient, sometimes taking initiative, good quality of work |
+| 😒 | **Fair** | Teamwork problems happened, member not available enough, not helpful, contributions of poor quality |
+| 🤔 | **No idea** | No communication so far, not helping at all, or not contributed enough |
+
+📋 **[See and fill in the Happiness Meter here](https://docs.google.com/spreadsheets/d/1XVAuH2xVnpZK6zXflDnBB7aB8Nm88Cw5jyjDwX5Tqyw/edit?usp=sharing)**
