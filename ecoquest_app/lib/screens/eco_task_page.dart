@@ -1,10 +1,8 @@
-
 import 'dart:convert';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-//import 'package:workmanager/workmanager.dart';
 import '../models/eco_task.dart';
 import '../widgets/task_tile.dart';
 import '../models/services/achievement_service.dart';
@@ -25,15 +23,14 @@ class EcoTaskPageState extends State<EcoTaskPage> {
   bool showMessage = false;
   bool isLoading = true;
   bool isRefillButtonLocked = true;
-  int tasksLimit = 10;
   Timer? _countdownTimer;
   String remainingTime = "";
 
   int dailyEarnedPoints = 0;
-  int dailyTotalPoints = 0;
+  static const int dailyGoalPoints = 100;
 
   int weeklyEarnedPoints = 0;
-  int weeklyTotalPoints = 350; 
+  static const int weeklyTotalPoints = 350;
 
   final Set<String> selectedTaskIds = {};
   List<EcoTask> allTasks = [];
@@ -175,10 +172,13 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         .where('user_id', isEqualTo: user.uid)
         .get();
 
-    // Lógica de cálculo semanal
-    DateTime now = DateTime.now();
-    DateTime startOfWeek = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
+    final DateTime now = DateTime.now();
+    final DateTime startOfToday = DateTime(now.year, now.month, now.day);
+    final DateTime startOfWeek =
+        startOfToday.subtract(Duration(days: now.weekday - 1));
+
     int thisWeekPoints = 0;
+    int todayPoints = 0;
 
     final claimedIds = <String>{};
     for (var doc in claimedSnapshot.docs) {
@@ -186,9 +186,12 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       claimedIds.add(data['task_id'] as String);
 
       if (data.containsKey('claimed_at') && data['claimed_at'] != null) {
-        DateTime claimedAt = (data['claimed_at'] as Timestamp).toDate();
-        if (claimedAt.isAfter(startOfWeek) || claimedAt.isAtSameMomentAs(startOfWeek)) {
-          thisWeekPoints += 50; 
+        final DateTime claimedAt = (data['claimed_at'] as Timestamp).toDate();
+        if (!claimedAt.isBefore(startOfWeek)) {
+          thisWeekPoints += 50;
+        }
+        if (!claimedAt.isBefore(startOfToday)) {
+          todayPoints += 50;
         }
       }
     }
@@ -196,6 +199,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     if (mounted) {
       setState(() {
         weeklyEarnedPoints = thisWeekPoints;
+        dailyEarnedPoints = todayPoints;
       });
     }
 
@@ -210,18 +214,6 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       task.isClaimed = claimedIds.contains(task.id);
       return task;
     }).toList();
-  }
-
-  void _calculateDailyProgress() {
-    final int totalPossible = allTasks.fold(0, (sum, t) => sum + t.points);
-    final int earned = allTasks
-        .where((t) => t.isClaimed)
-        .fold(0, (sum, t) => sum + t.points);
-
-    setState(() {
-      dailyEarnedPoints = earned;
-      dailyTotalPoints = totalPossible;
-    });
   }
 
   Future<void> loadUserData() async {
@@ -251,7 +243,6 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         });
       }
 
-      _calculateDailyProgress();
       await checkRefillStatus();
     } catch (e) {
       if (mounted) {
@@ -282,26 +273,16 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     if (user == null) return;
 
     final firestore = FirebaseFirestore.instance;
-    int earnedPoints = 0;
+
+    final tasksToClaim = allTasks
+        .where((t) => selectedTaskIds.contains(t.id) && !t.isClaimed)
+        .toList();
+
+    if (tasksToClaim.isEmpty) return;
+
+    final int earnedPoints = tasksToClaim.fold(0, (sum, t) => sum + t.points);
 
     try {
-      final batch = firestore.batch();
-
-      for (final task in allTasks) {
-        if (!selectedTaskIds.contains(task.id)) continue;
-
-        final claimId = '${user.uid}_${task.id}';
-        final claimRef = firestore.collection('claimed_points').doc(claimId);
-
-        batch.set(claimRef, {
-          'user_id': user.uid,
-          'task_id': task.id,
-          'claimed_at': FieldValue.serverTimestamp(),
-        });
-
-        earnedPoints += task.points;
-      }
-
       final userRef = firestore.collection('users').doc(user.uid);
       await firestore.runTransaction((transaction) async {
         final userSnap = await transaction.get(userRef);
@@ -309,6 +290,16 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         transaction.update(userRef, {'points': currentPoints + earnedPoints});
       });
 
+      final batch = firestore.batch();
+      for (final task in tasksToClaim) {
+        final claimId = '${user.uid}_${task.id}';
+        final claimRef = firestore.collection('claimed_points').doc(claimId);
+        batch.set(claimRef, {
+          'user_id': user.uid,
+          'task_id': task.id,
+          'claimed_at': FieldValue.serverTimestamp(),
+        });
+      }
       await batch.commit();
 
       final newAchievements = await AchievementService().checkAfterClaim(user.uid);
@@ -316,17 +307,16 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       if (mounted) {
         setState(() {
           totalPoints += earnedPoints;
-          weeklyEarnedPoints += earnedPoints; 
+          dailyEarnedPoints += earnedPoints;
+          weeklyEarnedPoints += earnedPoints;
           lastMessage = 'Well done! +$earnedPoints eco-points earned 🌱';
           showMessage = true;
 
-          for (final task in allTasks) {
-            if (selectedTaskIds.contains(task.id)) task.isClaimed = true;
+          for (final task in tasksToClaim) {
+            task.isClaimed = true;
           }
           selectedTaskIds.clear();
         });
-
-        _calculateDailyProgress();
 
         if (newAchievements.isNotEmpty) {
           for (final a in newAchievements) {
@@ -410,9 +400,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
   }
 
   Widget _buildDailyProgressBar() {
-    final double percent = dailyTotalPoints > 0
-        ? (dailyEarnedPoints / dailyTotalPoints).clamp(0.0, 1.0)
-        : 0.0;
+    final double percent = (dailyEarnedPoints / dailyGoalPoints).clamp(0.0, 1.0);
     final int percentInt = (percent * 100).round();
 
     return Container(
@@ -433,7 +421,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
                 ),
               ),
               Text(
-                "$dailyEarnedPoints / $dailyTotalPoints pts ($percentInt%)",
+                "$dailyEarnedPoints / $dailyGoalPoints pts ($percentInt%)",
                 style: TextStyle(
                   fontSize: 13,
                   color: Colors.green.shade700,
@@ -462,9 +450,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
   }
 
   Widget _buildWeeklyProgressBar() {
-    final double percent = weeklyTotalPoints > 0
-        ? (weeklyEarnedPoints / weeklyTotalPoints).clamp(0.0, 1.0)
-        : 0.0;
+    final double percent = (weeklyEarnedPoints / weeklyTotalPoints).clamp(0.0, 1.0);
     final int percentInt = (percent * 100).round();
 
     return Container(
@@ -615,4 +601,3 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     );
   }
 }
-
