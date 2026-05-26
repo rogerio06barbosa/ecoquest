@@ -172,25 +172,15 @@ The core domain concepts of EcoQuest are:
 
 **User** — Represents a registered user of the system.
 
-| Attribute | Required |
-|---|---|
-| `id` | ✓ |
-| `name` | ✓ |
-| `email` | ✓ |
-| `password` | ✓ |
-| `phoneNumber` |  |
-| `profilePicture` |  |
-| `totalPoints` | ✓ |
-| `streak` | ✓ |
-
 **EcoTask** — A sustainability action that a user can complete to earn points.
 
 **Goal** — A daily or weekly target composed of one or more EcoTasks.
 
 **Achievement** — A badge unlocked when a user reaches a specific milestone.
 
-> [!CAUTION]
-> A UML class diagram will be added here. FIXME
+**UML**
+
+![`UML`](docs/images/UML.png)
 
 ---
 
