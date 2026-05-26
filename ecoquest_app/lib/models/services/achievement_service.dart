@@ -142,6 +142,59 @@ class AchievementService {
     return (doc.data()?['points'] ?? 0) as int;
   }
 
+  Future<List<AchievementModel>> checkLeaderboardAchievements(
+      String userId,
+      int globalRank,
+      ) async {
+    final newlyUnlocked = <AchievementModel>[];
+
+    try {
+      // Get all leaderboard achievements
+      final achievementsSnap = await _db
+          .collection('achievements')
+          .where('type', isEqualTo: 'leaderboard')
+          .orderBy('requiredCount')
+          .get();
+
+      for (final doc in achievementsSnap.docs) {
+        final achievement = AchievementModel.fromFirestore(doc);
+
+        final userAchRef = _db
+            .collection('users')
+            .doc(userId)
+            .collection('achievements')
+            .doc(achievement.id);
+
+        final userAchSnap = await userAchRef.get();
+        final alreadyUnlocked = userAchSnap.data()?['unlocked'] ?? false;
+
+        // For leaderboard achievements, requiredCount is the rank threshold
+        // e.g., requiredCount: 1 means "Reach #1"
+        final hasReachedRank = globalRank <= achievement.requiredCount;
+
+        // Update progress (use rank as progress)
+        await userAchRef.set({
+          'progress': globalRank,
+          'unlocked': alreadyUnlocked || hasReachedRank,
+        }, SetOptions(merge: true));
+
+        // If newly unlocked
+        if (!alreadyUnlocked && hasReachedRank) {
+          await userAchRef.set({
+            'unlocked': true,
+            'unlockedAt': FieldValue.serverTimestamp(),
+            'progress': globalRank,
+          }, SetOptions(merge: true));
+          newlyUnlocked.add(achievement);
+        }
+      }
+    } catch (e) {
+      print('Error checking leaderboard achievements: $e');
+    }
+
+    return newlyUnlocked;
+  }
+
   Stream<List<Map<String, dynamic>>> userAchievementsStream(String userId) {
     return _db
         .collection('users')

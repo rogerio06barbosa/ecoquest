@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -23,10 +24,16 @@ class EcoTaskPageState extends State<EcoTaskPage> {
   String? lastMessage;
   bool showMessage = false;
   bool isLoading = true;
-  bool isRefillButtonLocked = true; 
+  bool isRefillButtonLocked = true;
   int tasksLimit = 10;
   Timer? _countdownTimer;
   String remainingTime = "";
+
+  int dailyEarnedPoints = 0;
+  int dailyTotalPoints = 0;
+
+  int weeklyEarnedPoints = 0;
+  int weeklyTotalPoints = 350; 
 
   final Set<String> selectedTaskIds = {};
   List<EcoTask> allTasks = [];
@@ -56,8 +63,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       } else {
         if (mounted) {
           setState(() {
-            isRefillButtonLocked = true; 
-            remainingTime = 
+            isRefillButtonLocked = true;
+            remainingTime =
                 "${difference.inHours.toString().padLeft(2, '0')}h"
                 "${(difference.inMinutes % 60).toString().padLeft(2, '0')}m";
           });
@@ -82,7 +89,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         final difference = DateTime.now().difference(lastUpdate);
 
         if (difference.inHours < 24) {
-          startTimer(lastUpdate); 
+          startTimer(lastUpdate);
           return;
         }
       }
@@ -111,7 +118,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     try {
       int spaceToTarget = target - currentCount;
       int spaceToMax = 10 - currentCount;
-      
+
       int toAdd = spaceToTarget > spaceToMax ? spaceToMax : spaceToTarget;
 
       if (toAdd <= 0) return;
@@ -144,7 +151,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         }
       }
 
-      if (isManualRefill) { 
+      if (isManualRefill) {
         batch.set(metadataRef, {
           'last_refill': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
@@ -168,7 +175,29 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         .where('user_id', isEqualTo: user.uid)
         .get();
 
-    final claimedIds = claimedSnapshot.docs.map((doc) => doc['task_id'] as String).toSet();
+    // Lógica de cálculo semanal
+    DateTime now = DateTime.now();
+    DateTime startOfWeek = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
+    int thisWeekPoints = 0;
+
+    final claimedIds = <String>{};
+    for (var doc in claimedSnapshot.docs) {
+      final data = doc.data();
+      claimedIds.add(data['task_id'] as String);
+
+      if (data.containsKey('claimed_at') && data['claimed_at'] != null) {
+        DateTime claimedAt = (data['claimed_at'] as Timestamp).toDate();
+        if (claimedAt.isAfter(startOfWeek) || claimedAt.isAtSameMomentAs(startOfWeek)) {
+          thisWeekPoints += 50; 
+        }
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        weeklyEarnedPoints = thisWeekPoints;
+      });
+    }
 
     final tasksSnapshot = await firestore
         .collection('eco_tasks')
@@ -183,6 +212,18 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     }).toList();
   }
 
+  void _calculateDailyProgress() {
+    final int totalPossible = allTasks.fold(0, (sum, t) => sum + t.points);
+    final int earned = allTasks
+        .where((t) => t.isClaimed)
+        .fold(0, (sum, t) => sum + t.points);
+
+    setState(() {
+      dailyEarnedPoints = earned;
+      dailyTotalPoints = totalPossible;
+    });
+  }
+
   Future<void> loadUserData() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
@@ -192,7 +233,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
 
     try {
       final firestore = FirebaseFirestore.instance;
-      
+
       List<EcoTask> loadedTasks = await loadTasks();
 
       if (loadedTasks.isEmpty) {
@@ -201,7 +242,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       }
 
       final userDoc = await firestore.collection('users').doc(user.uid).get();
-      
+
       if (mounted) {
         setState(() {
           allTasks = loadedTasks;
@@ -210,6 +251,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         });
       }
 
+      _calculateDailyProgress();
       await checkRefillStatus();
     } catch (e) {
       if (mounted) {
@@ -271,23 +313,10 @@ class EcoTaskPageState extends State<EcoTaskPage> {
 
       final newAchievements = await AchievementService().checkAfterClaim(user.uid);
 
-      setState(() {
-        totalPoints += earnedPoints;
-        lastMessage = 'Well done! +$earnedPoints eco-points earned 🌱';
-        showMessage = true;
-
-        for (final task in allTasks) {
-          if (selectedTaskIds.contains(task.id)) {
-            task.isClaimed = true;
-          }
-        }
-
-        selectedTaskIds.clear();
-      });
-
       if (mounted) {
         setState(() {
           totalPoints += earnedPoints;
+          weeklyEarnedPoints += earnedPoints; 
           lastMessage = 'Well done! +$earnedPoints eco-points earned 🌱';
           showMessage = true;
 
@@ -296,6 +325,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           }
           selectedTaskIds.clear();
         });
+
+        _calculateDailyProgress();
 
         if (newAchievements.isNotEmpty) {
           for (final a in newAchievements) {
@@ -317,7 +348,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       }
     }
 
-    await checkRefillStatus(); 
+    await checkRefillStatus();
   }
 
   @override
@@ -332,6 +363,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       body: Column(
         children: [
           _buildPointsHeader(),
+          _buildDailyProgressBar(),
+          _buildWeeklyProgressBar(),
           _buildRefillButton(),
           Expanded(
             child: isLoading
@@ -376,6 +409,110 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     );
   }
 
+  Widget _buildDailyProgressBar() {
+    final double percent = dailyTotalPoints > 0
+        ? (dailyEarnedPoints / dailyTotalPoints).clamp(0.0, 1.0)
+        : 0.0;
+    final int percentInt = (percent * 100).round();
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      color: Colors.green.shade50,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "Today's progress",
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.green.shade700,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              Text(
+                "$dailyEarnedPoints / $dailyTotalPoints pts ($percentInt%)",
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.green.shade700,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: percent,
+              minHeight: 10,
+              backgroundColor: Colors.green.shade100,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                percentInt == 100
+                    ? const Color(0xFF2ECC71)
+                    : const Color(0xFF58ED62),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWeeklyProgressBar() {
+    final double percent = weeklyTotalPoints > 0
+        ? (weeklyEarnedPoints / weeklyTotalPoints).clamp(0.0, 1.0)
+        : 0.0;
+    final int percentInt = (percent * 100).round();
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      color: Colors.green.shade50,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "This week's progress",
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.green.shade700,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              Text(
+                "$weeklyEarnedPoints / $weeklyTotalPoints pts ($percentInt%)",
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.green.shade700,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: percent,
+              minHeight: 10,
+              backgroundColor: Colors.green.shade100,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                percentInt == 100
+                    ? const Color(0xFF2ECC71)
+                    : const Color(0xFF58ED62),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildRefillButton() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -385,48 +522,48 @@ class EcoTaskPageState extends State<EcoTaskPage> {
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: isRefillButtonLocked
-                ? null
-                : () async {
-                    int currentActiveCount = allTasks.where((t) => !t.isClaimed).length;
+                  ? null
+                  : () async {
+                      int currentActiveCount = allTasks.where((t) => !t.isClaimed).length;
 
-                    if (currentActiveCount < 10) {
-                      setState(() => isLoading = true);
+                      if (currentActiveCount < 10) {
+                        setState(() => isLoading = true);
 
-                      try {
-                        final firestore = FirebaseFirestore.instance;
+                        try {
+                          final firestore = FirebaseFirestore.instance;
 
-                        int newLimit = (currentActiveCount + 3).clamp(0, 10);
-                        await _refillTasksIfNeeded(currentActiveCount, target: newLimit, isManualRefill: true);
+                          int newLimit = (currentActiveCount + 3).clamp(0, 10);
+                          await _refillTasksIfNeeded(currentActiveCount, target: newLimit, isManualRefill: true);
 
-                        final now = DateTime.now();
-                        await firestore.collection('metadata').doc('tasks_status').set({
-                          'last_refill': Timestamp.fromDate(now),
-                        }, SetOptions(merge: true));
+                          final now = DateTime.now();
+                          await firestore.collection('metadata').doc('tasks_status').set({
+                            'last_refill': Timestamp.fromDate(now),
+                          }, SetOptions(merge: true));
 
-                        await loadUserData(); 
-                        startTimer(now); 
-                        
-                        if (mounted) {
-                          setState(() {
-                            isRefillButtonLocked = true;
-                            isLoading = false;
-                          });
+                          await loadUserData();
+                          startTimer(now);
+
+                          if (mounted) {
+                            setState(() {
+                              isRefillButtonLocked = true;
+                              isLoading = false;
+                            });
+                          }
+                        } catch (e) {
+                          debugPrint("Error: $e");
+                          if (mounted) setState(() => isLoading = false);
                         }
-                      } catch (e) {
-                        debugPrint("Error: $e");
-                        if (mounted) setState(() => isLoading = false);
                       }
-                    }
-                  },
-              icon: Icon(isRefillButtonLocked && remainingTime.isNotEmpty 
-                  ? Icons.timer_outlined 
+                    },
+              icon: Icon(isRefillButtonLocked && remainingTime.isNotEmpty
+                  ? Icons.timer_outlined
                   : Icons.add,
                   size: 25),
               label: Text(
                 isRefillButtonLocked
                     ? (remainingTime.isNotEmpty
                         ? "NEXT REFILL IN: $remainingTime"
-                        : "LIMIT REACHED (10/10)") 
+                        : "LIMIT REACHED (10/10)")
                     : "GET MORE TASKS",
               ),
               style: OutlinedButton.styleFrom(
@@ -478,3 +615,4 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     );
   }
 }
+

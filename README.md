@@ -2,52 +2,44 @@
 
 Welcome to the documentation of EcoQuest!
 
-This Software Development Report, tailored for LEIC-ES-2025-26, provides comprehensive details about EcoQuest, starting from an high-level vision and going into low-level implementation decisions. 
+This Software Development Report, tailored for LEIC-ES-2025-26, provides comprehensive details about EcoQuest — from a high-level vision down to low-level implementation decisions.
 
-It is organised by the following activities: 
+It is organised by the following activities:
 
-> [!NOTE] change later!
-* [Business modeling](#Business-Modelling) 
-  * [Product Vision](#Product-Vision)
-  * [Features and Assumptions](#Features-and-Assumptions)
-* [Requirements](#Requirements)
-  * [User stories](#User-stories)
-  * [Domain model](#Domain-model)
-  * [User interfaces](#User-interfaces)
-* [Architecture and Design](#Architecture-And-Design)
-  * [Logical architecture](#Logical-Architecture)
-  * [Physical architecture](#Physical-Architecture)
-  * [Functional prototype](#Functional-Prototype)
-* [Project management](#Project-Management)
-  * [Sprint 0](#Sprint-0)
-  * [Sprint 1](#Sprint-1)
-  * [Sprint 2](#Sprint-2)
-  * [Sprint 3](#Sprint-3)
-  * [Final Release](#Final-Release)
+- [Business Modelling](#business-modelling)
+  - [Product Vision](#product-vision)
+  - [Features and Assumptions](#features-and-assumptions)
+- [Requirements](#requirements)
+  - [User Stories](#user-stories)
+  - [Domain Model](#domain-model)
+- [Architecture and Design](#architecture-and-design)
+  - [Logical Architecture](#logical-architecture)
+  - [Physical Architecture](#physical-architecture)
+  - [Functional Prototype](#functional-prototype)
+- [Project Management](#project-management)
+  - [Sprint 0](#sprint-0)
+  - [Sprint 1](#sprint-1)
+  - [Sprint 2](#sprint-2)
+  - [Sprint 3](#sprint-3)
+  - [Final Release](#final-release)
 
-Contributions are expected to be made exclusively by the initial team, but we may open them to the community, after the course, in all areas and topics: requirements, technologies, development, experimentation, testing, etc.
+Contributions are currently expected to be made exclusively by the initial team, but we may open them to the community after the course ends — in all areas: requirements, technologies, development, experimentation, testing, etc.
 
 Please contact us!
 
-Thank you!
-
-* Rogério Barbosa, up202406902@edu.fe.up.pt
-* Gonçalo Azevedo, up202405164@edu.fe.up.pt
-* Francisco Neto, up202406841@edu.fe.up.pt
-* Daniel Sousa, up202407338@edu.fe.up.pt
-* António Sousa, up202407409@edu.fe.up.pt
+| Name | Email |
+|---|---|
+| António Sousa | up202407409@edu.fe.up.pt |
+| Daniel Sousa | up202407338@edu.fe.up.pt |
+| Francisco Neto | up202406841@edu.fe.up.pt |
+| Gonçalo Azevedo | up202405164@edu.fe.up.pt |
+| Rogério Barbosa | up202406902@edu.fe.up.pt |
 
 ---
+
 ## Business Modelling
 
 ### Product Vision
-**EcoQuest** is a gamified mobile platform that transforms sustainable daily actions into measurable impact through goals, challenges and rewards.
-
-Its aim is to motivate students and young adults to adopt sustainable habits by turning environmentally responsible actions into measurable progress and competitive challenges. Through points, weekly goals, and rankings, users are encouraged to continuously improve their environmental footprint.
-
-The long-term vision is to create a community-driven sustainability ecosystem within universities, where small daily actions collectively create meaningful impact.
-
-
 <!-- 
 Start by defining a clear and concise product vision for your app, to help members of the team, contributors, and users into focusing their often disparate views into a concise, visual, and short textual form. 
 
@@ -66,40 +58,35 @@ To learn more about how to write a good product vision, please read:
 * [20 Inspiring Vision Statement Examples (2019 Updated), by lifehack.org](https://www.lifehack.org/articles/work/20-sample-vision-statement-for-the-new-startup.html)
 -->
 
+**EcoQuest** is a gamified mobile platform that transforms sustainable daily actions into measurable impact through goals, challenges and rewards.
+
+Its aim is to motivate students and young adults to adopt sustainable habits by turning environmentally responsible actions into measurable progress and competitive challenges. Through points, weekly goals, and rankings, users are encouraged to continuously improve their environmental footprint.
+
+The long-term vision is to create a community-driven sustainability ecosystem within universities, where small daily actions collectively create meaningful impact.
 
 ### Features and Assumptions
 
-#### Main features
+#### Core Features
 
-* User Registration & Authentication – Account creation and secure login.
+| Feature | Description |
+|---|---|
+| User Registration & Authentication | Account creation and secure login |
+| Daily & Weekly Goals | Users can complete predefined sustainability tasks |
+| Points System | Each completed action grants points based on its environmental impact |
+| Progress Tracking Dashboard | Visual overview of goals and accumulated points |
+| Leaderboard | Ranking of users based on total points |
 
-* Daily & Weekly Goals – Users can complete predefined sustainability tasks.
+#### Secondary Features
 
-* Points System – Each action grants points based on impact.
-
-* Progress Tracking Dashboard – Visual overview of goals and accumulated points.
-
-* Leaderboard – Ranking of users based on points.
-
-#### Other features
-
-* AI implementation - Use AI to generate goals
-
-* Achievements & Badges – Gamified rewards for consistency and milestones.
-
-* Notifications – Reminders for daily/weekly goals.
-
-* Profile Page – A page similar to a social media's one, but with one's metrics and statistics.
+| Feature | Description |
+|---|---|
+| AI Goal Generation | Uses Gemini AI to generate personalised sustainability goals |
+| Achievements & Badges | Gamified rewards for consistency and milestones |
+| Notifications | Reminders for daily/weekly goals via background scheduling |
+| Profile Page | Personal metrics, statistics, and streaks |
+| Friend List | Connect with other users and compare progress |
 
 #### Assumptions
-
-* Users are primarily university students.
-
-* Internet connection is required for synchronization.
-
-* The app will be developed using Flutter for cross-platform support (Android & iOS).
-
-  * ? Backend services will be cloud-hosted ?maybe?.
 <!-- 
 Indicate an  initial/tentative list of high-level features - high-level capabilities or desired services of the system that are necessary to deliver benefits to the users.
  - Feature XPTO - a few words to briefly describe the feature
@@ -109,53 +96,16 @@ Indicate an  initial/tentative list of high-level features - high-level capabili
 Optionally, indicate an initial/tentative list of assumptions that you are doing about the app and dependencies of the app to other systems.
 -->
 
+- Users are primarily university students.
+- An internet connection is required for synchronization.
+- The app is developed in Flutter for cross-platform support (Android & iOS).
+- Backend services are cloud-hosted via Firebase (Auth, Firestore, AI).
+
+---
+
 ## Requirements
 
-### User Stories (Summary)
-
-> The full user stories are documented as GitHub Project items labeled "user story".
-
-#### The main categories of user stories include:
-
-1) Account Management & Onboarding
-
-    * User registration [story1](docs/user-stories/story1.md)
-
-    * Login/logout [story1](docs/user-stories/story1.md)
-
-    * Friend List [story3](docs/user-stories/story3.md)
-
-    * User onboarding [story6](docs/user-stories/story6.md)
-
-2) Goal Management
-
-    * View daily/weekly goals
-
-    * Complete a goal [story5](docs/user-stories/story5.md)
-
-    * Track progress [story4](docs/user-stories/story4.md)
-
-3) Gamification
-
-    * Earn points [story10](docs/user-stories/story10.md)
-
-    * View leaderboard [story11](docs/user-stories/story11.md)
-
-    * Unlock achievements [story2](docs/user-stories/story2.md)
-
-4) Monitoring & Feedback
-
-    * View sustainability statistics
-
-    * Receive reminders [story9](docs/user-stories/story9.md)
-
-    * Track streaks [story8](docs/user-stories/story8.md)
-
-5) Administration (future scope)
-
-    * Create/edit sustainability tasks
-
-    * Monitor platform usage [story7](docs/user-stories/story7.md)
+### User Stories
 <!-- 
 In this section you should describe all kinds of requirements for your module: functional and non-functional requirements.
 
@@ -184,22 +134,29 @@ At the end, it is good to add a rough indication of the value of the user story 
 
 -->
 
-### Domain model
+> Full user stories are documented as GitHub Project items labelled `user story` ([`See user stories`](docs/user-stories/)).
 
-The core domain concepts of EcoQuest are:
+| # | Title | Value | Effort |
+|---|---|---|---|
+| [1](docs/user-stories/story1.md) | User Registration & Authentication | Must Have | 8 pts |
+| [2](docs/user-stories/story2.md) | Unlocking Eco Achievements | Must Have | 3 pts |
+| [3](docs/user-stories/story3.md) | Managing a Friends List | Should Have | 5 pts |
+| [4](docs/user-stories/story4.md) | Track Daily and Weekly Eco-Goals Progress | Must Have | 5 pts |
+| [5](docs/user-stories/story5.md) | Log Completion of an Eco-Task | Must Have | 8 pts |
+| [6](docs/user-stories/story6.md) | User Onboarding | Should Have | 5 pts |
+| [7](docs/user-stories/story7.md) | Monitor Platform Usage | Should Have | 8 pts |
+| [8](docs/user-stories/story8.md) | Point Tracking and Metrics | Must Have | 8 pts |
+| [9](docs/user-stories/story9.md) | Notifications | Should Have | 5 pts |
+| [10](docs/user-stories/story10.md) | Earning Eco-Points | Must Have | 8 pts |
+| [11](docs/user-stories/story11.md) | Community Leaderboard | Could Have | 8 pts |
+| [12](docs/user-stories/story12.md) | Set Up Backend Database | Must Have | 8 pts |
+| [13](docs/user-stories/story13.md) | AI API Integration | Must Have | 8 pts |
 
-**User**
+The core user-facing loop is: register → complete eco-tasks → earn points → track progress → climb the leaderboard. Supporting this loop are achievements and streaks (for motivation), notifications (for re-engagement), and a friends list (for social comparison). New users are guided through the app via an optional onboarding flow. On the technical side, stories 12 and 13 establish the Firebase backend and Gemini AI integration that the rest of the app depends on.
 
-Represents a registered user of the system.
+---
 
-Attributes: id\*, name\*, email\*, phone number, password\*[^1], profilePicture, totalPoints\*, streak\*.
-
-"\*" marks a field as required.
-
-[^1]: For security reasons, no password will be stored in plain text.
-
-[!NOTE] Some fields (such as the id) are generated and managed automatically.
-
+### Domain Model
 <!-- 
 To better understand the context of the software system, it is useful to have a simple UML class diagram with all and only the key concepts (names, attributes) and relationships involved of the problem domain addressed by your app. 
 Also provide a short textual description of each concept (domain class). 
@@ -210,6 +167,31 @@ Example:
 </p>
 -->
 
+The core domain concepts of EcoQuest are:
+
+**User** — Represents a registered user of the system.
+
+| Attribute | Required |
+|---|---|
+| `id` | ✓ |
+| `name` | ✓ |
+| `email` | ✓ |
+| `password` | ✓ |
+| `phoneNumber` |  |
+| `profilePicture` |  |
+| `totalPoints` | ✓ |
+| `streak` | ✓ |
+
+**EcoTask** — A sustainability action that a user can complete to earn points.
+
+**Goal** — A daily or weekly target composed of one or more EcoTasks.
+
+**Achievement** — A badge unlocked when a user reaches a specific milestone.
+
+> [!CAUTION]
+> A UML class diagram will be added here. FIXME
+
+---
 
 ## Architecture and Design
 <!--
@@ -222,8 +204,7 @@ To document the architecture requires describing the decomposition of the system
 In this section you should start by briefly describing the components of the project and their interrelations. You should describe how you solved typical problems you may have encountered, pointing to well-known architectural and design patterns, if applicable.
 -->
 
-
-### Logical architecture
+### Logical Architecture
 <!--
 The purpose of this subsection is to document the high-level logical structure of the code (Logical View), using a UML diagram with logical packages, without the worry of allocating to components, processes or machines.
 
@@ -234,8 +215,21 @@ Example of _UML package diagram_ showing a _logical view_ of the Eletronic Ticke
 ![LogicalView](https://user-images.githubusercontent.com/9655877/160585416-b1278ad7-18d7-463c-b8c6-afa4f7ac7639.png)
 -->
 
+EcoQuest follows a layered clean architecture, divided into four packages:
 
-### Physical architecture
+| Package | Responsibility |
+|---|---|
+| `presentation/` | Widgets and screens — no business logic |
+| `domain/` | Entities (`User`, `EcoTask`, `Points`, `Streak`, `Goal`) and use cases |
+| `data/` | Repositories, Firestore data sources, and data models |
+| `core/` | Shared utilities, constants, theme, and routing |
+
+The presentation layer depends only on the domain layer. The data layer implements domain-defined repository interfaces, keeping Firebase details isolated from business logic.
+
+> [!CAUTION]
+> A UML package diagram will be added here. FIXME
+
+### Physical Architecture
 <!--
 The goal of this subsection is to document the high-level physical structure of the software system (machines, connections, software components installed, and their dependencies) using UML deployment diagrams (Deployment View) or component diagrams (Implementation View), separate or integrated, showing the physical structure of the system.
 
@@ -246,8 +240,32 @@ Example of _UML deployment diagram_ showing a _deployment view_ of the Eletronic
 ![DeploymentView](https://user-images.githubusercontent.com/9655877/160592491-20e85af9-0758-4e1e-a704-0db1be3ee65d.png)
 -->
 
+The system is composed of two main nodes:
 
-### Functional prototype
+**Mobile Client (Flutter app)** — runs on Android and iOS devices. Handles all UI, local notifications, and background scheduling via `workmanager`.
+
+**Firebase Cloud (Backend-as-a-Service)** — provides:
+- **Firebase Auth** — user authentication
+- **Cloud Firestore** — database for goals, points, and streaks
+- **Firebase AI (Gemini)** — AI-powered goal generation
+
+#### Key dependencies
+
+| Package | Purpose |
+|---|---|
+| `firebase_auth` | User authentication |
+| `cloud_firestore` | Database |
+| `firebase_ai` | Gemini-powered AI goal generation |
+| `flutter_local_notifications` | Daily/weekly reminders |
+| `workmanager` | Background task scheduling |
+| `smooth_page_indicator` | Onboarding screen indicators |
+| `video_player` | Onboarding video playback |
+| `mocktail` | Mocking in tests |
+
+> [!CAUTION]
+> A UML deployment diagram will be added here. FIXME
+
+### Functional Prototype
 <!--
 To help on validating all the architectural, design and technological decisions made, we usually implement a functional prototype, a thin vertical slice of the system integrating as much technologies as we can.
 
@@ -256,7 +274,12 @@ In this subsection please describe which feature, or part of it, you have implem
 At this phase, instead of a complete user story, you can simply implement a small part of a feature that demonstrates thay you can use the technology, for example, show a screen with the app credits (name and authors).
 -->
 
-## Project management
+> [!CAUTION]
+> To be filled in as the prototype is developed. FIXME
+
+---
+
+## Project Management
 <!--
 Software project management is the art and science of planning and leading software projects, in which they are planned, implemented, monitored and controlled.
 
@@ -278,39 +301,66 @@ You can find below information and references related with the project managemen
 
 -->
 
+Sprint boards are tracked on [GitHub Projects](https://github.com/orgs/FEUP-LEIC-ES-2023-24/projects/64). Each sprint section includes a board screenshot at the beginning and end, and a retrospective covering:
+
+- **Did well** — things to continue
+- **Do differently** — adjustments and how
+- **Puzzles** — open questions
+- **Improvements** — actions for the next sprint
+
+Release tags follow the scheme: `v0.1.x` (Sprint 1) · `v0.2.x` (Sprint 2) · `v0.3.x` (Sprint 3) · `v1.x.x` (Final release).
+
+---
+
 ### Sprint 0
 
 `Begin`
 
-
-
 `End`
 
-
+---
 
 ### Sprint 1
 
 `Begin`
 
-
-
 `End`
 
-![image](docs/images/sprint-1_end.png)
+![Sprint 1 scrumboard](docs/images/sprint-1_end.png)
+
+**Retrospective**
+
+> [!CAUTION]
+> To be added. FIXME
+
+---
 
 ### Sprint 2
 
 `Begin`
 
-
-
 `End`
 
+![Sprint 1 scrumboard](docs/images/sprint-2_end.png)
 
+**Retrospective**
+
+> [!CAUTION]
+> To be added. FIXME
+
+---
 
 ### Sprint 3
 
-### Sprint 4
+`Begin`
+
+`End`
+
+**Retrospective**
+
+> [!CAUTION]
+> To be added. FIXME
+
+---
 
 ### Final Release
-

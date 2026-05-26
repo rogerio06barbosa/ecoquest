@@ -129,6 +129,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     route: '/achievements',
                     color: Colors.orange.shade600,
                   ),
+                  _buildDashButton(
+                    context,
+                    label: 'Leaderboard',
+                    icon: Icons.leaderboard,
+                    route: '/leaderboard',
+                    color: Colors.blue.shade600,
+                  ),
                    _buildDashButton(
                     context,
                     label: 'Friends',
