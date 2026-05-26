@@ -4,7 +4,12 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="c9f6b672-4f0b-46bf-b7ea-47c6772116ab" name="Changes" comment="" />
+    <list default="true" id="c9f6b672-4f0b-46bf-b7ea-47c6772116ab" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ecoquest_app/lib/models/services/achievement_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/ecoquest_app/lib/models/services/achievement_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ecoquest_app/lib/models/services/leaderboard_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/ecoquest_app/lib/models/services/leaderboard_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ecoquest_app/lib/screens/leaderboard_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/ecoquest_app/lib/screens/leaderboard_screen.dart" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -20,6 +25,9 @@
   &quot;associatedIndex&quot;: 0
 }</component>
   <component name="ProjectId" id="3BcyD1Er1ysgaj3h4tqYecqzzSY" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="1" id="Add" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -35,10 +43,10 @@
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "app-prototype",
+    "git-widget-placeholder": "achievements",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/Users/souan/Documents/2ºano/2ºS/ES/Projeto_ES/T3",
-    "settings.editor.selected.configurable": "AndroidSdkUpdater",
+    "settings.editor.selected.configurable": "dart.settings",
     "show.migrate.to.gradle.popup": "false"
   }
 }]]></component>

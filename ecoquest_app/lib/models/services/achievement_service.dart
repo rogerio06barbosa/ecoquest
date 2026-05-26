@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../achievement_model.dart';
+import 'package:flutter/foundation.dart';
 
 class AchievementService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -142,57 +143,63 @@ class AchievementService {
     return (doc.data()?['points'] ?? 0) as int;
   }
 
-  Future<List<AchievementModel>> checkLeaderboardAchievements(
-      String userId,
-      int globalRank,
-      ) async {
+  Future<List<AchievementModel>> checkLeaderboardAchievements(String userId, int currentRank) async {
     final newlyUnlocked = <AchievementModel>[];
 
     try {
-      // Get all leaderboard achievements
+      // 1. Fetch all leaderboard-type achievements
       final achievementsSnap = await _db
           .collection('achievements')
           .where('type', isEqualTo: 'leaderboard')
-          .orderBy('requiredCount')
           .get();
 
-      for (final doc in achievementsSnap.docs) {
-        final achievement = AchievementModel.fromFirestore(doc);
+      // 2. Fetch user's current achievement progress
+      final userAchvSnap = await _db
+          .collection('users')
+          .doc(userId)
+          .collection('achievements')
+          .get();
 
-        final userAchRef = _db
-            .collection('users')
-            .doc(userId)
-            .collection('achievements')
-            .doc(achievement.id);
+      final userAchvMap = {for (var d in userAchvSnap.docs) d.id: d.data()};
 
-        final userAchSnap = await userAchRef.get();
-        final alreadyUnlocked = userAchSnap.data()?['unlocked'] ?? false;
+      for (var doc in achievementsSnap.docs) {
+        final a = AchievementModel.fromFirestore(doc);
+        final userData = userAchvMap[a.id];
+        final bool alreadyUnlocked = userData?['unlocked'] ?? false;
 
-        // For leaderboard achievements, requiredCount is the rank threshold
-        // e.g., requiredCount: 1 means "Reach #1"
-        final hasReachedRank = globalRank <= achievement.requiredCount;
-
-        // Update progress (use rank as progress)
-        await userAchRef.set({
-          'progress': globalRank,
-          'unlocked': alreadyUnlocked || hasReachedRank,
-        }, SetOptions(merge: true));
-
-        // If newly unlocked
-        if (!alreadyUnlocked && hasReachedRank) {
-          await userAchRef.set({
-            'unlocked': true,
-            'unlockedAt': FieldValue.serverTimestamp(),
-            'progress': globalRank,
-          }, SetOptions(merge: true));
-          newlyUnlocked.add(achievement);
+        if (!alreadyUnlocked) {
+          if (currentRank <= a.requiredCount) {
+            await _unlockAchievement(userId, a, currentRank);
+            newlyUnlocked.add(a);
+          }
+        } else {
+          await _db
+              .collection('users')
+              .doc(userId)
+              .collection('achievements')
+              .doc(a.id)
+              .update({'progress': currentRank});
         }
       }
     } catch (e) {
-      print('Error checking leaderboard achievements: $e');
+      debugPrint('Error checking leaderboard achievements: $e');
     }
 
+    print('🏆 Newly unlocked leaderboard achievements: ${newlyUnlocked.length}');
     return newlyUnlocked;
+  }
+
+  Future<void> _unlockAchievement(String userId, AchievementModel a, int progress) async {
+    await _db
+        .collection('users')
+        .doc(userId)
+        .collection('achievements')
+        .doc(a.id)
+        .set({
+      'unlocked': true,
+      'unlockedAt': FieldValue.serverTimestamp(),
+      'progress': progress,
+    }, SetOptions(merge: true));
   }
 
   Stream<List<Map<String, dynamic>>> userAchievementsStream(String userId) {
