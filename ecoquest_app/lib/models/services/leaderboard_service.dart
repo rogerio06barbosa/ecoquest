@@ -25,11 +25,11 @@ class LeaderboardEntry {
   String get fullName => '$firstName $lastName';
 
   factory LeaderboardEntry.fromFirestore(
-      Map<String, dynamic> data,
-      String id,
-      int rank,
-      String currentUserId,
-      ) {
+    Map<String, dynamic> data,
+    String id,
+    int rank,
+    String currentUserId,
+  ) {
     return LeaderboardEntry(
       uid: id,
       firstName: data['first_name'] ?? '',
@@ -43,11 +43,19 @@ class LeaderboardEntry {
 }
 
 class LeaderboardService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
-  String? get currentUserId => FirebaseAuth.instance.currentUser?.uid;
+  final FirebaseFirestore _db;
+  final FirebaseAuth _auth;
+
+  LeaderboardService({
+    FirebaseFirestore? firestore,
+    FirebaseAuth? auth,
+  })  : _db = firestore ?? FirebaseFirestore.instance,
+        _auth = auth ?? FirebaseAuth.instance;
+
+  String? get currentUserId => _auth.currentUser?.uid;
 
   Future<List<LeaderboardEntry>> getGlobalLeaderboard({int limit = 50}) async {
-    final currentUid = currentUserId;  // Changed from _currentUserId
+    final currentUid = currentUserId;
     if (currentUid == null) return [];
 
     try {
@@ -61,11 +69,11 @@ class LeaderboardService {
           .asMap()
           .entries
           .map((entry) => LeaderboardEntry.fromFirestore(
-        entry.value.data(),
-        entry.value.id,
-        entry.key + 1,
-        currentUid,
-      ))
+                entry.value.data(),
+                entry.value.id,
+                entry.key + 1,
+                currentUid,
+              ))
           .toList();
     } catch (e) {
       print('Error fetching global leaderboard: $e');
@@ -74,7 +82,7 @@ class LeaderboardService {
   }
 
   Future<List<LeaderboardEntry>> getFriendsLeaderboard() async {
-    final currentUid = currentUserId;  // Changed from _currentUserId
+    final currentUid = currentUserId;
     if (currentUid == null) return [];
 
     try {
@@ -100,11 +108,11 @@ class LeaderboardService {
 
         entries.addAll(
           usersSnapshot.docs.map((doc) => LeaderboardEntry.fromFirestore(
-            doc.data(),
-            doc.id,
-            0,
-            currentUid,
-          )),
+                doc.data(),
+                doc.id,
+                0,
+                currentUid,
+              )),
         );
       }
 
@@ -129,7 +137,7 @@ class LeaderboardService {
   }
 
   Future<int?> getCurrentUserGlobalRank() async {
-    final currentUid = currentUserId;  // Changed from _currentUserId
+    final currentUid = currentUserId;
     if (currentUid == null) return null;
 
     try {
@@ -150,7 +158,7 @@ class LeaderboardService {
   }
 
   Stream<List<LeaderboardEntry>> globalLeaderboardStream({int limit = 50}) {
-    final currentUid = currentUserId;  // Changed from _currentUserId
+    final currentUid = currentUserId;
     if (currentUid == null) return const Stream.empty();
 
     return _db
@@ -159,14 +167,14 @@ class LeaderboardService {
         .limit(limit)
         .snapshots()
         .map((snapshot) => snapshot.docs
-        .asMap()
-        .entries
-        .map((entry) => LeaderboardEntry.fromFirestore(
-      entry.value.data(),
-      entry.value.id,
-      entry.key + 1,
-      currentUid,
-    ))
-        .toList());
+            .asMap()
+            .entries
+            .map((entry) => LeaderboardEntry.fromFirestore(
+                  entry.value.data(),
+                  entry.value.id,
+                  entry.key + 1,
+                  currentUid,
+                ))
+            .toList());
   }
 }

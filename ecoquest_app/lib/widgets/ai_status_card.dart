@@ -33,13 +33,15 @@ class _AiStatusCardState extends State<AiStatusCard> {
 
   @override
   Widget build(BuildContext context) {
+    final ai = AIService();
+
     return Card(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: FutureBuilder<Map<String, dynamic>>(
-          future: aiService.checkStatus(),
+          future: ai.checkStatus(),
           builder: (context, snapshot) {
             if (snapshot.hasData) {
               _lastConnectionStatus = snapshot.data?['connected'];

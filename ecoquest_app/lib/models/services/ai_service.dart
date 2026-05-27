@@ -4,12 +4,17 @@ import 'package:firebase_ai/firebase_ai.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:math'; 
 
-final aiService = AIService();
-
 class AIService {
-  GenerativeModel get _model => FirebaseAI.googleAI().generativeModel(
-    model: 'gemini-3-flash-preview',
-  );
+  final FirebaseFirestore _db;
+  final GenerativeModel _model;
+
+  AIService({
+    FirebaseFirestore? db,
+    GenerativeModel? model,
+  })  : _db = db ?? FirebaseFirestore.instance,
+        _model = model ?? FirebaseAI.googleAI().generativeModel(
+              model: 'gemini-3-flash-preview',
+            );
 
   final List<String> _ecoTopics = [
     'water conservation', 
@@ -37,13 +42,13 @@ class AIService {
       return response.text ?? "[]";
     } catch (e) {
       debugPrint("Error generating tasks: $e");
-      return "[]";
+      return '[]';
     }
   }
 
   Future<void> populateTasksPool(int totalToGenerate) async {
     int generated = 0;
-    const stepSize = 15;
+    const stepSize = 10; 
 
     while (generated < totalToGenerate) {
       int remaining = totalToGenerate - generated;
@@ -54,8 +59,8 @@ class AIService {
         generated += currentRequestCount;
         debugPrint("🚀 Tasks Progress: $generated/$totalToGenerate added.");
       }
-      
-      await Future.delayed(const Duration(seconds: 4));
+
+      await Future.delayed(const Duration(seconds: 12));
     }
     debugPrint("✅ Tasks Pool populated successfully!");
   }
@@ -73,9 +78,9 @@ class AIService {
       if (response.text != null) {
         String cleanJson = response.text!.replaceAll('```json', '').replaceAll('```', '').trim();
         List<dynamic> newTasks = jsonDecode(cleanJson);
-        final collection = FirebaseFirestore.instance.collection('tasks_pool');
+        final collection = _db.collection('tasks_pool');
 
-        WriteBatch batch = FirebaseFirestore.instance.batch();
+        WriteBatch batch = _db.batch();
         int operationCount = 0;
 
         for (var t in newTasks) {
@@ -91,12 +96,12 @@ class AIService {
 
             if (operationCount >= 450) {
               await batch.commit();
-              batch = FirebaseFirestore.instance.batch();
+              batch = _db.batch();
               operationCount = 0;
             }
           }
         }
-        
+
         if (operationCount > 0) await batch.commit();
         return true;
       }
@@ -119,13 +124,13 @@ class AIService {
       return response.text ?? "[]";
     } catch (e) {
       debugPrint("Error generating questions: $e");
-      return "[]";
+      return '[]';
     }
   }
 
   Future<void> populateQuestionsPool(int totalToGenerate) async {
     int generated = 0;
-    const stepSize = 15; 
+    const stepSize = 10;
 
     while (generated < totalToGenerate) {
       int remaining = totalToGenerate - generated;
@@ -136,7 +141,8 @@ class AIService {
         generated += currentRequestCount;
         debugPrint("🚀 Questions Progress: $generated/$totalToGenerate added.");
       }
-      await Future.delayed(const Duration(seconds: 4));
+      
+      await Future.delayed(const Duration(seconds: 12));
     }
     debugPrint("✅ Questions Pool populated successfully!");
   }
@@ -154,15 +160,17 @@ class AIService {
       if (response.text != null) {
         String cleanJson = response.text!.replaceAll('```json', '').replaceAll('```', '').trim();
         List<dynamic> newQuestions = jsonDecode(cleanJson);
-        final collection = FirebaseFirestore.instance.collection('questions_pool');
+        final collection = _db.collection('questions_pool');
 
-        WriteBatch batch = FirebaseFirestore.instance.batch();
+        WriteBatch batch = _db.batch();
         int operationCount = 0;
 
         for (var q in newQuestions) {
-          if (q['question'] != null && q['answer'] != null) {
+          if (q['question'] != null && q['answer'] != null && q['options'] != null) {
             batch.set(collection.doc(), {
-              ...q,
+              'question': q['question'].toString(),
+              'options': List<String>.from(q['options']),
+              'answer': q['answer'].toString(),
               'topic': randomTopic, 
               'randomToken': random.nextDouble(),
               'createdAt': FieldValue.serverTimestamp(),
@@ -171,12 +179,12 @@ class AIService {
 
             if (operationCount >= 450) {
               await batch.commit();
-              batch = FirebaseFirestore.instance.batch();
+              batch = _db.batch();
               operationCount = 0;
             }
           }
         }
-        
+
         if (operationCount > 0) await batch.commit();
         return true;
       }

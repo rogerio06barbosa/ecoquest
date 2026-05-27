@@ -2,8 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class QuizService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _db;
+  final FirebaseAuth _auth;
+
+  QuizService({
+    FirebaseFirestore? firestore,
+    FirebaseAuth? auth,
+  })  : _db = firestore ?? FirebaseFirestore.instance,
+        _auth = auth ?? FirebaseAuth.instance;
 
   String? get _userId => _auth.currentUser?.uid;
 
@@ -45,8 +51,8 @@ class QuizService {
     try {
       await _db.collection('users').doc(_userId).update({
         'lastQuizDate': FieldValue.serverTimestamp(),
-        'quizCache': null,        
-        'quizCurrentIndex': 0,     
+        'quizCache': null,
+        'quizCurrentIndex': 0,
       });
     } catch (e) {
       print("Error ending quiz: $e");

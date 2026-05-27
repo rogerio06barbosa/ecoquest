@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/friend_model.dart';
 import '../models/friend_request_model.dart';
 import '../models/services/friends_service.dart';
-import '../widgets/profile_avatar.dart'; 
+import '../widgets/profile_avatar.dart';
+import '../models/services/achievement_service.dart';
 
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key});
@@ -14,6 +16,7 @@ class FriendsScreen extends StatefulWidget {
 class _FriendsScreenState extends State<FriendsScreen> {
   final _service = FriendsService();
   final _searchController = TextEditingController();
+  final _achievementService = AchievementService();
 
   Set<String> _friendUids = {};
 
@@ -86,7 +89,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(msg),
       backgroundColor:
-          color ?? (isError ? Colors.redAccent : Colors.grey.shade700),
+      color ?? (isError ? Colors.redAccent : Colors.grey.shade700),
       behavior: SnackBarBehavior.floating,
     ));
   }
@@ -120,6 +123,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       builder: (_) => _IncomingRequestsSheet(
         requests: requests,
         service: _service,
+        achievementService: _achievementService,
         onAccepted: (fromUid) {
           if (mounted) setState(() => _friendUids.add(fromUid));
         },
@@ -164,7 +168,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                           shape: BoxShape.circle,
                         ),
                         constraints:
-                            const BoxConstraints(minWidth: 18, minHeight: 18),
+                        const BoxConstraints(minWidth: 18, minHeight: 18),
                         child: Text(
                           '$pendingCount',
                           style: const TextStyle(
@@ -208,94 +212,46 @@ class _FriendsScreenState extends State<FriendsScreen> {
                           style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: Colors.grey.shade500)),
+                              color: Colors.grey.shade600)),
                       const SizedBox(height: 8),
-                      Text('Tap "Add Friend" to get started!',
-                          style: TextStyle(color: Colors.grey.shade400)),
+                      Text('Add friends to get started!',
+                          style: TextStyle(
+                              fontSize: 14, color: Colors.grey.shade500)),
                     ],
                   ),
                 );
               }
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (pendingCount > 0)
-                    InkWell(
-                      onTap: () => _openIncomingRequestsSheet(pendingRequests),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
-                        color: Colors.green.shade50,
-                        child: Row(
-                          children: [
-                            const Icon(Icons.mail, color: _green, size: 18),
-                            const SizedBox(width: 8),
-                            Text(
-                              'You have $pendingCount pending friend ${pendingCount == 1 ? 'request' : 'requests'}',
-                              style: TextStyle(
-                                  color: Colors.green.shade800,
-                                  fontWeight: FontWeight.w500),
-                            ),
-                            const Spacer(),
-                            Text('View',
-                                style: TextStyle(
-                                    color: Colors.green.shade700,
-                                    fontWeight: FontWeight.bold)),
-                          ],
-                        ),
-                      ),
+              return ListView.separated(
+                padding: const EdgeInsets.all(12),
+                itemCount: friends.length,
+                separatorBuilder: (_, __) => const Divider(height: 1),
+                itemBuilder: (_, i) {
+                  final f = friends[i];
+                  return ListTile(
+                    contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                    leading: ProfileAvatar(
+                      imageUrl: f.profileImageUrl,
+                      radius: 24,
                     ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                    child: Text(
-                      'Your Friends (${friends.length})',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 15),
+                    title: Text(f.fullName,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Row(
+                      children: [
+                        const Icon(Icons.eco, size: 13, color: _green),
+                        const SizedBox(width: 4),
+                        Text('${f.points} eco-points',
+                            style: const TextStyle(fontSize: 12)),
+                      ],
                     ),
-                  ),
-                  Expanded(
-                    child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 4),
-                      itemCount: friends.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 4),
-                      itemBuilder: (_, i) {
-                        final f = friends[i];
-                        return Card(
-                          elevation: 1,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)),
-                          child: ListTile(
-                            leading: ProfileAvatar(
-                              imageUrl: f.profileImageUrl,
-                              radius: 22,
-                            ),
-                            title: Text(f.fullName,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w600)),
-                            subtitle: Row(
-                              children: [
-                                const Icon(Icons.eco, size: 13, color: _green),
-                                const SizedBox(width: 4),
-                                Text('${f.points} eco-points',
-                                    style: const TextStyle(fontSize: 12)),
-                              ],
-                            ),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.person_remove_outlined,
-                                  color: Colors.red),
-                              tooltip: 'Remove',
-                              onPressed: () => _remove(f),
-                            ),
-                          ),
-                        );
-                      },
+                    trailing: IconButton(
+                      icon: const Icon(Icons.person_remove_outlined,
+                          color: Colors.red),
+                      tooltip: 'Remove',
+                      onPressed: () => _remove(f),
                     ),
-                  ),
-                  const SizedBox(height: 80),
-                ],
+                  );
+                },
               );
             },
           ),
@@ -307,7 +263,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
 
 class _AddFriendSheet extends StatefulWidget {
   final Set<String> friendUids;
-  final Future<void> Function(FriendModel) onSendRequest;
+  final Future<void> Function(FriendModel friend) onSendRequest;
   final FriendsService service;
 
   const _AddFriendSheet({
@@ -321,14 +277,14 @@ class _AddFriendSheet extends StatefulWidget {
 }
 
 class _AddFriendSheetState extends State<_AddFriendSheet> {
-  static const _green = Color(0xFF58ED62);
-
-  List<FriendModel> _results = [];
+  final _searchController = TextEditingController();
   bool _isSearching = false;
   bool _searched = false;
-  final _localController = TextEditingController();
+  final List<FriendModel> _results = [];
   final Set<String> _requestedUids = {};
   late Set<String> _localFriendUids;
+
+  static const _green = Color(0xFF58ED62);
 
   @override
   void initState() {
@@ -338,168 +294,148 @@ class _AddFriendSheetState extends State<_AddFriendSheet> {
 
   @override
   void dispose() {
-    _localController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
-  Future<void> _doSearch() async {
-    final q = _localController.text.trim();
-    if (q.isEmpty) return;
-    setState(() {
-      _isSearching = true;
-      _searched = true;
-    });
-    final results = await widget.service.searchUsers(q);
-    if (mounted) {
-      setState(() {
-        _results = results;
-        _isSearching = false;
-      });
+  Future<void> _search(String q) async {
+    if (q.trim().isEmpty) {
+      if (mounted) setState(() => _searched = false);
+      return;
+    }
+
+    if (mounted) setState(() => _isSearching = true);
+
+    try {
+      final results = await widget.service.searchUsers(q);
+      if (mounted) {
+        setState(() {
+          _results.clear();
+          _results.addAll(results);
+          _isSearching = false;
+          _searched = true;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isSearching = false);
     }
   }
 
-  Future<void> _doSend(FriendModel friend) async {
-    await widget.onSendRequest(friend);
-    if (mounted) setState(() => _requestedUids.add(friend.uid));
+  Future<void> _doSend(FriendModel user) async {
+    if (mounted) setState(() => _requestedUids.add(user.uid));
+    await widget.onSendRequest(user);
   }
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).viewInsets.bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 16),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(2),
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+            20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
-          ),
-          const Text('Add a Friend',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 16),
-          TextField(
-            key: const Key('friends_search_field'),
-            controller: _localController,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (_) => _doSearch(),
-            decoration: InputDecoration(
-              hintText: 'Search by name or email…',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _localController.text.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        _localController.clear();
-                        setState(() {
-                          _results = [];
-                          _searched = false;
-                        });
-                      },
-                    )
-                  : null,
-              filled: true,
-              fillColor: Colors.grey.shade100,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide.none,
+            const Text('Add Friend',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _searchController,
+              onChanged: _search,
+              decoration: InputDecoration(
+                hintText: 'Search by name',
+                prefixIcon: const Icon(Icons.search, size: 20),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
             ),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              key: const Key('friends_search_button'),
-              onPressed: _doSearch,
-              icon: const Icon(Icons.person_search),
-              label: const Text('Search'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _green,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (_isSearching)
-            const Center(
-                child: Padding(
-                    padding: EdgeInsets.all(12),
-                    child: CircularProgressIndicator()))
-          else if (_searched && _results.isEmpty)
-            const Center(
-                child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child:
-                  Text('No users found.', style: TextStyle(color: Colors.grey)),
-            ))
-          else if (_results.isNotEmpty)
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 280),
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: _results.length,
-                itemBuilder: (_, i) {
-                  final user = _results[i];
-                  final isFriend = _localFriendUids.contains(user.uid);
-                  final isRequested = _requestedUids.contains(user.uid);
+            const SizedBox(height: 12),
+            if (_isSearching)
+              const Center(
+                  child: Padding(
+                      padding: EdgeInsets.all(12),
+                      child: CircularProgressIndicator()))
+            else if (_searched && _results.isEmpty)
+              const Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Text('No users found.',
+                        style: TextStyle(color: Colors.grey)),
+                  ))
+            else if (_results.isNotEmpty)
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 280),
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: _results.length,
+                    itemBuilder: (_, i) {
+                      final user = _results[i];
+                      final isFriend = _localFriendUids.contains(user.uid);
+                      final isRequested = _requestedUids.contains(user.uid);
 
-                  return ListTile(
-                    leading:  
-                      ProfileAvatar(
-                        imageUrl: user.profileImageUrl,
-                        radius: 22, 
-                      ),
-                    title: Text(user.fullName),
-                    subtitle:
-                        Text(user.email, style: const TextStyle(fontSize: 12)),
-                    trailing: isFriend
-                        ? Chip(
-                            label: const Text('Friend',
-                                style: TextStyle(fontSize: 11)),
-                            backgroundColor: Colors.green.shade50,
-                            padding: EdgeInsets.zero,
-                          )
-                        : isRequested
+                      return ListTile(
+                        leading: ProfileAvatar(
+                          imageUrl: user.profileImageUrl,
+                          radius: 22,
+                        ),
+                        title: Text(user.fullName),
+                        subtitle: Row(
+                          children: [
+                            const Icon(Icons.eco, size: 13, color: _green),
+                            const SizedBox(width: 4),
+                            Text('${user.points} eco-points',
+                                style: const TextStyle(fontSize: 12)),
+                          ],
+                        ),
+                        trailing: isFriend
                             ? Chip(
-                                label: const Text('Requested',
-                                    style: TextStyle(fontSize: 11)),
-                                backgroundColor: Colors.orange.shade50,
-                                avatar: const Icon(Icons.schedule,
-                                    size: 14, color: Colors.orange),
-                                padding: EdgeInsets.zero,
-                              )
+                          label: const Text('Friend',
+                              style: TextStyle(fontSize: 11)),
+                          backgroundColor: Colors.green.shade50,
+                          padding: EdgeInsets.zero,
+                        )
+                            : isRequested
+                            ? Chip(
+                          label: const Text('Requested',
+                              style: TextStyle(fontSize: 11)),
+                          backgroundColor: Colors.orange.shade50,
+                          avatar: const Icon(Icons.schedule,
+                              size: 14, color: Colors.orange),
+                          padding: EdgeInsets.zero,
+                        )
                             : ElevatedButton(
-                                key: Key('send_request_${user.uid}'),
-                                onPressed: () => _doSend(user),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: _green,
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12),
-                                  minimumSize: const Size(0, 32),
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(6)),
-                                ),
-                                child: const Text('Add',
-                                    style: TextStyle(fontSize: 12)),
-                              ),
-                  );
-                },
-              ),
-            ),
-        ],
+                          key: Key('send_request_${user.uid}'),
+                          onPressed: () => _doSend(user),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _green,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12),
+                            minimumSize: const Size(0, 32),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6)),
+                          ),
+                          child: const Text('Add',
+                              style: TextStyle(fontSize: 12)),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+          ],
+        ),
       ),
     );
   }
@@ -508,12 +444,14 @@ class _AddFriendSheetState extends State<_AddFriendSheet> {
 class _IncomingRequestsSheet extends StatefulWidget {
   final List<FriendRequestModel> requests;
   final FriendsService service;
+  final AchievementService achievementService;
   final void Function(String fromUid) onAccepted;
   final void Function(String msg, {bool isError, Color? color}) onSnack;
 
   const _IncomingRequestsSheet({
     required this.requests,
     required this.service,
+    required this.achievementService,
     required this.onAccepted,
     required this.onSnack,
   });
@@ -528,6 +466,25 @@ class _IncomingRequestsSheetState extends State<_IncomingRequestsSheet> {
 
   Future<void> _accept(FriendRequestModel req) async {
     await widget.service.acceptFriendRequest(req.id, req.fromUid);
+
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    final userId = FirebaseAuth.instance.currentUser?.uid;
+    if (userId != null) {
+      final newAchievements =
+      await widget.achievementService.checkAfterClaim(userId);
+      if (newAchievements.isNotEmpty && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '🎉 Achievement unlocked: ${newAchievements.first.title}!',
+            ),
+            backgroundColor: const Color(0xFF58ED62),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    }
     if (mounted) setState(() => _actedIds.add(req.id));
     widget.onAccepted(req.fromUid);
     widget.onSnack('${req.fromFullName} is now your friend! 🎉',
@@ -543,7 +500,7 @@ class _IncomingRequestsSheetState extends State<_IncomingRequestsSheet> {
   @override
   Widget build(BuildContext context) {
     final active =
-        widget.requests.where((r) => !_actedIds.contains(r.id)).toList();
+    widget.requests.where((r) => !_actedIds.contains(r.id)).toList();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
