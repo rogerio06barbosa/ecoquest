@@ -16,6 +16,8 @@ class UserModel {
   final int currentStreak;
   final DateTime? lastTaskDate;
   final List<String> completedDates;
+  final String bio;
+  final String profileImageUrl;
 
   UserModel({
     required this.uid,
@@ -33,6 +35,8 @@ class UserModel {
     this.currentStreak = 0,
     this.lastTaskDate,
     this.completedDates = const [],
+    this.bio = '',
+    this.profileImageUrl = '',
   });
 
   Map<String, dynamic> toMap() {
@@ -52,6 +56,8 @@ class UserModel {
       'currentStreak': currentStreak,
       'lastTaskDate': lastTaskDate != null ? Timestamp.fromDate(lastTaskDate!) : null,
       'completedDates': completedDates,
+      'bio': bio,
+      'profileImageUrl': profileImageUrl,
     };
   }
 
@@ -72,6 +78,40 @@ class UserModel {
       currentStreak: data['currentStreak'] ?? 0,
       lastTaskDate: (data['lastTaskDate'] as Timestamp?)?.toDate(),
       completedDates: List<String>.from(data['completedDates'] ?? []),
+      bio: data['bio'] ?? '',
+      profileImageUrl: data['profileImageUrl'] ?? '',
+    );
+  }
+
+  UserModel copyWith({
+    String? firstName,
+    String? lastName,
+    String? phoneNumber,
+    bool? hasSeenGuide,
+    int? points,
+    int? daysWithoutGoal,
+    bool? reachedWeeklyGoal,
+    DateTime? lastQuizDate,
+    List<dynamic>? quizCache,
+    int? quizCurrentIndex,
+    String? bio,
+    String? profileImageUrl,
+  }) {
+    return UserModel(
+      uid: uid, 
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
+      email: email, 
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      hasSeenGuide: hasSeenGuide ?? this.hasSeenGuide,
+      points: points ?? this.points,
+      daysWithoutGoal: daysWithoutGoal ?? this.daysWithoutGoal,
+      reachedWeeklyGoal: reachedWeeklyGoal ?? this.reachedWeeklyGoal,
+      lastQuizDate: lastQuizDate ?? this.lastQuizDate,
+      quizCache: quizCache ?? this.quizCache,
+      quizCurrentIndex: quizCurrentIndex ?? this.quizCurrentIndex,
+      bio: bio ?? this.bio,
+      profileImageUrl: profileImageUrl ?? this.profileImageUrl,
     );
   }
 }

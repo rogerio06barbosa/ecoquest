@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/friend_model.dart';
 import '../models/friend_request_model.dart';
 import '../models/services/friends_service.dart';
+import '../widgets/profile_avatar.dart'; 
 
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key});
@@ -267,16 +268,9 @@ class _FriendsScreenState extends State<FriendsScreen> {
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10)),
                           child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: _green,
-                              child: Text(
-                                f.firstName.isNotEmpty
-                                    ? f.firstName[0].toUpperCase()
-                                    : '?',
-                                style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold),
-                              ),
+                            leading: ProfileAvatar(
+                              imageUrl: f.profileImageUrl,
+                              radius: 22,
                             ),
                             title: Text(f.fullName,
                                 style: const TextStyle(
@@ -462,16 +456,11 @@ class _AddFriendSheetState extends State<_AddFriendSheet> {
                   final isRequested = _requestedUids.contains(user.uid);
 
                   return ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: _green,
-                      child: Text(
-                        user.firstName.isNotEmpty
-                            ? user.firstName[0].toUpperCase()
-                            : '?',
-                        style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.bold),
+                    leading:  
+                      ProfileAvatar(
+                        imageUrl: user.profileImageUrl,
+                        radius: 22, 
                       ),
-                    ),
                     title: Text(user.fullName),
                     subtitle:
                         Text(user.email, style: const TextStyle(fontSize: 12)),
@@ -594,15 +583,9 @@ class _IncomingRequestsSheetState extends State<_IncomingRequestsSheet> {
                   final req = active[i];
                   return ListTile(
                     contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                    leading: CircleAvatar(
-                      backgroundColor: _green,
-                      child: Text(
-                        req.fromFirstName.isNotEmpty
-                            ? req.fromFirstName[0].toUpperCase()
-                            : '?',
-                        style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.bold),
-                      ),
+                    leading: ProfileAvatar(
+                      imageUrl: req.fromProfileImageUrl,
+                      radius: 22,
                     ),
                     title: Text(req.fromFullName,
                         style: const TextStyle(fontWeight: FontWeight.w600)),

@@ -4,6 +4,7 @@ class FriendModel {
   final String lastName;
   final String email;
   final int points;
+  final String profileImageUrl; 
 
   FriendModel({
     required this.uid,
@@ -11,6 +12,7 @@ class FriendModel {
     required this.lastName,
     required this.email,
     this.points = 0,
+    this.profileImageUrl = '',
   });
 
   String get fullName => '$firstName $lastName';
@@ -22,6 +24,7 @@ class FriendModel {
       lastName: data['last_name'] ?? '',
       email: data['email'] ?? '',
       points: (data['points'] ?? 0) as int,
+      profileImageUrl: data['profileImageUrl'] ?? '', 
     );
   }
 }

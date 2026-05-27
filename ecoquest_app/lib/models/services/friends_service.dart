@@ -106,6 +106,7 @@ class FriendsService {
       'from_first_name': myData['first_name'] ?? '',
       'from_last_name': myData['last_name'] ?? '',
       'from_email': myData['email'] ?? '',
+      'from_profile_image_url': myData['profileImageUrl'] ?? '', 
       'to_uid': friend.uid,
       'status': 'pending',
       'created_at': FieldValue.serverTimestamp(),

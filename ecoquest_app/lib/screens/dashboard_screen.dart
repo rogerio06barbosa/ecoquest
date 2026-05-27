@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../screens/user_profile_screen.dart';
+import '../widgets/profile_avatar.dart';
 import '../models/user_model.dart';
 import '../models/services/notification_service.dart';
 import '../models/services/achievement_service.dart';
 import '../widgets/quiz_invite_card.dart';
+import '../widgets/points_badge.dart'; 
 
 class DashboardScreen extends StatefulWidget {
   final FirebaseAuth auth;
@@ -67,7 +71,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         }
 
         if (!snapshot.hasData || !snapshot.data!.exists) {
-           return Scaffold(body: Center(child: Text('Hi, ${currentUser!.displayName ?? "User"}')));
+          return Scaffold(body: Center(child: Text('Hi, ${currentUser!.displayName ?? "User"}')));
         }
 
         final data = snapshot.data!.data() as Map<String, dynamic>;
@@ -88,102 +92,118 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final bool hasSavedProgress = userData.quizCache != null && userData.quizCache!.isNotEmpty;
 
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('EcoQuest Dashboard'),
-            actions: [
-              _buildStreakBadge(userData.currentStreak),
-              _buildPointsBadge(userData.points),
-              IconButton(
-                onPressed: () => _logout(context),
-                icon: const Icon(Icons.logout),
+          appBar: PreferredSize(
+            preferredSize: const Size.fromHeight(65.0),
+            child: AppBar(  
+              title: const Text('EcoQuest Dashboard'),
+              centerTitle: true,
+              backgroundColor: Colors.white,
+              scrolledUnderElevation: 0,
+              leadingWidth: 80,
+              leading: Padding(
+                padding: const EdgeInsets.only(left: 20.0),
+                child: Center( 
+                  child: ProfileAvatar(
+                    imageUrl: userData.profileImageUrl,
+                    radius: 30, 
+                    showEditIcon: false,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const UserProfileScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
-            ],
-          ),
+              actions: [
+                IconButton(
+                  onPressed: () => _logout(context),
+                  icon: const Icon(Icons.logout),
+                ),
+              ],
+            ),
+          ),  
           body: SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.all(20.0),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 100),
                   Text(
-                    'Welcome, ${userData.firstName ?? 'Eco-Warrior'}!',
-                    style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+                    'Welcome, ${userData.firstName}!',
+                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 20),
+                  
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      if (userData.currentStreak > 0)
+                        _buildStreakBadge(userData.currentStreak),
+                      if (userData.currentStreak > 0)
+                        const SizedBox(width: 10),
+                      _buildPointsBadge(userData.points),
+                    ],
                   ),
                   const SizedBox(height: 25),
+                  
                   _buildHistoryCalendar(userData.completedDates),
                   const SizedBox(height: 25),
+                  
                   QuizInviteCard(
                     isLocked: isLocked,
                     timeRemaining: timeRemaining,
                     hasProgress: hasSavedProgress,
                   ),
                   const SizedBox(height: 25),
-                  _buildDashButton(
-                    context,
-                    label: 'Daily Eco-Tasks',
-                    icon: Icons.assignment_turned_in,
-                    route: '/ecotask',
-                    color: Colors.green.shade600,
-                  ),
-                  _buildDashButton(
-                    context,
-                    label: 'My Achievements',
-                    icon: Icons.emoji_events,
-                    route: '/achievements',
-                    color: Colors.orange.shade600,
-                  ),
-                  _buildDashButton(
-                    context,
-                    label: 'Leaderboard',
-                    icon: Icons.leaderboard,
-                    route: '/leaderboard',
-                    color: Colors.blue.shade600,
-                  ),
-                   _buildDashButton(
-                    context,
-                    label: 'Friends',
-                    icon: Icons.people,
-                    route: '/friends',
-                    color: Colors.deepPurple.shade600,
-                  ),
-                  const SizedBox(height: 40),
-                  /*
-                  const Divider(height: 50),
                   
-                  const Text('Admin Tools', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Explore',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 15),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  GridView.count(
+                    shrinkWrap: true, 
+                    physics: const NeverScrollableScrollPhysics(), 
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 15,
+                    mainAxisSpacing: 15,
+                    childAspectRatio: 1.1,
                     children: [
-                      ElevatedButton.icon(
-                        onPressed: () => NotificationService().showIncentiveNotification(),
-                        icon: const Icon(Icons.notifications),
-                        label: const Text('Notify'),
+                      _buildGridButton(
+                        context,
+                        label: 'Tasks',
+                        icon: Icons.assignment_turned_in,
+                        route: '/ecotask',
+                        color: Colors.green.shade600,
                       ),
-
-                      SizedBox(height: 20),
-
-                      ElevatedButton.icon(
-                        onPressed: () async {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Filling pool with 10 questions...'))
-                          );
-                          await aiService.refreshGlobalQuestionPool(10);
-                        },
-                        icon: const Icon(Icons.data_object, color: Colors.orange),
-                        label: Text('Fill Pool', style: TextStyle(color: Colors.amber.shade900)),
+                      _buildGridButton(
+                        context,
+                        label: 'Achievements',
+                        icon: Icons.emoji_events,
+                        route: '/achievements',
+                        color: Colors.orange.shade600,
                       ),
-
-                      SizedBox(height: 20),
-
-                      ElevatedButton.icon(
-                        onPressed: () => Navigator.pushNamed(context, '/aiDashboard'),              
-                        icon: const Icon(Icons.psychology, color: Colors.blue),
-                        label: Text('AI Dashboard', style: TextStyle(color: Colors.blue.shade900)),
+                      _buildGridButton(
+                        context,
+                        label: 'Leaderboard',
+                        icon: Icons.leaderboard,
+                        route: '/leaderboard',
+                        color: Colors.blue.shade600,
+                      ),
+                      _buildGridButton(
+                        context,
+                        label: 'Friends',
+                        icon: Icons.people,
+                        route: '/friends',
+                        color: Colors.deepPurple.shade600,
                       ),
                     ],
                   ),
-                  */
+                  const SizedBox(height: 40),
                 ],
               ),
             ),
@@ -194,50 +214,44 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildPointsBadge(int points) {
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-        margin: const EdgeInsets.only(right: 20),
-        decoration: BoxDecoration(
-          color: Colors.green.shade700,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.eco, size: 20, color: Colors.white),
-            const SizedBox(width: 5),
-            Text('$points', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.green.shade700,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.eco, size: 20, color: Colors.white),
+          const SizedBox(width: 5),
+          Text('$points', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+        ],
       ),
     );
   }
 
   Widget _buildStreakBadge(int streakCount) {
-    if (streakCount <= 0) return const SizedBox.shrink(); // Hide if streak is 0
-
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        margin: const EdgeInsets.only(right: 10),
-        decoration: BoxDecoration(
-          color: Colors.orange.shade100,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.local_fire_department, size: 20, color: Colors.orange),
-            const SizedBox(width: 5),
-            Text(
-                '$streakCount',
-                style: TextStyle(
-                    color: Colors.orange.shade900,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16
-                )
-            ),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.orange.shade100,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.local_fire_department, size: 20, color: Colors.orange),
+          const SizedBox(width: 5),
+          Text(
+              '$streakCount',
+              style: TextStyle(
+                  color: Colors.orange.shade900,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16
+              )
+          ),
+        ],
       ),
     );
   }
@@ -267,28 +281,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
               final isCompleted = completedDates.contains(dateStr);
               final isToday = date.day == now.day && date.month == now.month;
 
-              return Column(
-                children: [
-                  Text(
-                    ["M", "T", "W", "T", "F", "S", "S"][date.weekday - 1],
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    width: 35,
-                    height: 35,
-                    decoration: BoxDecoration(
-                      color: isCompleted ? const Color(0xFF58ED62) : Colors.grey.shade200,
-                      shape: BoxShape.circle,
-                      border: isToday ? Border.all(color: Colors.orange, width: 2) : null,
+              return Flexible(
+                child: Column(
+                  children: [
+                    Text(
+                      ["M", "T", "W", "T", "F", "S", "S"][date.weekday - 1],
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                     ),
-                    child: Icon(
-                      isCompleted ? Icons.check : Icons.close,
-                      size: 18,
-                      color: isCompleted ? Colors.white : Colors.grey.shade400,
+                    const SizedBox(height: 8),
+                    Container(
+                      width: 35,
+                      height: 35,
+                      decoration: BoxDecoration(
+                        color: isCompleted ? const Color(0xFF58ED62) : Colors.grey.shade200,
+                        shape: BoxShape.circle,
+                        border: isToday ? Border.all(color: Colors.orange, width: 2) : null,
+                      ),
+                      child: Icon(
+                        isCompleted ? Icons.check : Icons.close,
+                        size: 18,
+                        color: isCompleted ? Colors.white : Colors.grey.shade400,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               );
             }).toList(),
           ),
@@ -297,27 +313,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildDashButton(BuildContext context, {
+  Widget _buildGridButton(BuildContext context, {
     required String label,
     required IconData icon,
     required String route,
     required Color color,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 15),
-      child: SizedBox(
-        width: double.infinity,
-        height: 60,
-        child: ElevatedButton.icon(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: color,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        padding: const EdgeInsets.all(15),
+      ),
+      onPressed: () => Navigator.pushNamed(context, route),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 36),
+          const SizedBox(height: 10),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
           ),
-          onPressed: () => Navigator.pushNamed(context, route),
-          icon: Icon(icon),
-          label: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-        ),
+        ],
       ),
     );
   }
