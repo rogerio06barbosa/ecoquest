@@ -1,15 +1,14 @@
 import 'dart:io';
+import 'dart:convert'; 
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../models/user_model.dart';
 import '../widgets/profile_view.dart';
 import '../widgets/profile_edit_form.dart';
 import '../widgets/points_badge.dart'; 
-import '../models/user_model.dart'; 
 
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({Key? key}) : super(key: key);
@@ -21,7 +20,6 @@ class UserProfileScreen extends StatefulWidget {
 class _UserProfileScreenState extends State<UserProfileScreen> {
   final _auth = FirebaseAuth.instance;
   final _firestore = FirebaseFirestore.instance;
-  final _storage = FirebaseStorage.instance;
   
   final _formKey = GlobalKey<FormState>();
   final _firstNameController = TextEditingController();
@@ -103,7 +101,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   Future<void> _updateProfilePicture() async {
     final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
+    final pickedFile = await picker.pickImage(
+      source: ImageSource.gallery, 
+      imageQuality: 30,      
+      maxWidth: 200,         
+      maxHeight: 200,        
+    );
 
     if (pickedFile == null) return;
 
@@ -111,17 +114,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
     try {
       final file = File(pickedFile.path);
-      final ref = _storage.ref().child('profile_pictures/${_currentUser!.uid}');
       
-      await ref.putFile(file);
-      final downloadUrl = await ref.getDownloadURL();
+      final bytes = await file.readAsBytes();
+      final base64Image = base64Encode(bytes);
 
       await _firestore.collection('users').doc(_currentUser!.uid).update({
-        'profileImageUrl': downloadUrl,
+        'profileImageUrl': base64Image,
       });
 
       setState(() {
-        _currentUser = _currentUser!.copyWith(profileImageUrl: downloadUrl);
+        _currentUser = _currentUser!.copyWith(profileImageUrl: base64Image);
         _isSaving = false;
       });
 

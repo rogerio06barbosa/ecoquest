@@ -1,3 +1,4 @@
+import 'dart:convert'; 
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -17,12 +18,20 @@ class ProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    ImageProvider? imageProvider;
+
+    if (imageUrl.isNotEmpty) {
+      if (imageUrl.startsWith('http')) {
+        imageProvider = CachedNetworkImageProvider(imageUrl);
+      } else {
+        imageProvider = MemoryImage(base64Decode(imageUrl));
+      }
+    }
+
     Widget avatar = CircleAvatar(
       radius: radius,
       backgroundColor: Colors.grey.shade300,
-      backgroundImage: imageUrl.isNotEmpty
-          ? CachedNetworkImageProvider(imageUrl)
-          : null,
+      backgroundImage: imageProvider,
       child: imageUrl.isEmpty
           ? Icon(Icons.person, size: radius, color: Colors.white)
           : null,
