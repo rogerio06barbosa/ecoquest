@@ -15,6 +15,7 @@ class AchievementService {
     AchievementType.ecoTasks,
     AchievementType.points,
     AchievementType.streak,
+    AchievementType.friends,
   };
 
   static const _typeOrder = {
@@ -43,6 +44,7 @@ class AchievementService {
     final ecoCount = await _getEcoTasksCount(userId);
     final points = await _getPoints(userId);
     final streak = await _getStreak(userId);
+    final friendsCount = await _getFriendsCount(userId);
 
     final achievementsSnap = await _db
         .collection('achievements')
@@ -57,6 +59,7 @@ class AchievementService {
         ecoCount: ecoCount,
         points: points,
         streak: streak,
+        friendsCount: friendsCount,
       );
 
       final userAchRef = _db
@@ -106,7 +109,7 @@ class AchievementService {
     final newProgress = currentProgress + 1;
 
     final achDoc =
-        await _db.collection('achievements').doc(achievementId).get();
+    await _db.collection('achievements').doc(achievementId).get();
     final achievement = AchievementModel.fromFirestore(achDoc);
 
     await userAchRef.set({
@@ -124,11 +127,12 @@ class AchievementService {
   }
 
   int _getProgressForType(
-    AchievementType type, {
-    required int ecoCount,
-    required int points,
-    required int streak,
-  }) {
+      AchievementType type, {
+        required int ecoCount,
+        required int points,
+        required int streak,
+        required int friendsCount,
+      }) {
     switch (type) {
       case AchievementType.ecoTasks:
         return ecoCount;
@@ -136,6 +140,8 @@ class AchievementService {
         return points;
       case AchievementType.streak:
         return streak;
+      case AchievementType.friends:
+        return friendsCount;
       default:
         return 0;
     }
@@ -157,6 +163,15 @@ class AchievementService {
   Future<int> _getStreak(String userId) async {
     final doc = await _db.collection('users').doc(userId).get();
     return (doc.data()?['currentStreak'] ?? 0) as int;
+  }
+
+  Future<int> _getFriendsCount(String userId) async {
+    final snap = await _db
+        .collection('users')
+        .doc(userId)
+        .collection('friends')
+        .get();
+    return snap.docs.length;
   }
 
   Future<List<AchievementModel>> checkLeaderboardAchievements(
@@ -244,7 +259,7 @@ class AchievementService {
         final aType = (a['achievement'] as AchievementModel).type;
         final bType = (b['achievement'] as AchievementModel).type;
         final typeCompare =
-            (_typeOrder[aType] ?? 99).compareTo(_typeOrder[bType] ?? 99);
+        (_typeOrder[aType] ?? 99).compareTo(_typeOrder[bType] ?? 99);
         if (typeCompare != 0) return typeCompare;
         final aCount = (a['achievement'] as AchievementModel).requiredCount;
         final bCount = (b['achievement'] as AchievementModel).requiredCount;

@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '/models/friend_model.dart';
 import '/models/friend_request_model.dart';
+import '/models/services/achievement_service.dart';
+import 'package:flutter/foundation.dart';
 
 enum AddFriendResult {
   success,
@@ -13,7 +15,12 @@ enum AddFriendResult {
 
 class FriendsService {
   final _db = FirebaseFirestore.instance;
+  final AchievementService _achievementService;
+
   String? get _uid => FirebaseAuth.instance.currentUser?.uid;
+
+  FriendsService({AchievementService? achievementService})
+      : _achievementService = achievementService ?? AchievementService();
 
   Stream<List<FriendModel>> friendsStream() {
     final uid = _uid;
@@ -45,8 +52,8 @@ class FriendsService {
         .where((d) => d.id != _uid)
         .map((d) => FriendModel.fromFirestore(d.data(), d.id))
         .where((u) =>
-            u.fullName.toLowerCase().contains(q) ||
-            u.email.toLowerCase().contains(q))
+    u.fullName.toLowerCase().contains(q) ||
+        u.email.toLowerCase().contains(q))
         .toList();
   }
 
@@ -65,7 +72,7 @@ class FriendsService {
     final uid = _uid;
     if (uid == null) return {};
     final snap =
-        await _db.collection('users').doc(uid).collection('friends').get();
+    await _db.collection('users').doc(uid).collection('friends').get();
     return snap.docs.map((d) => d.id).toSet();
   }
 
@@ -74,7 +81,7 @@ class FriendsService {
     if (uid == null) return AddFriendResult.notLoggedIn;
 
     final friendRef =
-        _db.collection('users').doc(uid).collection('friends').doc(friend.uid);
+    _db.collection('users').doc(uid).collection('friends').doc(friend.uid);
     if ((await friendRef.get()).exists) return AddFriendResult.alreadyFriend;
 
     final existingOutgoing = await _db
@@ -106,7 +113,7 @@ class FriendsService {
       'from_first_name': myData['first_name'] ?? '',
       'from_last_name': myData['last_name'] ?? '',
       'from_email': myData['email'] ?? '',
-      'from_profile_image_url': myData['profileImageUrl'] ?? '', 
+      'from_profile_image_url': myData['profileImageUrl'] ?? '',
       'to_uid': friend.uid,
       'status': 'pending',
       'created_at': FieldValue.serverTimestamp(),
@@ -125,8 +132,8 @@ class FriendsService {
         .where('status', isEqualTo: 'pending')
         .snapshots()
         .map((snap) => snap.docs
-            .map((d) => FriendRequestModel.fromFirestore(d.data(), d.id))
-            .toList());
+        .map((d) => FriendRequestModel.fromFirestore(d.data(), d.id))
+        .toList());
   }
 
   Future<void> acceptFriendRequest(String requestId, String fromUid) async {
@@ -147,6 +154,14 @@ class FriendsService {
         {'added_at': FieldValue.serverTimestamp()});
 
     await batch.commit();
+
+    try {
+      await Future.delayed(const Duration(milliseconds: 500));
+      await _achievementService.checkAfterClaim(uid);
+      await _achievementService.checkAfterClaim(fromUid);
+    } catch (e) {
+      debugPrint('Error checking achievements after friend accept: $e');
+    }
   }
 
   Future<void> declineFriendRequest(String requestId) async {
@@ -154,5 +169,23 @@ class FriendsService {
         .collection('friend_requests')
         .doc(requestId)
         .update({'status': 'declined'});
+  }
+
+  Future<List<dynamic>> acceptFriendRequestWithAchievements(
+      String requestId, String fromUid) async {
+    final uid = _uid;
+    if (uid == null) return [];
+
+    await acceptFriendRequest(requestId, fromUid);
+
+    await Future.delayed(const Duration(milliseconds: 300));
+
+    try {
+      final newAchievements = await _achievementService.checkAfterClaim(uid);
+      return newAchievements;
+    } catch (e) {
+      debugPrint('Error checking achievements: $e');
+      return [];
+    }
   }
 }
