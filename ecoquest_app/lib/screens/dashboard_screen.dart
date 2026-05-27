@@ -27,6 +27,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _checkAchievements();
+    // Check streak status every time the dashboard is opened and notify the
+    // user if their streak is at risk of being lost or was already reset.
+    NotificationService().checkStreakAndNotify();
   }
 
   Future<void> _checkAchievements() async {
@@ -89,7 +92,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           }
         }
 
-        final bool hasSavedProgress = userData.quizCache != null && userData.quizCache!.isNotEmpty;
+        final bool hasSavedProgress =
+            userData.quizCache != null && userData.quizCache!.isNotEmpty;
 
         return Scaffold(
           appBar: PreferredSize(
@@ -159,47 +163,68 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     hasProgress: hasSavedProgress,
                   ),
                   const SizedBox(height: 25),
-                  
-                  const Text(
-                    'Explore',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  _buildDashButton(
+                    context,
+                    label: 'Daily Eco-Tasks',
+                    icon: Icons.assignment_turned_in,
+                    route: '/ecotask',
+                    color: Colors.green.shade600,
                   ),
+                  _buildDashButton(
+                    context,
+                    label: 'My Achievements',
+                    icon: Icons.emoji_events,
+                    route: '/achievements',
+                    color: Colors.orange.shade600,
+                  ),
+                  _buildDashButton(
+                    context,
+                    label: 'Leaderboard',
+                    icon: Icons.leaderboard,
+                    route: '/leaderboard',
+                    color: Colors.blue.shade600,
+                  ),
+                  _buildDashButton(
+                    context,
+                    label: 'Friends',
+                    icon: Icons.people,
+                    route: '/friends',
+                    color: Colors.deepPurple.shade600,
+                  ),
+                  const SizedBox(height: 40),
+                  /*
+                  const Divider(height: 50),
+
+                  const Text('Admin Tools', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 15),
-                  GridView.count(
-                    shrinkWrap: true, 
-                    physics: const NeverScrollableScrollPhysics(), 
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 15,
-                    mainAxisSpacing: 15,
-                    childAspectRatio: 1.1,
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _buildGridButton(
-                        context,
-                        label: 'Tasks',
-                        icon: Icons.assignment_turned_in,
-                        route: '/ecotask',
-                        color: Colors.green.shade600,
+                      ElevatedButton.icon(
+                        onPressed: () => NotificationService().showIncentiveNotification(),
+                        icon: const Icon(Icons.notifications),
+                        label: const Text('Notify'),
                       ),
-                      _buildGridButton(
-                        context,
-                        label: 'Achievements',
-                        icon: Icons.emoji_events,
-                        route: '/achievements',
-                        color: Colors.orange.shade600,
+
+                      SizedBox(height: 20),
+
+                      ElevatedButton.icon(
+                        onPressed: () async {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Filling pool with 10 questions...'))
+                          );
+                          await aiService.refreshGlobalQuestionPool(10);
+                        },
+                        icon: const Icon(Icons.data_object, color: Colors.orange),
+                        label: Text('Fill Pool', style: TextStyle(color: Colors.amber.shade900)),
                       ),
-                      _buildGridButton(
-                        context,
-                        label: 'Leaderboard',
-                        icon: Icons.leaderboard,
-                        route: '/leaderboard',
-                        color: Colors.blue.shade600,
-                      ),
-                      _buildGridButton(
-                        context,
-                        label: 'Friends',
-                        icon: Icons.people,
-                        route: '/friends',
-                        color: Colors.deepPurple.shade600,
+
+                      SizedBox(height: 20),
+
+                      ElevatedButton.icon(
+                        onPressed: () => Navigator.pushNamed(context, '/aiDashboard'),
+                        icon: const Icon(Icons.psychology, color: Colors.blue),
+                        label: Text('AI Dashboard', style: TextStyle(color: Colors.blue.shade900)),
                       ),
                     ],
                   ),
@@ -214,44 +239,52 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildPointsBadge(int points) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.green.shade700,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.eco, size: 20, color: Colors.white),
-          const SizedBox(width: 5),
-          Text('$points', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-        ],
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        margin: const EdgeInsets.only(right: 20),
+        decoration: BoxDecoration(
+          color: Colors.green.shade700,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.eco, size: 20, color: Colors.white),
+            const SizedBox(width: 5),
+            Text('$points',
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16)),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildStreakBadge(int streakCount) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.orange.shade100,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.local_fire_department, size: 20, color: Colors.orange),
-          const SizedBox(width: 5),
-          Text(
-              '$streakCount',
-              style: TextStyle(
-                  color: Colors.orange.shade900,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16
-              )
-          ),
-        ],
+    if (streakCount <= 0) return const SizedBox.shrink();
+
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        margin: const EdgeInsets.only(right: 10),
+        decoration: BoxDecoration(
+          color: Colors.orange.shade100,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.local_fire_department,
+                size: 20, color: Colors.orange),
+            const SizedBox(width: 5),
+            Text('$streakCount',
+                style: TextStyle(
+                    color: Colors.orange.shade900,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16)),
+          ],
+        ),
       ),
     );
   }
@@ -267,44 +300,53 @@ class _DashboardScreenState extends State<DashboardScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(15),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)],
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text("Weekly Activity", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          const Text("Weekly Activity",
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
           const SizedBox(height: 15),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: days.map((date) {
-              final dateStr = "${date.year}-${date.month.toString().padLeft(2,'0')}-${date.day.toString().padLeft(2,'0')}";
+              final dateStr =
+                  "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
               final isCompleted = completedDates.contains(dateStr);
-              final isToday = date.day == now.day && date.month == now.month;
+              final isToday =
+                  date.day == now.day && date.month == now.month;
 
-              return Flexible(
-                child: Column(
-                  children: [
-                    Text(
-                      ["M", "T", "W", "T", "F", "S", "S"][date.weekday - 1],
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              return Column(
+                children: [
+                  Text(
+                    ["M", "T", "W", "T", "F", "S", "S"][date.weekday - 1],
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: 35,
+                    height: 35,
+                    decoration: BoxDecoration(
+                      color: isCompleted
+                          ? const Color(0xFF58ED62)
+                          : Colors.grey.shade200,
+                      shape: BoxShape.circle,
+                      border: isToday
+                          ? Border.all(color: Colors.orange, width: 2)
+                          : null,
                     ),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: 35,
-                      height: 35,
-                      decoration: BoxDecoration(
-                        color: isCompleted ? const Color(0xFF58ED62) : Colors.grey.shade200,
-                        shape: BoxShape.circle,
-                        border: isToday ? Border.all(color: Colors.orange, width: 2) : null,
-                      ),
-                      child: Icon(
-                        isCompleted ? Icons.check : Icons.close,
-                        size: 18,
-                        color: isCompleted ? Colors.white : Colors.grey.shade400,
-                      ),
+                    child: Icon(
+                      isCompleted ? Icons.check : Icons.close,
+                      size: 18,
+                      color: isCompleted
+                          ? Colors.white
+                          : Colors.grey.shade400,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               );
             }).toList(),
           ),
@@ -313,31 +355,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildGridButton(BuildContext context, {
+  Widget _buildDashButton(
+    BuildContext context, {
     required String label,
     required IconData icon,
     required String route,
     required Color color,
   }) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: color,
-        foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-        padding: const EdgeInsets.all(15),
-      ),
-      onPressed: () => Navigator.pushNamed(context, route),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 36),
-          const SizedBox(height: 10),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: SizedBox(
+        width: double.infinity,
+        height: 60,
+        child: ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: color,
+            foregroundColor: Colors.white,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
           ),
-        ],
+          onPressed: () => Navigator.pushNamed(context, route),
+          icon: Icon(icon),
+          label: Text(label,
+              style: const TextStyle(
+                  fontSize: 16, fontWeight: FontWeight.bold)),
+        ),
       ),
     );
   }
