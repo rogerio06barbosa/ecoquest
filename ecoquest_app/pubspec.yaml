@@ -33,8 +33,10 @@ dependencies:
   firebase_ai: ^3.11.0
 
   flutter_native_splash: ^2.4.0
+  firebase_storage: ^13.4.1
+  image_picker: ^1.2.2
+  cached_network_image: ^3.4.1
   
-
 dev_dependencies:
   flutter_test:
     sdk: flutter

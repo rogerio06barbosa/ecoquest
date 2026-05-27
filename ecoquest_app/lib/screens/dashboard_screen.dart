@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../screens/user_profile_screen.dart';
+import '../widgets/profile_avatar.dart';
 import '../models/user_model.dart';
 import '../models/services/notification_service.dart';
 import '../models/services/achievement_service.dart';
 import '../widgets/quiz_invite_card.dart';
+import '../widgets/points_badge.dart'; 
 
 class DashboardScreen extends StatefulWidget {
   final FirebaseAuth auth;
@@ -91,7 +94,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
           appBar: AppBar(
             title: const Text('EcoQuest Dashboard'),
             actions: [
-              _buildPointsBadge(userData.points),
+              Padding(
+                padding: const EdgeInsets.only(right: 30.0),
+                child: Center( 
+                  child: ProfileAvatar(
+                    imageUrl: userData.profileImageUrl,
+                    radius: 28, 
+                    showEditIcon: false,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const UserProfileScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
               IconButton(
                 onPressed: () => _logout(context),
                 icon: const Icon(Icons.logout),
@@ -105,7 +125,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   const SizedBox(height: 100),
                   Text(
-                    'Welcome, ${userData.firstName ?? 'Eco-Warrior'}!',
+                    'Welcome, ${userData.firstName}!',
                     style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 25),
@@ -187,26 +207,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildPointsBadge(int points) {
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-        margin: const EdgeInsets.only(right: 20),
-        decoration: BoxDecoration(
-          color: Colors.green.shade700,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.eco, size: 20, color: Colors.white),
-            const SizedBox(width: 5),
-            Text('$points', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-          ],
-        ),
-      ),
     );
   }
 
