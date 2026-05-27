@@ -23,6 +23,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _checkAchievements();
+    // Check streak status every time the dashboard is opened and notify the
+    // user if their streak is at risk of being lost or was already reset.
+    NotificationService().checkStreakAndNotify();
   }
 
   Future<void> _checkAchievements() async {
@@ -67,7 +70,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         }
 
         if (!snapshot.hasData || !snapshot.data!.exists) {
-           return Scaffold(body: Center(child: Text('Hi, ${currentUser!.displayName ?? "User"}')));
+          return Scaffold(body: Center(child: Text('Hi, ${currentUser!.displayName ?? "User"}')));
         }
 
         final data = snapshot.data!.data() as Map<String, dynamic>;
@@ -85,7 +88,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           }
         }
 
-        final bool hasSavedProgress = userData.quizCache != null && userData.quizCache!.isNotEmpty;
+        final bool hasSavedProgress =
+            userData.quizCache != null && userData.quizCache!.isNotEmpty;
 
         return Scaffold(
           appBar: AppBar(
@@ -139,7 +143,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     route: '/leaderboard',
                     color: Colors.blue.shade600,
                   ),
-                   _buildDashButton(
+                  _buildDashButton(
                     context,
                     label: 'Friends',
                     icon: Icons.people,
@@ -149,7 +153,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(height: 40),
                   /*
                   const Divider(height: 50),
-                  
+
                   const Text('Admin Tools', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 15),
                   Column(
@@ -177,7 +181,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       SizedBox(height: 20),
 
                       ElevatedButton.icon(
-                        onPressed: () => Navigator.pushNamed(context, '/aiDashboard'),              
+                        onPressed: () => Navigator.pushNamed(context, '/aiDashboard'),
                         icon: const Icon(Icons.psychology, color: Colors.blue),
                         label: Text('AI Dashboard', style: TextStyle(color: Colors.blue.shade900)),
                       ),
@@ -206,7 +210,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: [
             const Icon(Icons.eco, size: 20, color: Colors.white),
             const SizedBox(width: 5),
-            Text('$points', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+            Text('$points',
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16)),
           ],
         ),
       ),
@@ -214,7 +222,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildStreakBadge(int streakCount) {
-    if (streakCount <= 0) return const SizedBox.shrink(); // Hide if streak is 0
+    if (streakCount <= 0) return const SizedBox.shrink();
 
     return Center(
       child: Container(
@@ -226,16 +234,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.local_fire_department, size: 20, color: Colors.orange),
+            const Icon(Icons.local_fire_department,
+                size: 20, color: Colors.orange),
             const SizedBox(width: 5),
-            Text(
-                '$streakCount',
+            Text('$streakCount',
                 style: TextStyle(
                     color: Colors.orange.shade900,
                     fontWeight: FontWeight.bold,
-                    fontSize: 16
-                )
-            ),
+                    fontSize: 16)),
           ],
         ),
       ),
@@ -253,19 +259,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(15),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)],
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text("Weekly Activity", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          const Text("Weekly Activity",
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
           const SizedBox(height: 15),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: days.map((date) {
-              final dateStr = "${date.year}-${date.month.toString().padLeft(2,'0')}-${date.day.toString().padLeft(2,'0')}";
+              final dateStr =
+                  "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
               final isCompleted = completedDates.contains(dateStr);
-              final isToday = date.day == now.day && date.month == now.month;
+              final isToday =
+                  date.day == now.day && date.month == now.month;
 
               return Column(
                 children: [
@@ -278,14 +289,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     width: 35,
                     height: 35,
                     decoration: BoxDecoration(
-                      color: isCompleted ? const Color(0xFF58ED62) : Colors.grey.shade200,
+                      color: isCompleted
+                          ? const Color(0xFF58ED62)
+                          : Colors.grey.shade200,
                       shape: BoxShape.circle,
-                      border: isToday ? Border.all(color: Colors.orange, width: 2) : null,
+                      border: isToday
+                          ? Border.all(color: Colors.orange, width: 2)
+                          : null,
                     ),
                     child: Icon(
                       isCompleted ? Icons.check : Icons.close,
                       size: 18,
-                      color: isCompleted ? Colors.white : Colors.grey.shade400,
+                      color: isCompleted
+                          ? Colors.white
+                          : Colors.grey.shade400,
                     ),
                   ),
                 ],
@@ -297,7 +314,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildDashButton(BuildContext context, {
+  Widget _buildDashButton(
+    BuildContext context, {
     required String label,
     required IconData icon,
     required String route,
@@ -312,11 +330,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
           style: ElevatedButton.styleFrom(
             backgroundColor: color,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
           ),
           onPressed: () => Navigator.pushNamed(context, route),
           icon: Icon(icon),
-          label: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          label: Text(label,
+              style: const TextStyle(
+                  fontSize: 16, fontWeight: FontWeight.bold)),
         ),
       ),
     );
