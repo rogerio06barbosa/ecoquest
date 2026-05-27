@@ -2,8 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class QuizService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _db;
+  final FirebaseAuth _auth;
+
+  QuizService({
+    FirebaseFirestore? firestore,
+    FirebaseAuth? auth,
+  })  : _db = firestore ?? FirebaseFirestore.instance,
+        _auth = auth ?? FirebaseAuth.instance;
 
   String? get _userId => _auth.currentUser?.uid;
 
@@ -18,7 +24,7 @@ class QuizService {
       if (lastDate == null) return false;
 
       final difference = DateTime.now().difference(lastDate.toDate());
-      
+
       return difference.inHours < 24;
     } catch (e) {
       print("Error verifying quiz lock: $e");
@@ -45,8 +51,8 @@ class QuizService {
     try {
       await _db.collection('users').doc(_userId).update({
         'lastQuizDate': FieldValue.serverTimestamp(),
-        'quizCache': null,        
-        'quizCurrentIndex': 0,     
+        'quizCache': null,
+        'quizCurrentIndex': 0,
       });
     } catch (e) {
       print("Error ending quiz: $e");
@@ -58,7 +64,7 @@ class QuizService {
 
     final doc = await _db.collection('users').doc(_userId).get();
     final lastDate = doc.data()?['lastQuizDate'] as Timestamp?;
-    
+
     if (lastDate == null) return "0h";
 
     final nextAvailable = lastDate.toDate().add(const Duration(hours: 24));

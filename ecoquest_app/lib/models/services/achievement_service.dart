@@ -4,7 +4,12 @@ import '../achievement_model.dart';
 import 'package:flutter/foundation.dart';
 
 class AchievementService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+  final FirebaseAuth _auth;
+
+  AchievementService({FirebaseFirestore? db, FirebaseAuth? auth})
+      : _db = db ?? FirebaseFirestore.instance,
+        _auth = auth ?? FirebaseAuth.instance;
 
   static const _autoTrackedTypes = {
     AchievementType.ecoTasks,
@@ -23,7 +28,7 @@ class AchievementService {
   };
 
   Future<List<AchievementModel>> checkOnStartup() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) return [];
     return _checkAllTypes(user.uid);
   }
@@ -120,9 +125,9 @@ class AchievementService {
 
   int _getProgressForType(
     AchievementType type, {
-      required int ecoCount,
-      required int points,
-      required int streak,
+    required int ecoCount,
+    required int points,
+    required int streak,
   }) {
     switch (type) {
       case AchievementType.ecoTasks:
@@ -154,17 +159,16 @@ class AchievementService {
     return (doc.data()?['currentStreak'] ?? 0) as int;
   }
 
-  Future<List<AchievementModel>> checkLeaderboardAchievements(String userId, int currentRank) async {
+  Future<List<AchievementModel>> checkLeaderboardAchievements(
+      String userId, int currentRank) async {
     final newlyUnlocked = <AchievementModel>[];
 
     try {
-      // 1. Fetch all leaderboard-type achievements
       final achievementsSnap = await _db
           .collection('achievements')
           .where('type', isEqualTo: 'leaderboard')
           .get();
 
-      // 2. Fetch user's current achievement progress
       final userAchvSnap = await _db
           .collection('users')
           .doc(userId)
@@ -196,11 +200,11 @@ class AchievementService {
       debugPrint('Error checking leaderboard achievements: $e');
     }
 
-    print('🏆 Newly unlocked leaderboard achievements: ${newlyUnlocked.length}');
     return newlyUnlocked;
   }
 
-  Future<void> _unlockAchievement(String userId, AchievementModel a, int progress) async {
+  Future<void> _unlockAchievement(
+      String userId, AchievementModel a, int progress) async {
     await _db
         .collection('users')
         .doc(userId)
@@ -220,8 +224,7 @@ class AchievementService {
         .collection('achievements')
         .snapshots()
         .asyncMap((userSnap) async {
-      final allAchievements =
-          await _db.collection('achievements').get();
+      final allAchievements = await _db.collection('achievements').get();
 
       final userDataMap = {
         for (final d in userSnap.docs) d.id: d.data(),
