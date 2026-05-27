@@ -5,6 +5,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../screens/user_profile_screen.dart';
 import '../widgets/profile_avatar.dart';
 import '../models/user_model.dart';
+import '../models/services/quiz_service.dart'; 
+//import '../models/services/ai_service.dart'; 
 import '../models/services/notification_service.dart';
 import '../models/services/achievement_service.dart';
 import '../widgets/quiz_invite_card.dart';
@@ -23,6 +25,10 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   User? get currentUser => widget.auth.currentUser;
 
+  final QuizService _quizService = QuizService();
+
+  //bool _isGenerating = false;
+  
   @override
   void initState() {
     super.initState();
@@ -79,19 +85,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
         final data = snapshot.data!.data() as Map<String, dynamic>;
         final userData = UserModel.fromFirestore(data, snapshot.data!.id);
-
-        bool isLocked = false;
-        String timeRemaining = "";
-        if (userData.lastQuizDate != null) {
-          final difference = DateTime.now().difference(userData.lastQuizDate!);
-          isLocked = difference.inHours < 24;
-          if (isLocked) {
-            final hoursLeft = 23 - difference.inHours;
-            final minsLeft = 59 - (difference.inMinutes % 60);
-            timeRemaining = "${hoursLeft}h${minsLeft}m";
-          }
-        }
-
+      
         final bool hasSavedProgress =
             userData.quizCache != null && userData.quizCache!.isNotEmpty;
 
@@ -149,19 +143,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         _buildStreakBadge(userData.currentStreak),
                       if (userData.currentStreak > 0)
                         const SizedBox(width: 10),
-                      _buildPointsBadge(userData.points),
+                        
+                      PointsBadge(points: userData.points),
                     ],
                   ),
                   const SizedBox(height: 25),
                   
                   _buildHistoryCalendar(userData.completedDates),
                   const SizedBox(height: 25),
-                  
-                  QuizInviteCard(
-                    isLocked: isLocked,
-                    timeRemaining: timeRemaining,
-                    hasProgress: hasSavedProgress,
+            
+                  FutureBuilder<List<dynamic>>(
+                    future: Future.wait([
+                      _quizService.isQuizLocked(),
+                      _quizService.getTimeRemaining(),
+                    ]),
+                    builder: (context, serviceSnapshot) {
+                      final isLocked = serviceSnapshot.data?[0] ?? false;
+                      final timeRemaining = serviceSnapshot.data?[1] ?? "";
+
+                      return QuizInviteCard(
+                        isLocked: isLocked,
+                        timeRemaining: timeRemaining,
+                        hasProgress: hasSavedProgress,
+                      );
+                    },
                   ),
+                
                   const SizedBox(height: 25),
                   _buildDashButton(
                     context,
@@ -192,6 +199,51 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     color: Colors.deepPurple.shade600,
                   ),
                   const SizedBox(height: 40),
+                  /*
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: ElevatedButton(
+                      onPressed: _isGenerating
+                          ? null // Bloqueia o botão enquanto gera
+                          : () async {
+                              setState(() {
+                                _isGenerating = true; // Ativa o estado de carregamento
+                              });
+
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Generating Quiz Questions! Grab a coffee... ☕')),
+                              );
+
+                              try {
+                                final ai = AIService();
+                                
+                                // Removida a linha das tasks. Gera apenas 40 questões para ir sobre seguro.
+                                debugPrint("--- STARTING QUESTIONS GENERATION ---");
+                                await ai.populateQuestionsPool(40);
+                                
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('✅ Quiz Pool populated successfully!')),
+                                  );
+                                }
+                              } catch (e) {
+                                debugPrint("Generation error caught: $e");
+                              } finally {
+                                if (mounted) {
+                                  setState(() {
+                                    _isGenerating = false; // Desbloqueia o botão no fim
+                                  });
+                                }
+                              }
+                            },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _isGenerating ? Colors.grey : Colors.blue.shade700, 
+                        foregroundColor: Colors.white,
+                      ),
+                      child: Text(_isGenerating ? 'GENERATING QUESTIONS... PLEASE WAIT' : 'GERAR APENAS QUESTÕES (QUIZ)'),
+                    ),
+                  )
+                  */
                   /*
                   const Divider(height: 50),
 
@@ -236,30 +288,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildPointsBadge(int points) {
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-        margin: const EdgeInsets.only(right: 20),
-        decoration: BoxDecoration(
-          color: Colors.green.shade700,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.eco, size: 20, color: Colors.white),
-            const SizedBox(width: 5),
-            Text('$points',
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16)),
-          ],
-        ),
-      ),
     );
   }
 

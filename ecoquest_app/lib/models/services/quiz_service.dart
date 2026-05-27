@@ -19,7 +19,7 @@ class QuizService {
 
       final difference = DateTime.now().difference(lastDate.toDate());
       
-      return difference.inHours < 24;
+      return difference.inHours < 3;
     } catch (e) {
       print("Error verifying quiz lock: $e");
       return false;
@@ -56,15 +56,26 @@ class QuizService {
   Future<String> getTimeRemaining() async {
     if (_userId == null) return "";
 
-    final doc = await _db.collection('users').doc(_userId).get();
-    final lastDate = doc.data()?['lastQuizDate'] as Timestamp?;
-    
-    if (lastDate == null) return "0h";
+    try {
+      final doc = await _db.collection('users').doc(_userId).get();
+      final lastDate = doc.data()?['lastQuizDate'] as Timestamp?;
+      
+      if (lastDate == null) return "";
 
-    final nextAvailable = lastDate.toDate().add(const Duration(hours: 24));
-    final remaining = nextAvailable.difference(DateTime.now());
+      final nextAvailable = lastDate.toDate().add(const Duration(hours: 3));
+      final remaining = nextAvailable.difference(DateTime.now());
 
-    if (remaining.isNegative) return "0h";
-    return "${remaining.inHours}h";
+      if (remaining.isNegative) return ""; 
+
+      if (remaining.inHours > 0) {
+        return "${remaining.inHours}h ${remaining.inMinutes.remainder(60)}m"; 
+      } 
+      else {
+        return "${remaining.inMinutes}m";
+      }
+    } catch (e) {
+      print("Error getting time remaining: $e");
+      return "";
+    }
   }
 }

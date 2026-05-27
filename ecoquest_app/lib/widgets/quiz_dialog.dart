@@ -4,6 +4,7 @@ import '../models/services/ai_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/services/quiz_service.dart';
+import 'dart:math'; 
 
 class QuizDialog extends StatefulWidget {
   const QuizDialog({super.key});
@@ -43,36 +44,58 @@ class _QuizDialogState extends State<QuizDialog> {
         return;
       }
 
-      final poolSnapshot = await FirebaseFirestore.instance
+      final double randomTarget = Random().nextDouble();
+      
+      var poolSnapshot = await FirebaseFirestore.instance
           .collection('questions_pool')
-          .limit(20) 
+          .where('randomToken', isGreaterThanOrEqualTo: randomTarget)
+          .limit(10)
           .get();
 
-      if (poolSnapshot.docs.isNotEmpty) {
-        List<dynamic> poolQuestions = poolSnapshot.docs.map((doc) => doc.data()).toList();
-        poolQuestions.shuffle();
-        final selectedQuestions = poolQuestions.take(5).toList();
+      List<Map<String, dynamic>> selectedQuestions = poolSnapshot.docs
+          .map((doc) => doc.data())
+          .toList();
 
-        setState(() {
-          _cachedQuestions = selectedQuestions;
-          _isLoading = false;
-        });
-        await _quizService.saveProgress(selectedQuestions, 0);
-        return;
+      if (selectedQuestions.length < 10) {
+        final int needed = 10 - selectedQuestions.length;
+        final fallbackSnapshot = await FirebaseFirestore.instance
+            .collection('questions_pool')
+            .where('randomToken', isLessThan: randomTarget)
+            .limit(needed)
+            .get();
+        
+        final List<Map<String, dynamic>> fallbackQuestions = fallbackSnapshot.docs
+            .map((doc) => doc.data())
+            .toList();
+
+        selectedQuestions.addAll(fallbackQuestions);
       }
 
-      String rawJson = await aiService.generateQuestions();
-      String cleanJson = rawJson.replaceAll('```json', '').replaceAll('```', '').trim();
-      List<dynamic> newQuestions = jsonDecode(cleanJson);
+      if (selectedQuestions.isEmpty) {
+        final aiService = AIService(); 
+        String response = await aiService.generateQuestions(count: 10);
+        List<dynamic> aiQuestions = jsonDecode(response);
+        
+        selectedQuestions = aiQuestions.map((q) => {
+          'question': q['question'],
+          'options': q['options'],
+          'answer': q['answer'],
+        }).toList();
+
+        aiService.refreshGlobalQuestionPool(100); 
+      }
+
+      selectedQuestions.shuffle();
 
       setState(() {
-        _cachedQuestions = newQuestions;
+        _cachedQuestions = selectedQuestions;
         _isLoading = false;
       });
-      await _quizService.saveProgress(newQuestions, 0);
+      
+      await _quizService.saveProgress(selectedQuestions, 0);
 
     } catch (e) {
-      debugPrint("Erro ao carregar quiz: $e");
+      debugPrint("Error uploading the quiz: $e");
       if (mounted) Navigator.pop(context);
     }
   }
@@ -85,23 +108,46 @@ class _QuizDialogState extends State<QuizDialog> {
       _isAnswered = true;
     });
 
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final userDocRef = FirebaseFirestore.instance.collection('users').doc(user.uid);
+
     if (selectedOption == correctAnswer) {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        await FirebaseFirestore.instance
-            .collection('users')
-            .doc(user.uid)
-            .update({'points': FieldValue.increment(150)});
-            
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('✨ Correct! +150 points!'),
-              backgroundColor: Colors.green,
-              duration: Duration(milliseconds: 800),
-            ),
-          );
+      await userDocRef.update({'points': FieldValue.increment(50)});
+          
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('✨ Correct! +50 points!'),
+            backgroundColor: Colors.green,
+            duration: Duration(milliseconds: 800),
+          ),
+        );
+      }
+    } else {
+      await FirebaseFirestore.instance.runTransaction((transaction) async {
+        final snapshot = await transaction.get(userDocRef);
+        if (!snapshot.exists) return;
+
+        int currentPoints = (snapshot.data()?['points'] ?? 0) as int;
+        int newPoints = currentPoints - 25;
+
+        if (newPoints < 0) {
+          newPoints = 0;
         }
+
+        transaction.update(userDocRef, {'points': newPoints});
+      });
+          
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('❌ Incorrect! -25 points!'),
+            backgroundColor: Colors.red,
+            duration: Duration(milliseconds: 800),
+          ),
+        );
       }
     }
   }

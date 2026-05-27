@@ -2,17 +2,37 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:math'; 
 
 final aiService = AIService();
 
 class AIService {
   GenerativeModel get _model => FirebaseAI.googleAI().generativeModel(
-        model: 'gemini-3-flash-preview',
-      );
+    model: 'gemini-3-flash-preview',
+  );
+
+  final List<String> _ecoTopics = [
+    'water conservation', 
+    'energy efficiency', 
+    'recycling and waste sorting', 
+    'sustainable mobility and transport', 
+    'reducing single-use plastics', 
+    'sustainable food and zero waste', 
+    'composting and gardening',
+    'sustainable fashion and second-hand clothing', 
+    'e-waste and batteries',
+    'digital pollution and cloud storage', 
+    'biodiversity preservation'
+  ];
 
   Future<String> generateTasks({int count = 3}) async {
     try {
-      final msg = "Generate $count eco-friendly daily tasks. Return strictly raw JSON: [{'title': '...', 'description': '...'}]. No markdown, no conversational text.";
+      final random = Random();
+      String randomTopic = _ecoTopics[random.nextInt(_ecoTopics.length)];
+
+      final msg = "Generate $count unique eco-friendly daily tasks strictly focused on the topic of '$randomTopic'. "
+          "Return strictly raw JSON: [{'title': '...', 'description': '...'}]. No markdown, no conversational text.";
+      
       final response = await _model.generateContent([Content.text(msg)]);
       return response.text ?? "[]";
     } catch (e) {
@@ -42,17 +62,16 @@ class AIService {
 
   Future<bool> refreshGlobalTaskPool(int count) async {
     try {
-      final msg = "Generate $count unique eco-friendly daily tasks for sustainability. "
+      final random = Random();
+      String randomTopic = _ecoTopics[random.nextInt(_ecoTopics.length)];
+
+      final msg = "Generate $count unique eco-friendly daily tasks strictly focused on the topic of '$randomTopic'. "
           "Return strictly raw JSON format without markdown: [{'title': '...', 'description': '...'}].";
 
       final response = await _model.generateContent([Content.text(msg)]);
 
       if (response.text != null) {
-        String cleanJson = response.text!
-            .replaceAll('```json', '')
-            .replaceAll('```', '')
-            .trim();
-        
+        String cleanJson = response.text!.replaceAll('```json', '').replaceAll('```', '').trim();
         List<dynamic> newTasks = jsonDecode(cleanJson);
         final collection = FirebaseFirestore.instance.collection('tasks_pool');
 
@@ -62,7 +81,10 @@ class AIService {
         for (var t in newTasks) {
           if (t['title'] != null && t['description'] != null) {
             batch.set(collection.doc(), {
-              ...t,
+              'title': t['title'].toString(),
+              'description': t['description'].toString(),
+              'topic': randomTopic,
+              'randomToken': random.nextDouble(), 
               'createdAt': FieldValue.serverTimestamp(),
             });
             operationCount++;
@@ -87,7 +109,12 @@ class AIService {
 
   Future<String> generateQuestions({int count = 5}) async {
     try {
-      final msg = "Generate $count multiple-choice questions about sustainability. Return strictly raw JSON: [{'question': '...', 'options': ['...', '...', '...', '...'], 'answer': '...'}]. No markdown.";
+      final random = Random();
+      String randomTopic = _ecoTopics[random.nextInt(_ecoTopics.length)];
+
+      final msg = "Generate $count unique multiple-choice questions about sustainability, specifically focusing on '$randomTopic'. "
+          "Return strictly raw JSON: [{'question': '...', 'options': ['...', '...', '...', '...'], 'answer': '...'}]. No markdown.";
+      
       final response = await _model.generateContent([Content.text(msg)]);
       return response.text ?? "[]";
     } catch (e) {
@@ -114,21 +141,18 @@ class AIService {
     debugPrint("✅ Questions Pool populated successfully!");
   }
 
-  /// Gera e salva um número arbitrário de perguntas no Firestore
   Future<bool> refreshGlobalQuestionPool(int count) async {
     try {
-      final msg = "Generate $count unique multiple-choice questions about sustainability and ecology. "
-          "Return strictly raw JSON format: [{'question': '...', 'options': ['...', '...', '...', '...'], 'answer': '...'}]. "
-          "No markdown.";
+      final random = Random();
+      String randomTopic = _ecoTopics[random.nextInt(_ecoTopics.length)];
+
+      final msg = "Generate $count unique multiple-choice questions about sustainability, specifically focusing on '$randomTopic'. "
+          "Return strictly raw JSON format: [{'question': '...', 'options': ['...', '...', '...', '...'], 'answer': '...'}]. No markdown.";
 
       final response = await _model.generateContent([Content.text(msg)]);
 
       if (response.text != null) {
-        String cleanJson = response.text!
-            .replaceAll('```json', '')
-            .replaceAll('```', '')
-            .trim();
-        
+        String cleanJson = response.text!.replaceAll('```json', '').replaceAll('```', '').trim();
         List<dynamic> newQuestions = jsonDecode(cleanJson);
         final collection = FirebaseFirestore.instance.collection('questions_pool');
 
@@ -139,6 +163,8 @@ class AIService {
           if (q['question'] != null && q['answer'] != null) {
             batch.set(collection.doc(), {
               ...q,
+              'topic': randomTopic, 
+              'randomToken': random.nextDouble(),
               'createdAt': FieldValue.serverTimestamp(),
             });
             operationCount++;

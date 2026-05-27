@@ -11,7 +11,7 @@ class PointsBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.green.shade700,
         borderRadius: BorderRadius.circular(20),
@@ -19,7 +19,7 @@ class PointsBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min, 
         children: [
-          const Icon(Icons.eco, size: 22, color: Colors.white),
+          const Icon(Icons.eco, size: 20, color: Colors.white),
           const SizedBox(width: 5),
           Text(
             '$points',
