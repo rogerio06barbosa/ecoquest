@@ -6,6 +6,7 @@ class FriendRequestModel {
   final String fromFirstName;
   final String fromLastName;
   final String fromEmail;
+  final String fromProfileImageUrl; 
   final String toUid;
   final String status;
   final DateTime? createdAt;
@@ -16,6 +17,7 @@ class FriendRequestModel {
     required this.fromFirstName,
     required this.fromLastName,
     required this.fromEmail,
+    required this.fromProfileImageUrl,
     required this.toUid,
     required this.status,
     this.createdAt,
@@ -31,6 +33,7 @@ class FriendRequestModel {
       fromFirstName: data['from_first_name'] ?? '',
       fromLastName: data['from_last_name'] ?? '',
       fromEmail: data['from_email'] ?? '',
+      fromProfileImageUrl: data['from_profile_image_url'] ?? '', 
       toUid: data['to_uid'] ?? '',
       status: data['status'] ?? 'pending',
       createdAt: (data['created_at'] as Timestamp?)?.toDate(),
@@ -43,6 +46,7 @@ class FriendRequestModel {
       'from_first_name': fromFirstName,
       'from_last_name': fromLastName,
       'from_email': fromEmail,
+      'from_profile_image_url': fromProfileImageUrl, 
       'to_uid': toUid,
       'status': status,
       'created_at': FieldValue.serverTimestamp(),
