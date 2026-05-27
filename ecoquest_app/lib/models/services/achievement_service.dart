@@ -9,6 +9,7 @@ class AchievementService {
   static const _autoTrackedTypes = {
     AchievementType.ecoTasks,
     AchievementType.points,
+    AchievementType.streak,
   };
 
   static const _typeOrder = {
@@ -36,6 +37,7 @@ class AchievementService {
 
     final ecoCount = await _getEcoTasksCount(userId);
     final points = await _getPoints(userId);
+    final streak = await _getStreak(userId);
 
     final achievementsSnap = await _db
         .collection('achievements')
@@ -49,6 +51,7 @@ class AchievementService {
         achievement.type,
         ecoCount: ecoCount,
         points: points,
+        streak: streak,
       );
 
       final userAchRef = _db
@@ -117,14 +120,17 @@ class AchievementService {
 
   int _getProgressForType(
     AchievementType type, {
-    required int ecoCount,
-    required int points,
+      required int ecoCount,
+      required int points,
+      required int streak,
   }) {
     switch (type) {
       case AchievementType.ecoTasks:
         return ecoCount;
       case AchievementType.points:
         return points;
+      case AchievementType.streak:
+        return streak;
       default:
         return 0;
     }
@@ -141,6 +147,11 @@ class AchievementService {
   Future<int> _getPoints(String userId) async {
     final doc = await _db.collection('users').doc(userId).get();
     return (doc.data()?['points'] ?? 0) as int;
+  }
+
+  Future<int> _getStreak(String userId) async {
+    final doc = await _db.collection('users').doc(userId).get();
+    return (doc.data()?['currentStreak'] ?? 0) as int;
   }
 
   Future<List<AchievementModel>> checkLeaderboardAchievements(String userId, int currentRank) async {

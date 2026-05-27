@@ -235,11 +235,25 @@ class EcoTaskPageState extends State<EcoTaskPage> {
 
       final userDoc = await firestore.collection('users').doc(user.uid).get();
 
+      final lastRefillDate = (userDoc.data()?['lastRefillDate'] as Timestamp?)?.toDate().toUtc();
+
+      final now = DateTime.now().toUtc();
+      final todayUtc = DateTime.utc(now.year, now.month, now.day);
+
+      bool isNewDay = true;
+      if (lastRefillDate != null) {
+        final lastRefillUtc = DateTime.utc(lastRefillDate.year, lastRefillDate.month, lastRefillDate.day);
+        isNewDay = todayUtc.difference(lastRefillUtc).inDays >= 1;
+      }
       if (mounted) {
         setState(() {
           allTasks = loadedTasks;
           totalPoints = (userDoc.data()?['points'] ?? 0) as int;
           isLoading = false;
+          if (isNewDay) {
+            isRefillButtonLocked = false;
+            remainingTime = "Ready to refill!";
+          }
         });
       }
 
@@ -273,21 +287,61 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     if (user == null) return;
 
     final firestore = FirebaseFirestore.instance;
-
     final tasksToClaim = allTasks
         .where((t) => selectedTaskIds.contains(t.id) && !t.isClaimed)
         .toList();
 
     if (tasksToClaim.isEmpty) return;
-
     final int earnedPoints = tasksToClaim.fold(0, (sum, t) => sum + t.points);
 
     try {
       final userRef = firestore.collection('users').doc(user.uid);
+      int bonusEarned = 0;
+
       await firestore.runTransaction((transaction) async {
         final userSnap = await transaction.get(userRef);
-        final currentPoints = (userSnap.data()?['points'] ?? 0) as int;
-        transaction.update(userRef, {'points': currentPoints + earnedPoints});
+        if (!userSnap.exists) return;
+
+        final data = userSnap.data()!;
+        final currentPoints = (data['points'] ?? 0) as int;
+        final int currentStreak = data['currentStreak'] ?? 0;
+        final List<String> history = List<String>.from(data['completedDates'] ?? []);
+
+        final now = DateTime.now().toUtc();
+        final todayStr = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')}";
+        final Timestamp? lastTaskTimestamp = data['lastTaskDate'];
+
+        int newStreak = currentStreak;
+
+        if (lastTaskTimestamp == null) {
+          newStreak = 1;
+        } else {
+          final lastDate = lastTaskTimestamp.toDate().toUtc();
+          final lastTaskDateOnly = DateTime.utc(lastDate.year, lastDate.month, lastDate.day);
+          final todayDateOnly = DateTime.utc(now.year, now.month, now.day);
+          final int dayDifference = todayDateOnly.difference(lastTaskDateOnly).inDays;
+
+          if (dayDifference == 1) {
+            newStreak += 1;
+          } else if (dayDifference > 1) {
+            newStreak = 1;
+          }
+        }
+
+        if (newStreak > 0 && newStreak % 10 == 0 && !history.contains(todayStr)) {
+          bonusEarned = 50;
+        }
+
+        if (!history.contains(todayStr)) {
+          history.add(todayStr);
+        }
+
+        transaction.update(userRef, {
+          'points': currentPoints + earnedPoints + bonusEarned,
+          'currentStreak': newStreak,
+          'lastTaskDate': FieldValue.serverTimestamp(),
+          'completedDates': history,
+        });
       });
 
       final batch = firestore.batch();
@@ -306,15 +360,13 @@ class EcoTaskPageState extends State<EcoTaskPage> {
 
       if (mounted) {
         setState(() {
-          totalPoints += earnedPoints;
+          totalPoints += (earnedPoints + bonusEarned);
           dailyEarnedPoints += earnedPoints;
-          weeklyEarnedPoints += earnedPoints;
-          lastMessage = 'Well done! +$earnedPoints eco-points earned 🌱';
+          lastMessage = bonusEarned > 0
+              ? 'Epic! +$earnedPoints points & a +50 Streak Bonus! 🔥'
+              : 'Well done! +$earnedPoints eco-points earned 🌱';
           showMessage = true;
-
-          for (final task in tasksToClaim) {
-            task.isClaimed = true;
-          }
+          for (final task in tasksToClaim) { task.isClaimed = true; }
           selectedTaskIds.clear();
         });
 

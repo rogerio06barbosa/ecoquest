@@ -7,12 +7,15 @@ class UserModel {
   final String email;
   final String? phoneNumber;
   final bool hasSeenGuide;
-  final int points; 
+  final int points;
   final int daysWithoutGoal;
   final bool reachedWeeklyGoal;
-  final DateTime? lastQuizDate;      
-  final List<dynamic>? quizCache;    
+  final DateTime? lastQuizDate;
+  final List<dynamic>? quizCache;
   final int quizCurrentIndex;
+  final int currentStreak;
+  final DateTime? lastTaskDate;
+  final List<String> completedDates;
 
   UserModel({
     required this.uid,
@@ -21,12 +24,15 @@ class UserModel {
     required this.email,
     this.phoneNumber,
     this.hasSeenGuide = false,
-    this.points = 0, 
+    this.points = 0,
     this.daysWithoutGoal = 0,
     this.reachedWeeklyGoal = false,
-    this.lastQuizDate,       
+    this.lastQuizDate,
     this.quizCache,
     this.quizCurrentIndex = 0,
+    this.currentStreak = 0,
+    this.lastTaskDate,
+    this.completedDates = const [],
   });
 
   Map<String, dynamic> toMap() {
@@ -43,6 +49,9 @@ class UserModel {
       'lastQuizDate': lastQuizDate != null ? Timestamp.fromDate(lastQuizDate!) : null,
       'quizCache': quizCache,
       'quizCurrentIndex': quizCurrentIndex,
+      'currentStreak': currentStreak,
+      'lastTaskDate': lastTaskDate != null ? Timestamp.fromDate(lastTaskDate!) : null,
+      'completedDates': completedDates,
     };
   }
 
@@ -60,6 +69,9 @@ class UserModel {
       lastQuizDate: (data['lastQuizDate'] as Timestamp?)?.toDate(),
       quizCache: data['quizCache'] as List<dynamic>?,
       quizCurrentIndex: data['quizCurrentIndex'] ?? 0,
+      currentStreak: data['currentStreak'] ?? 0,
+      lastTaskDate: (data['lastTaskDate'] as Timestamp?)?.toDate(),
+      completedDates: List<String>.from(data['completedDates'] ?? []),
     );
   }
 }

@@ -91,6 +91,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           appBar: AppBar(
             title: const Text('EcoQuest Dashboard'),
             actions: [
+              _buildStreakBadge(userData.currentStreak),
               _buildPointsBadge(userData.points),
               IconButton(
                 onPressed: () => _logout(context),
@@ -108,6 +109,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     'Welcome, ${userData.firstName ?? 'Eco-Warrior'}!',
                     style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
                   ),
+                  const SizedBox(height: 25),
+                  _buildHistoryCalendar(userData.completedDates),
                   const SizedBox(height: 25),
                   QuizInviteCard(
                     isLocked: isLocked,
@@ -206,6 +209,90 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Text('$points', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildStreakBadge(int streakCount) {
+    if (streakCount <= 0) return const SizedBox.shrink(); // Hide if streak is 0
+
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        margin: const EdgeInsets.only(right: 10),
+        decoration: BoxDecoration(
+          color: Colors.orange.shade100,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.local_fire_department, size: 20, color: Colors.orange),
+            const SizedBox(width: 5),
+            Text(
+                '$streakCount',
+                style: TextStyle(
+                    color: Colors.orange.shade900,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16
+                )
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHistoryCalendar(List<String> completedDates) {
+    final now = DateTime.now();
+    final days = List.generate(7, (index) {
+      return now.subtract(Duration(days: 6 - index));
+    });
+
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text("Weekly Activity", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          const SizedBox(height: 15),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: days.map((date) {
+              final dateStr = "${date.year}-${date.month.toString().padLeft(2,'0')}-${date.day.toString().padLeft(2,'0')}";
+              final isCompleted = completedDates.contains(dateStr);
+              final isToday = date.day == now.day && date.month == now.month;
+
+              return Column(
+                children: [
+                  Text(
+                    ["M", "T", "W", "T", "F", "S", "S"][date.weekday - 1],
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: 35,
+                    height: 35,
+                    decoration: BoxDecoration(
+                      color: isCompleted ? const Color(0xFF58ED62) : Colors.grey.shade200,
+                      shape: BoxShape.circle,
+                      border: isToday ? Border.all(color: Colors.orange, width: 2) : null,
+                    ),
+                    child: Icon(
+                      isCompleted ? Icons.check : Icons.close,
+                      size: 18,
+                      color: isCompleted ? Colors.white : Colors.grey.shade400,
+                    ),
+                  ),
+                ],
+              );
+            }).toList(),
+          ),
+        ],
       ),
     );
   }
