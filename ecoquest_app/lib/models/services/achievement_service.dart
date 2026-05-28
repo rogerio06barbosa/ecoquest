@@ -41,15 +41,32 @@ class AchievementService {
   Future<List<AchievementModel>> _checkAllTypes(String userId) async {
     final newlyUnlocked = <AchievementModel>[];
 
-    final ecoCount = await _getEcoTasksCount(userId);
-    final points = await _getPoints(userId);
-    final streak = await _getStreak(userId);
-    final friendsCount = await _getFriendsCount(userId);
+    // All independent reads fire in parallel
+    final results = await Future.wait([
+      _getEcoTasksCount(userId),
+      _db.collection('users').doc(userId).get(),
+      _getFriendsCount(userId),
+      _db.collection('achievements').orderBy('requiredCount').get(),
+      _db.collection('users').doc(userId).collection('achievements').get(),
+    ]);
 
-    final achievementsSnap = await _db
-        .collection('achievements')
-        .orderBy('requiredCount')
-        .get();
+    final ecoCount = results[0] as int;
+    final userSnap = results[1] as DocumentSnapshot;
+    final friendsCount = results[2] as int;
+    final achievementsSnap = results[3] as QuerySnapshot;
+    final userAchSnap = results[4] as QuerySnapshot;
+
+    final userData = userSnap.data() as Map<String, dynamic>?;
+    final points = (userData?['points'] ?? 0) as int;
+    final streak = (userData?['currentStreak'] ?? 0) as int;
+
+    // Build map of existing user achievement docs to avoid per-doc reads in the loop
+    final userAchMap = {
+      for (final d in userAchSnap.docs) d.id: d.data() as Map<String, dynamic>,
+    };
+
+    // Collect all writes into a single batch instead of individual awaited writes
+    final batch = _db.batch();
 
     for (final doc in achievementsSnap.docs) {
       final achievement = AchievementModel.fromFirestore(doc);
@@ -62,32 +79,31 @@ class AchievementService {
         friendsCount: friendsCount,
       );
 
+      final userAchData = userAchMap[achievement.id];
+      final alreadyUnlocked = (userAchData?['unlocked'] ?? false) as bool;
+
       final userAchRef = _db
           .collection('users')
           .doc(userId)
           .collection('achievements')
           .doc(achievement.id);
 
-      final userAchSnap = await userAchRef.get();
-      final alreadyUnlocked = userAchSnap.data()?['unlocked'] ?? false;
-
-      if (_autoTrackedTypes.contains(achievement.type)) {
-        await userAchRef.set({
-          'progress': currentProgress,
-          'unlocked': alreadyUnlocked,
-        }, SetOptions(merge: true));
-      }
-
       if (!alreadyUnlocked && currentProgress >= achievement.requiredCount) {
-        await userAchRef.set({
+        batch.set(userAchRef, {
           'unlocked': true,
           'unlockedAt': FieldValue.serverTimestamp(),
           'progress': currentProgress,
         }, SetOptions(merge: true));
         newlyUnlocked.add(achievement);
+      } else if (_autoTrackedTypes.contains(achievement.type)) {
+        batch.set(userAchRef, {
+          'progress': currentProgress,
+          'unlocked': alreadyUnlocked,
+        }, SetOptions(merge: true));
       }
     }
 
+    await batch.commit();
     return newlyUnlocked;
   }
 
@@ -153,16 +169,6 @@ class AchievementService {
         .where('user_id', isEqualTo: userId)
         .get();
     return snap.docs.length;
-  }
-
-  Future<int> _getPoints(String userId) async {
-    final doc = await _db.collection('users').doc(userId).get();
-    return (doc.data()?['points'] ?? 0) as int;
-  }
-
-  Future<int> _getStreak(String userId) async {
-    final doc = await _db.collection('users').doc(userId).get();
-    return (doc.data()?['currentStreak'] ?? 0) as int;
   }
 
   Future<int> _getFriendsCount(String userId) async {

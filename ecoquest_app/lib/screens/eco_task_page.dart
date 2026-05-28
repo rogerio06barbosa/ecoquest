@@ -372,7 +372,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       }
     }
 
-    await checkRefillStatus();
+    unawaited(checkRefillStatus());
   }
 
   @override
@@ -560,7 +560,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         });
       }
 
-      await checkRefillStatus();
+      unawaited(checkRefillStatus());
     } catch (e) {
       debugPrint("🔥 ERRO REAL NO FIREBASE: $e"); 
       
@@ -685,7 +685,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           }
           selectedTaskIds.clear();
         });
-        await checkRefillStatus();
+        unawaited(checkRefillStatus());
       }
     } catch (e) {
       if (mounted) {

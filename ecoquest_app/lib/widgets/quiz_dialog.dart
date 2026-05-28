@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../models/services/ai_service.dart';
@@ -32,43 +33,46 @@ class _QuizDialogState extends State<QuizDialog> {
     if (userUid == null) return;
 
     try {
-      final userDoc = await FirebaseFirestore.instance.collection('users').doc(userUid).get();
-      final userData = userDoc.data();
+      final randomTarget = Random().nextDouble();
+
+      // User doc check and both pool queries all fire at once — one round trip total
+      final allResults = await Future.wait([
+        FirebaseFirestore.instance.collection('users').doc(userUid).get(),
+        FirebaseFirestore.instance
+            .collection('questions_pool')
+            .where('randomToken', isGreaterThanOrEqualTo: randomTarget)
+            .limit(10)
+            .get(),
+        FirebaseFirestore.instance
+            .collection('questions_pool')
+            .where('randomToken', isLessThan: randomTarget)
+            .limit(10)
+            .get(),
+      ]);
+
+      final userSnap = allResults[0] as DocumentSnapshot;
+      final userData = userSnap.data() as Map<String, dynamic>?;
 
       if (userData?['quizCache'] != null && (userData!['quizCache'] as List).isNotEmpty) {
         setState(() {
-          _cachedQuestions = userData['quizCache'];
+          _cachedQuestions = List<Map<String, dynamic>>.from(userData['quizCache']);
           _currentIndex = userData['quizCurrentIndex'] ?? 0;
           _isLoading = false;
         });
         return;
       }
 
-      final double randomTarget = Random().nextDouble();
-      
-      var poolSnapshot = await FirebaseFirestore.instance
-          .collection('questions_pool')
-          .where('randomToken', isGreaterThanOrEqualTo: randomTarget)
-          .limit(10)
-          .get();
+      final primaryDocs = (allResults[1] as QuerySnapshot).docs;
+      final fallbackDocs = (allResults[2] as QuerySnapshot).docs;
 
-      List<Map<String, dynamic>> selectedQuestions = poolSnapshot.docs
-          .map((doc) => doc.data())
-          .toList();
+      List<Map<String, dynamic>> selectedQuestions =
+          primaryDocs.map((doc) => doc.data() as Map<String, dynamic>).toList();
 
       if (selectedQuestions.length < 10) {
-        final int needed = 10 - selectedQuestions.length;
-        final fallbackSnapshot = await FirebaseFirestore.instance
-            .collection('questions_pool')
-            .where('randomToken', isLessThan: randomTarget)
-            .limit(needed)
-            .get();
-        
-        final List<Map<String, dynamic>> fallbackQuestions = fallbackSnapshot.docs
-            .map((doc) => doc.data())
-            .toList();
-
-        selectedQuestions.addAll(fallbackQuestions);
+        final needed = 10 - selectedQuestions.length;
+        selectedQuestions.addAll(
+          fallbackDocs.take(needed).map((doc) => doc.data() as Map<String, dynamic>),
+        );
       }
 
       if (selectedQuestions.isEmpty) {
@@ -91,8 +95,8 @@ class _QuizDialogState extends State<QuizDialog> {
         _cachedQuestions = selectedQuestions;
         _isLoading = false;
       });
-      
-      await _quizService.saveProgress(selectedQuestions, 0);
+
+      unawaited(_quizService.saveProgress(selectedQuestions, 0));
 
     } catch (e) {
       debugPrint("Error uploading the quiz: $e");
@@ -100,7 +104,7 @@ class _QuizDialogState extends State<QuizDialog> {
     }
   }
 
-  void _handleAnswer(int index, String selectedOption, String correctAnswer) async {
+  void _handleAnswer(int index, String selectedOption, String correctAnswer) {
     if (_isAnswered) return;
 
     setState(() {
@@ -114,8 +118,6 @@ class _QuizDialogState extends State<QuizDialog> {
     final userDocRef = FirebaseFirestore.instance.collection('users').doc(user.uid);
 
     if (selectedOption == correctAnswer) {
-      await userDocRef.update({'points': FieldValue.increment(50)});
-          
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -125,21 +127,8 @@ class _QuizDialogState extends State<QuizDialog> {
           ),
         );
       }
+      unawaited(userDocRef.update({'points': FieldValue.increment(50)}));
     } else {
-      await FirebaseFirestore.instance.runTransaction((transaction) async {
-        final snapshot = await transaction.get(userDocRef);
-        if (!snapshot.exists) return;
-
-        int currentPoints = (snapshot.data()?['points'] ?? 0) as int;
-        int newPoints = currentPoints - 25;
-
-        if (newPoints < 0) {
-          newPoints = 0;
-        }
-
-        transaction.update(userDocRef, {'points': newPoints});
-      });
-          
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -149,6 +138,13 @@ class _QuizDialogState extends State<QuizDialog> {
           ),
         );
       }
+      // Transaction runs in background to prevent negative points without blocking UI
+      unawaited(FirebaseFirestore.instance.runTransaction((transaction) async {
+        final snapshot = await transaction.get(userDocRef);
+        if (!snapshot.exists) return;
+        final currentPoints = (snapshot.data()?['points'] ?? 0) as int;
+        transaction.update(userDocRef, {'points': (currentPoints - 25).clamp(0, currentPoints)});
+      }));
     }
   }
 
