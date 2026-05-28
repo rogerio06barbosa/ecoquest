@@ -39,7 +39,21 @@ void main() {
       expect(results.first.email, 'carlos@ecoquest.com');
     });
 
-    test('returns matching user by email', () async {
+    test('returns matching user by last name', () async {
+      await fakeFirestore.collection('users').doc('friend_001').set({
+        'first_name': 'Ana',
+        'last_name': 'Silva',
+        'email': 'ana@ecoquest.com',
+      });
+
+      final results = await service.searchUsers('Silva');
+
+      expect(results.length, 1);
+      expect(results.first.firstName, 'Ana');
+    });
+
+    test('does not match by email (email search removed for security)',
+        () async {
       await fakeFirestore.collection('users').doc('friend_001').set({
         'first_name': 'Ana',
         'last_name': 'Silva',
@@ -48,8 +62,7 @@ void main() {
 
       final results = await service.searchUsers('ana@ecoquest');
 
-      expect(results.length, 1);
-      expect(results.first.firstName, 'Ana');
+      expect(results, isEmpty);
     });
 
     test('excludes the current user from results', () async {

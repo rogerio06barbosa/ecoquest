@@ -1,8 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-
-import 'package:ecoquest_app/models/friend_request_model.dart'; // adjust import path as needed
+import 'package:ecoquest_app/models/friend_request_model.dart';
 
 void main() {
   group('FriendRequestModel constructor', () {
@@ -64,11 +63,13 @@ void main() {
         );
 
     test('concatenates first and last name with a space', () {
-      expect(makeModel(firstName: 'João', lastName: 'Silva').fromFullName, 'João Silva');
+      expect(makeModel(firstName: 'João', lastName: 'Silva').fromFullName,
+          'João Silva');
     });
 
     test('works when firstName is empty', () {
-      expect(makeModel(firstName: '', lastName: 'Silva').fromFullName, ' Silva');
+      expect(
+          makeModel(firstName: '', lastName: 'Silva').fromFullName, ' Silva');
     });
 
     test('works when lastName is empty', () {
@@ -134,7 +135,8 @@ void main() {
     });
 
     test('createdAt is null when created_at is null', () {
-      final model = FriendRequestModel.fromFirestore({'created_at': null}, 'req-3');
+      final model =
+          FriendRequestModel.fromFirestore({'created_at': null}, 'req-3');
       expect(model.createdAt, isNull);
     });
 
@@ -189,16 +191,18 @@ void main() {
 
       final map = model.toMap();
 
-      expect(map.keys, containsAll([
-        'from_uid',
-        'from_first_name',
-        'from_last_name',
-        'from_email',
-        'from_profile_image_url',
-        'to_uid',
-        'status',
-        'created_at',
-      ]));
+      expect(
+          map.keys,
+          containsAll([
+            'from_uid',
+            'from_first_name',
+            'from_last_name',
+            'from_email',
+            'from_profile_image_url',
+            'to_uid',
+            'status',
+            'created_at',
+          ]));
     });
 
     test('maps field values correctly', () {
@@ -238,8 +242,6 @@ void main() {
 
       final map = model.toMap();
 
-      // FieldValue.serverTimestamp() always returns a new sentinel instance;
-      // verify it is a FieldValue (not a DateTime or null)
       expect(map['created_at'], isA<FieldValue>());
     });
 
@@ -277,7 +279,8 @@ void main() {
       expect(map['from_first_name'], originalData['from_first_name']);
       expect(map['from_last_name'], originalData['from_last_name']);
       expect(map['from_email'], originalData['from_email']);
-      expect(map['from_profile_image_url'], originalData['from_profile_image_url']);
+      expect(map['from_profile_image_url'],
+          originalData['from_profile_image_url']);
       expect(map['to_uid'], originalData['to_uid']);
       expect(map['status'], originalData['status']);
     });

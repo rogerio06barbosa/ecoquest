@@ -47,7 +47,6 @@ void main() {
         'points': AchievementType.points,
         'friends': AchievementType.friends,
         'leaderboard': AchievementType.leaderboard,
-        'clan': AchievementType.clan,
         'streak': AchievementType.streak,
         'unknown_value': AchievementType.other,
         '': AchievementType.other,
@@ -82,7 +81,8 @@ void main() {
     }
 
     test('ecoTasks → "eco actions"', () {
-      expect(makeModel(type: AchievementType.ecoTasks).progressLabel, 'eco actions');
+      expect(makeModel(type: AchievementType.ecoTasks).progressLabel,
+          'eco actions');
     });
 
     test('points → "points"', () {
@@ -94,23 +94,25 @@ void main() {
     });
 
     test('leaderboard → "rank"', () {
-      expect(makeModel(type: AchievementType.leaderboard).progressLabel, 'rank');
+      expect(
+          makeModel(type: AchievementType.leaderboard).progressLabel, 'rank');
     });
-
-    test('clan → "FIXME"', () {
-      expect(makeModel(type: AchievementType.clan).progressLabel, 'FIXME');
-    });
-
     test('streak → "days"', () {
       expect(makeModel(type: AchievementType.streak).progressLabel, 'days');
     });
 
     test('other with requiredCount == 1 → "" (binary)', () {
-      expect(makeModel(type: AchievementType.other, requiredCount: 1).progressLabel, '');
+      expect(
+          makeModel(type: AchievementType.other, requiredCount: 1)
+              .progressLabel,
+          '');
     });
 
     test('other with requiredCount > 1 → "social actions"', () {
-      expect(makeModel(type: AchievementType.other, requiredCount: 5).progressLabel, 'social actions');
+      expect(
+          makeModel(type: AchievementType.other, requiredCount: 5)
+              .progressLabel,
+          'social actions');
     });
   });
 
@@ -143,7 +145,8 @@ void main() {
     });
 
     test('false when type is not other, even with requiredCount == 1', () {
-      for (final type in AchievementType.values.where((t) => t != AchievementType.other)) {
+      for (final type
+          in AchievementType.values.where((t) => t != AchievementType.other)) {
         expect(
           makeModel(type: type, requiredCount: 1).isBinary,
           isFalse,

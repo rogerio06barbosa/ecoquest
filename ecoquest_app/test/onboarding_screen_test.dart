@@ -60,7 +60,8 @@ void main() {
       expect(find.text('Ready to Go?'), findsOneWidget);
     });
 
-    testWidgets('Get Started navigates to login', (tester) async {
+    testWidgets('Get Started shows notification permission dialog',
+        (tester) async {
       await tester.pumpWidget(_wrap());
 
       await tester.fling(find.byType(PageView), const Offset(-800, 0), 1000);
@@ -69,6 +70,24 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Get Started'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Allow Notifications'), findsOneWidget);
+    });
+
+    testWidgets('Get Started navigates to login after dismissing dialog',
+        (tester) async {
+      await tester.pumpWidget(_wrap());
+
+      await tester.fling(find.byType(PageView), const Offset(-800, 0), 1000);
+      await tester.pumpAndSettle();
+      await tester.fling(find.byType(PageView), const Offset(-800, 0), 1000);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Get Started'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Not Now'));
       await tester.pumpAndSettle();
 
       expect(find.text('Login Page'), findsOneWidget);

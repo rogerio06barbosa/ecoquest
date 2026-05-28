@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-
-import 'package:ecoquest_app/models/friend_model.dart'; // adjust import path as needed
+import 'package:ecoquest_app/models/friend_model.dart';
 
 void main() {
   group('FriendModel constructor', () {
@@ -144,7 +143,8 @@ void main() {
     });
 
     test('uses default when profileImageUrl is null', () {
-      final friend = FriendModel.fromFirestore({'profileImageUrl': null}, 'uid-5');
+      final friend =
+          FriendModel.fromFirestore({'profileImageUrl': null}, 'uid-5');
       expect(friend.profileImageUrl, '');
     });
 

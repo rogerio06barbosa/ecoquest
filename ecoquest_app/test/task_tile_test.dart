@@ -4,12 +4,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ecoquest_app/models/eco_task.dart';
 import 'package:ecoquest_app/widgets/task_tile.dart';
 
-EcoTask _task({bool isClaimed = false}) => EcoTask(
+EcoTask _task({
+  bool isClaimed = false,
+  bool requiresVerification = false,
+  String? proofUrl,
+}) =>
+    EcoTask(
       id: 'task_1',
       title: 'Use a reusable cup',
       description: 'Bring your own cup',
       points: 20,
       isClaimed: isClaimed,
+      requiresVerification: requiresVerification,
+      proofUrl: proofUrl,
     );
 
 Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
@@ -107,6 +114,90 @@ void main() {
 
       expect(find.byIcon(Icons.check_box), findsNothing);
       expect(find.byIcon(Icons.check_box_outline_blank), findsNothing);
+    });
+  });
+
+  group('TaskTile verification UI', () {
+    testWidgets(
+        'Shows "Proof required" when task needs verification and has no proof',
+        (tester) async {
+      await tester.pumpWidget(_wrap(TaskTile(
+        task: _task(requiresVerification: true),
+        isSelected: false,
+        isClaimed: false,
+        onTap: () {},
+      )));
+
+      expect(find.text('Proof required'), findsOneWidget);
+    });
+
+    testWidgets('Shows "Proof uploaded" when task has proof', (tester) async {
+      await tester.pumpWidget(_wrap(TaskTile(
+        task: _task(requiresVerification: true, proofUrl: 'proof_stored'),
+        isSelected: false,
+        isClaimed: false,
+        onTap: () {},
+      )));
+
+      expect(find.text('Proof uploaded'), findsOneWidget);
+    });
+
+    testWidgets(
+        'Does not show proof subtitle when task does not require verification',
+        (tester) async {
+      await tester.pumpWidget(_wrap(TaskTile(
+        task: _task(),
+        isSelected: false,
+        isClaimed: false,
+        onTap: () {},
+      )));
+
+      expect(find.text('Proof required'), findsNothing);
+      expect(find.text('Proof uploaded'), findsNothing);
+    });
+
+    testWidgets('Does not show proof subtitle when task is claimed',
+        (tester) async {
+      await tester.pumpWidget(_wrap(TaskTile(
+        task: _task(requiresVerification: true, isClaimed: true),
+        isSelected: false,
+        isClaimed: true,
+        onTap: () {},
+      )));
+
+      expect(find.text('Proof required'), findsNothing);
+    });
+
+    testWidgets('Camera icon is shown for unclaimed verification task',
+        (tester) async {
+      await tester.pumpWidget(_wrap(TaskTile(
+        task: _task(requiresVerification: true),
+        isSelected: false,
+        isClaimed: false,
+        onTap: () {},
+        onUploadProof: () {},
+      )));
+
+      expect(
+        find.byIcon(Icons.camera_alt_outlined).evaluate().length +
+            find.byIcon(Icons.camera_alt).evaluate().length,
+        greaterThan(0),
+      );
+    });
+
+    testWidgets('onUploadProof is called when camera icon is tapped',
+        (tester) async {
+      bool proofTapped = false;
+      await tester.pumpWidget(_wrap(TaskTile(
+        task: _task(requiresVerification: true),
+        isSelected: false,
+        isClaimed: false,
+        onTap: () {},
+        onUploadProof: () => proofTapped = true,
+      )));
+
+      await tester.tap(find.byIcon(Icons.camera_alt_outlined).last);
+      expect(proofTapped, isTrue);
     });
   });
 }

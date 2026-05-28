@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ecoquest_app/models/eco_task.dart'; 
+import 'package:ecoquest_app/models/eco_task.dart';
 
 void main() {
   group('EcoTask constructor', () {
@@ -115,6 +115,71 @@ void main() {
         'points': 10,
       });
       expect(task.isClaimed, false);
+    });
+
+    test('requiresVerification defaults to false when missing', () {
+      final task = EcoTask.fromFirestore('doc-10', {});
+      expect(task.requiresVerification, false);
+    });
+
+    test('requiresVerification is true when set in data', () {
+      final task = EcoTask.fromFirestore('doc-11', {
+        'requiresVerification': true,
+      });
+      expect(task.requiresVerification, true);
+    });
+
+    test('proofUrl is null when missing from data', () {
+      final task = EcoTask.fromFirestore('doc-12', {});
+      expect(task.proofUrl, isNull);
+    });
+
+    test('proofUrl is parsed correctly when present', () {
+      final task = EcoTask.fromFirestore('doc-13', {
+        'proofUrl': 'proof_stored',
+      });
+      expect(task.proofUrl, 'proof_stored');
+    });
+
+    test('proofUrl is mutable', () {
+      final task = EcoTask.fromFirestore('doc-14', {});
+      expect(task.proofUrl, isNull);
+      task.proofUrl = 'proof_stored';
+      expect(task.proofUrl, 'proof_stored');
+    });
+  });
+
+  group('EcoTask constructor - verification fields', () {
+    test('requiresVerification defaults to false', () {
+      final task = EcoTask(
+        id: 'v-1',
+        title: 'Verify me',
+        description: 'desc',
+        points: 30,
+      );
+      expect(task.requiresVerification, false);
+    });
+
+    test('requiresVerification can be set to true', () {
+      final task = EcoTask(
+        id: 'v-2',
+        title: 'Photo task',
+        description: 'Take a photo',
+        points: 50,
+        requiresVerification: true,
+      );
+      expect(task.requiresVerification, true);
+    });
+
+    test('proofUrl can be set at construction', () {
+      final task = EcoTask(
+        id: 'v-3',
+        title: 'Photo task',
+        description: 'Take a photo',
+        points: 50,
+        proofUrl: 'proof_stored',
+      );
+      expect(task.proofUrl, 'proof_stored');
     });
   });
 }

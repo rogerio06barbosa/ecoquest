@@ -7,7 +7,6 @@ void main() {
     final tDateTime = DateTime(2026, 5, 28, 12, 0, 0);
     final tTimestamp = Timestamp.fromDate(tDateTime);
 
-    // 1. Teste de Inicialização e Valores Padrão
     test('deve inicializar com os valores padrão corretos', () {
       final user = UserModel(
         uid: 'user_123',
@@ -36,8 +35,9 @@ void main() {
       expect(user.dailyGoal, 100);
     });
 
-    // 2. Teste do método toMap()
-    test('toMap() deve retornar um Map válido convertendo DateTime para Timestamp', () {
+    test(
+        'toMap() deve retornar um Map válido convertendo DateTime para Timestamp',
+        () {
       final user = UserModel(
         uid: 'user_123',
         firstName: 'Jane',
@@ -81,8 +81,9 @@ void main() {
       expect(map['dailyGoal'], 200);
     });
 
-    // 3. Teste do UserModel.fromFirestore() com dados completos
-    test('fromFirestore() deve mapear corretamente a partir de dados válidos do Firestore', () {
+    test(
+        'fromFirestore() deve mapear corretamente a partir de dados válidos do Firestore',
+        () {
       final firestoreData = {
         'first_name': 'Carlos',
         'last_name': 'Silva',
@@ -123,8 +124,9 @@ void main() {
       expect(user.dailyGoal, 150);
     });
 
-    // 4. Teste do UserModel.fromFirestore() lidando com valores nulos/ausentes (Fallbacks)
-    test('fromFirestore() deve usar fallbacks seguros se vierem campos em falta', () {
+    test(
+        'fromFirestore() deve usar fallbacks seguros se vierem campos em falta',
+        () {
       final Map<String, dynamic> emptyFirestoreData = {};
 
       final user = UserModel.fromFirestore(emptyFirestoreData, 'id_vazio');
@@ -145,8 +147,9 @@ void main() {
       expect(user.dailyGoal, 100);
     });
 
-    // 5. Teste do método copyWith()
-    test('copyWith() deve alterar apenas os campos fornecidos mantendo os restantes', () {
+    test(
+        'copyWith() deve alterar apenas os campos fornecidos mantendo os restantes',
+        () {
       final originalUser = UserModel(
         uid: 'user_orig',
         firstName: 'Original',
@@ -161,11 +164,9 @@ void main() {
         points: 999,
       );
 
-      // Campos alterados
       expect(updatedUser.firstName, 'Modificado');
       expect(updatedUser.points, 999);
 
-      // Campos herdados que devem permanecer intactos
       expect(updatedUser.uid, 'user_orig');
       expect(updatedUser.lastName, 'Name');
       expect(updatedUser.email, 'orig@test.com');
