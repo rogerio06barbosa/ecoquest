@@ -10,6 +10,7 @@ import '../models/services/achievement_service.dart';
 import '../models/services/ai_service.dart';
 import '../widgets/daily_goal_dialog.dart';
 import '../widgets/weekly_goal_dialog.dart';
+import '../widgets/task_proof_sheet.dart';
 import '../models/services/notification_service.dart';
 
 class EcoTaskPage extends StatefulWidget {
@@ -147,6 +148,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       }
 
       final batch = firestore.batch();
+      final List<DocumentReference> newTaskRefs = [];
 
       if (selectedDocs.isNotEmpty) {
         for (var doc in selectedDocs) {
@@ -161,7 +163,9 @@ class EcoTaskPageState extends State<EcoTaskPage> {
             'description': data['description'],
             'points': 50,
             'createdAt': FieldValue.serverTimestamp(),
+            'requiresVerification': data['requiresVerification'] ?? false,
           });
+          newTaskRefs.add(newDocRef);
         }
       } else {
         final aiService = AIService();
@@ -178,8 +182,20 @@ class EcoTaskPageState extends State<EcoTaskPage> {
             'description': taskData['description'],
             'points': 50,
             'createdAt': FieldValue.serverTimestamp(),
+            'requiresVerification': false,
           });
+          newTaskRefs.add(newDocRef);
         }
+      }
+
+      if (newTaskRefs.length >= 2) {
+        final indices = List<int>.generate(newTaskRefs.length, (i) => i)
+          ..shuffle();
+        for (final idx in indices.take(2)) {
+          batch.update(newTaskRefs[idx], {'requiresVerification': true});
+        }
+      } else if (newTaskRefs.length == 1) {
+        batch.update(newTaskRefs.first, {'requiresVerification': true});
       }
 
       if (isManualRefill) {
@@ -280,6 +296,32 @@ class EcoTaskPageState extends State<EcoTaskPage> {
 
   Future<void> claimPoints() async {
     if (selectedTaskIds.isEmpty) return;
+
+    if (!widget.isOnline) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Row(
+              children: [
+                Icon(Icons.cloud_off, color: Colors.white, size: 18),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Offline mode: Task saved. Points will sync when connection is restored.',
+                    style: TextStyle(fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: Colors.orange.shade700,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
+      return;
+    }
+
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
@@ -289,6 +331,31 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         .toList();
 
     if (tasksToClaim.isEmpty) return;
+
+    final missingProof = tasksToClaim
+        .where((t) =>
+            t.requiresVerification &&
+            (t.proofUrl == null || t.proofUrl!.isEmpty))
+        .toList();
+
+    if (missingProof.isNotEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              missingProof.length == 1
+                  ? '📷 "${missingProof.first.title}" requires proof. Tap the camera icon to upload.'
+                  : '📷 ${missingProof.length} tasks require proof before claiming.',
+            ),
+            backgroundColor: Colors.orange.shade700,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
+      return;
+    }
+
     final int earnedPoints = tasksToClaim.fold(0, (acc, t) => acc + t.points);
 
     try {
@@ -361,6 +428,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
             'task_id': task.id,
             'points': task.points,
             'claimed_at': FieldValue.serverTimestamp(),
+            if (task.proofUrl != null) 'proof_url': task.proofUrl,
           });
         }
       });
@@ -446,6 +514,33 @@ class EcoTaskPageState extends State<EcoTaskPage> {
                             isSelected: selectedTaskIds.contains(task.id),
                             isClaimed: task.isClaimed,
                             onTap: () => toggleTaskSelection(task),
+                            onUploadProof:
+                                task.requiresVerification && !task.isClaimed
+                                    ? () {
+                                        final user =
+                                            FirebaseAuth.instance.currentUser;
+                                        if (user == null) return;
+                                        showTaskProofSheet(
+                                          context,
+                                          userId: user.uid,
+                                          taskId: task.id,
+                                          taskTitle: task.title,
+                                          taskDescription: task.description,
+                                          existingProofUrl: task.proofUrl,
+                                          onProofUploaded: (url) {
+                                            if (mounted) {
+                                              setState(() {
+                                                task.proofUrl = url;
+                                                selectedTaskIds
+                                                  ..clear()
+                                                  ..add(task.id);
+                                              });
+                                              claimPoints();
+                                            }
+                                          },
+                                        );
+                                      }
+                                    : null,
                           );
                         },
                       ),

@@ -4,6 +4,8 @@ class EcoTask {
   final String description;
   final int points;
   bool isClaimed;
+  final bool requiresVerification;
+  String? proofUrl;
 
   EcoTask({
     required this.id,
@@ -11,6 +13,8 @@ class EcoTask {
     required this.description,
     required this.points,
     this.isClaimed = false,
+    this.requiresVerification = false,
+    this.proofUrl,
   });
 
   factory EcoTask.fromFirestore(String id, Map<String, dynamic> data) {
@@ -19,6 +23,9 @@ class EcoTask {
       title: data['title'] ?? '',
       description: data['description'] ?? '',
       points: (data['points'] ?? 0) as int,
+      isClaimed: data['isClaimed'] ?? false,
+      requiresVerification: data['requiresVerification'] ?? false,
+      proofUrl: data['proofUrl'] as String?,
     );
   }
 }

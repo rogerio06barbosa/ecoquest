@@ -6,6 +6,7 @@ class TaskTile extends StatelessWidget {
   final bool isSelected;
   final bool isClaimed;
   final VoidCallback onTap;
+  final VoidCallback? onUploadProof;
 
   const TaskTile({
     super.key,
@@ -13,10 +14,14 @@ class TaskTile extends StatelessWidget {
     required this.isSelected,
     required this.isClaimed,
     required this.onTap,
+    this.onUploadProof,
   });
 
   @override
   Widget build(BuildContext context) {
+    final hasProof = task.proofUrl != null && task.proofUrl!.isNotEmpty;
+    final needsProof = task.requiresVerification && !isClaimed;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -47,12 +52,76 @@ class TaskTile extends StatelessWidget {
               color: isClaimed ? Colors.grey : Colors.black87,
             ),
           ),
-          trailing: Text(
-            '+${task.points} pts',
-            style: TextStyle(
-              color: isClaimed ? Colors.grey : Colors.green,
-              fontWeight: FontWeight.bold,
-            ),
+          subtitle: needsProof
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        hasProof
+                            ? Icons.check_circle
+                            : Icons.camera_alt_outlined,
+                        size: 11,
+                        color: hasProof
+                            ? Colors.green.shade600
+                            : Colors.orange.shade700,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        hasProof ? 'Proof uploaded' : 'Proof required',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: hasProof
+                              ? Colors.green.shade600
+                              : Colors.orange.shade700,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : null,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (task.requiresVerification && !isClaimed)
+                GestureDetector(
+                  onTap: onUploadProof,
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: hasProof
+                            ? Colors.green.shade50
+                            : Colors.orange.shade50,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: hasProof
+                              ? Colors.green.shade300
+                              : Colors.orange.shade300,
+                        ),
+                      ),
+                      child: Icon(
+                        hasProof ? Icons.camera_alt : Icons.camera_alt_outlined,
+                        size: 16,
+                        color: hasProof
+                            ? Colors.green.shade600
+                            : Colors.orange.shade700,
+                      ),
+                    ),
+                  ),
+                ),
+              Text(
+                '+${task.points} pts',
+                style: TextStyle(
+                  color: isClaimed ? Colors.grey : Colors.green,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
         ),
       ),

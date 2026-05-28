@@ -53,8 +53,7 @@ class NotificationService {
       final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
           _notificationsPlugin.resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin>();
-      granted =
-          await androidPlugin?.requestNotificationsPermission() ?? false;
+      granted = await androidPlugin?.requestNotificationsPermission() ?? false;
     } else if (Platform.isIOS) {
       final IOSFlutterLocalNotificationsPlugin? iosPlugin =
           _notificationsPlugin.resolvePlatformSpecificImplementation<
@@ -227,7 +226,8 @@ class NotificationService {
     await showNotificationInternal(
       id: 5,
       title: '🎉 Daily goal reached!',
-      body: "Amazing! You've hit your daily points goal. Keep up the great work!",
+      body:
+          "Amazing! You've hit your daily points goal. Keep up the great work!",
     );
   }
 
@@ -235,7 +235,8 @@ class NotificationService {
     await showNotificationInternal(
       id: 6,
       title: '🏆 Weekly goal reached!',
-      body: "Incredible! You've reached your weekly points goal. You're on fire! 🔥",
+      body:
+          "Incredible! You've reached your weekly points goal. You're on fire! 🔥",
     );
   }
 
