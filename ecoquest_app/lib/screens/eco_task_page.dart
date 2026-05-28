@@ -9,6 +9,7 @@ import '../widgets/task_tile.dart';
 import '../models/services/achievement_service.dart';
 import '../models/services/ai_service.dart';
 import '../widgets/daily_goal_dialog.dart';
+import '../widgets/weekly_goal_dialog.dart';
 
 class EcoTaskPage extends StatefulWidget {
   final bool isOnline;
@@ -33,7 +34,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
   int dailyGoalPoints = 100;
 
   int weeklyEarnedPoints = 0;
-  static const int weeklyTotalPoints = 350;
+  int weeklyGoalPoints = 350;
 
   final Set<String> selectedTaskIds = {};
   List<EcoTask> allTasks = [];
@@ -549,7 +550,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
 
   Widget _buildWeeklyProgressBar() {
     final double percent =
-        (weeklyEarnedPoints / weeklyTotalPoints).clamp(0.0, 1.0);
+        (weeklyEarnedPoints / weeklyGoalPoints).clamp(0.0, 1.0);
     final int percentInt = (percent * 100).round();
 
     return Container(
@@ -561,16 +562,45 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                "This week's progress",
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.green.shade700,
-                  fontWeight: FontWeight.w500,
+              GestureDetector(
+                onTap: () async {
+                  final user = FirebaseAuth.instance.currentUser;
+                  if (user == null) return;
+                  await showWeeklyGoalDialog(
+                    context,
+                    userId: user.uid,
+                    currentGoal: weeklyGoalPoints,
+                  );
+                  if (!mounted) return;
+                  final doc = await FirebaseFirestore.instance
+                      .collection('users')
+                      .doc(user.uid)
+                      .get();
+                  if (mounted) {
+                    setState(() {
+                      weeklyGoalPoints =
+                          (doc.data()?['weeklyGoal'] ?? 350) as int;
+                    });
+                  }
+                },
+                child: Row(
+                  children: [
+                    Text(
+                      "This week's progress",
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.green.shade700,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(Icons.edit_outlined,
+                        size: 13, color: Colors.green.shade500),
+                  ],
                 ),
               ),
               Text(
-                "$weeklyEarnedPoints / $weeklyTotalPoints pts ($percentInt%)",
+                "$weeklyEarnedPoints / $weeklyGoalPoints pts ($percentInt%)",
                 style: TextStyle(
                   fontSize: 13,
                   color: Colors.green.shade700,
@@ -622,6 +652,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           allTasks = loadedTasks;
           totalPoints = (userDoc.data()?['points'] ?? 0) as int;
           dailyGoalPoints = (userDoc.data()?['dailyGoal'] ?? 100) as int;
+          weeklyGoalPoints = (userDoc.data()?['weeklyGoal'] ?? 350) as int;
           isLoading = false;
         });
       }

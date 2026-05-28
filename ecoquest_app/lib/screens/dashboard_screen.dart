@@ -27,14 +27,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   final QuizService _quizService = QuizService();
 
-  //bool _isGenerating = false;
-
   @override
   void initState() {
     super.initState();
     _checkAchievements();
-    // Check streak status every time the dashboard is opened and notify the
-    // user if their streak is at risk of being lost or was already reset.
     NotificationService().checkStreakAndNotify();
   }
 
