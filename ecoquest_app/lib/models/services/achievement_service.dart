@@ -22,10 +22,9 @@ class AchievementService {
     AchievementType.ecoTasks: 0,
     AchievementType.points: 1,
     AchievementType.friends: 2,
-    AchievementType.clan: 3,
-    AchievementType.leaderboard: 4,
-    AchievementType.streak: 5,
-    AchievementType.other: 6,
+    AchievementType.leaderboard: 3,
+    AchievementType.streak: 4,
+    AchievementType.other: 5,
   };
 
   Future<List<AchievementModel>> checkOnStartup() async {

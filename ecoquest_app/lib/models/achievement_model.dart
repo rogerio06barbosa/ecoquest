@@ -5,7 +5,6 @@ enum AchievementType {
   points,
   friends,
   leaderboard,
-  clan,
   streak,
   other
 }
@@ -46,8 +45,6 @@ class AchievementModel {
         return AchievementType.friends;
       case 'leaderboard':
         return AchievementType.leaderboard;
-      case 'clan':
-        return AchievementType.clan;
       case 'streak':
         return AchievementType.streak;
       default:
@@ -65,8 +62,6 @@ class AchievementModel {
         return 'friends';
       case AchievementType.leaderboard:
         return 'rank';
-      case AchievementType.clan:
-        return 'FIXME';
       case AchievementType.streak:
         return 'days';
       case AchievementType.other:
