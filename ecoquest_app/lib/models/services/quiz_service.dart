@@ -26,7 +26,7 @@ class QuizService {
 
       final difference = DateTime.now().difference(lastDate.toDate());
 
-      return difference.inHours < 3;
+      return difference.inHours < 24;
     } catch (e) {
       debugPrint("Error verifying quiz lock: $e");
       return false;
@@ -67,18 +67,14 @@ class QuizService {
       final doc = await _db.collection('users').doc(_userId).get();
       final lastDate = doc.data()?['lastQuizDate'] as Timestamp?;
 
-      if (lastDate == null) return "";
+      if (lastDate == null) return "0h";
 
-      final nextAvailable = lastDate.toDate().add(const Duration(hours: 3));
+      final nextAvailable = lastDate.toDate().add(const Duration(hours: 24));
       final remaining = nextAvailable.difference(DateTime.now());
 
-      if (remaining.isNegative) return "";
+      if (remaining.isNegative) return "0h";
 
-      if (remaining.inHours > 0) {
-        return "${remaining.inHours}h ${remaining.inMinutes.remainder(60)}m";
-      } else {
-        return "${remaining.inMinutes}m";
-      }
+      return "${remaining.inHours}h";
     } catch (e) {
       debugPrint("Error getting time remaining: $e");
       return "";

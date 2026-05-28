@@ -71,27 +71,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
           .doc(currentUser!.uid)
           .snapshots(),
       builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return const Scaffold(
-              body: Center(child: Text('Error loading data.')));
-        }
-
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-              body: Center(child: CircularProgressIndicator()));
-        }
-
-        if (!snapshot.hasData || !snapshot.data!.exists) {
-          return Scaffold(
-              body: Center(
-                  child: Text('Hi, ${currentUser!.displayName ?? "User"}')));
-        }
-
-        final data = snapshot.data!.data() as Map<String, dynamic>;
-        final userData = UserModel.fromFirestore(data, snapshot.data!.id);
+        final userData = snapshot.hasData && snapshot.data!.exists
+            ? UserModel.fromFirestore(
+                snapshot.data!.data() as Map<String, dynamic>,
+                snapshot.data!.id,
+              )
+            : null;
 
         final bool hasSavedProgress =
-            userData.quizCache != null && userData.quizCache!.isNotEmpty;
+            userData?.quizCache != null && userData!.quizCache!.isNotEmpty;
 
         return Scaffold(
           appBar: PreferredSize(
@@ -106,7 +94,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 padding: const EdgeInsets.only(left: 20.0),
                 child: Center(
                   child: ProfileAvatar(
-                    imageUrl: userData.profileImageUrl,
+                    imageUrl: userData?.profileImageUrl ?? '',
                     radius: 30,
                     showEditIcon: false,
                     onTap: () {
@@ -122,83 +110,96 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               actions: [
                 IconButton(
+                  key: const Key('dashboard_logout'),
                   onPressed: () => _logout(context),
                   icon: const Icon(Icons.logout),
                 ),
               ],
             ),
           ),
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Welcome, ${userData.firstName}!',
-                    style: const TextStyle(
-                        fontSize: 28, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      if (userData.currentStreak > 0)
-                        _buildStreakBadge(userData.currentStreak),
-                      if (userData.currentStreak > 0) const SizedBox(width: 10),
-                      PointsBadge(points: userData.points),
-                    ],
-                  ),
-                  const SizedBox(height: 25),
-                  _buildHistoryCalendar(userData.completedDates),
-                  const SizedBox(height: 25),
-                  FutureBuilder<List<dynamic>>(
-                    future: Future.wait([
-                      _quizService.isQuizLocked(),
-                      _quizService.getTimeRemaining(),
-                    ]),
-                    builder: (context, serviceSnapshot) {
-                      final isLocked = serviceSnapshot.data?[0] ?? false;
-                      final timeRemaining = serviceSnapshot.data?[1] ?? "";
+          body: Builder(builder: (context) {
+            if (snapshot.hasError) {
+              return const Center(child: Text('Error loading data.'));
+            }
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (userData == null) {
+              return Center(
+                  child: Text('Hi, ${currentUser!.displayName ?? "User"}'));
+            }
+            return SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Welcome, ${userData.firstName}!',
+                      style: const TextStyle(
+                          fontSize: 28, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        if (userData.currentStreak > 0)
+                          _buildStreakBadge(userData.currentStreak),
+                        if (userData.currentStreak > 0)
+                          const SizedBox(width: 10),
+                        PointsBadge(points: userData.points),
+                      ],
+                    ),
+                    const SizedBox(height: 25),
+                    _buildHistoryCalendar(userData.completedDates),
+                    const SizedBox(height: 25),
+                    FutureBuilder<List<dynamic>>(
+                      future: Future.wait([
+                        _quizService.isQuizLocked(),
+                        _quizService.getTimeRemaining(),
+                      ]),
+                      builder: (context, serviceSnapshot) {
+                        final isLocked = serviceSnapshot.data?[0] ?? false;
+                        final timeRemaining = serviceSnapshot.data?[1] ?? "";
 
-                      return QuizInviteCard(
-                        isLocked: isLocked,
-                        timeRemaining: timeRemaining,
-                        hasProgress: hasSavedProgress,
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 25),
-                  _buildDashButton(
-                    context,
-                    label: 'Daily Eco-Tasks',
-                    icon: Icons.assignment_turned_in,
-                    route: '/ecotask',
-                    color: Colors.green.shade600,
-                  ),
-                  _buildDashButton(
-                    context,
-                    label: 'My Achievements',
-                    icon: Icons.emoji_events,
-                    route: '/achievements',
-                    color: Colors.orange.shade600,
-                  ),
-                  _buildDashButton(
-                    context,
-                    label: 'Leaderboard',
-                    icon: Icons.leaderboard,
-                    route: '/leaderboard',
-                    color: Colors.blue.shade600,
-                  ),
-                  _buildDashButton(
-                    context,
-                    label: 'Friends',
-                    icon: Icons.people,
-                    route: '/friends',
-                    color: Colors.deepPurple.shade600,
-                  ),
-                  const SizedBox(height: 40),
-                  /*
+                        return QuizInviteCard(
+                          isLocked: isLocked,
+                          timeRemaining: timeRemaining,
+                          hasProgress: hasSavedProgress,
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 25),
+                    _buildDashButton(
+                      context,
+                      label: 'Daily Eco-Tasks',
+                      icon: Icons.assignment_turned_in,
+                      route: '/ecotask',
+                      color: Colors.green.shade600,
+                    ),
+                    _buildDashButton(
+                      context,
+                      label: 'My Achievements',
+                      icon: Icons.emoji_events,
+                      route: '/achievements',
+                      color: Colors.orange.shade600,
+                    ),
+                    _buildDashButton(
+                      context,
+                      label: 'Leaderboard',
+                      icon: Icons.leaderboard,
+                      route: '/leaderboard',
+                      color: Colors.blue.shade600,
+                    ),
+                    _buildDashButton(
+                      context,
+                      label: 'Friends',
+                      icon: Icons.people,
+                      route: '/friends',
+                      color: Colors.deepPurple.shade600,
+                    ),
+                    const SizedBox(height: 40),
+                    /*
                   Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: ElevatedButton(
@@ -243,7 +244,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   )
                   */
-                  /*
+                    /*
                   const Divider(height: 50),
 
                   const Text('Admin Tools', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
@@ -281,10 +282,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   const SizedBox(height: 40),
                   */
-                ],
+                  ],
+                ),
               ),
-            ),
-          ),
+            );
+          }),
         );
       },
     );

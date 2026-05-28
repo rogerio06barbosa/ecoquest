@@ -8,6 +8,7 @@ import '../models/eco_task.dart';
 import '../widgets/task_tile.dart';
 import '../models/services/achievement_service.dart';
 import '../models/services/ai_service.dart';
+import '../widgets/daily_goal_dialog.dart';
 
 class EcoTaskPage extends StatefulWidget {
   final bool isOnline;
@@ -29,7 +30,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
   bool isUndo = false;
 
   int dailyEarnedPoints = 0;
-  static const int dailyGoalPoints = 100;
+  int dailyGoalPoints = 100;
 
   int weeklyEarnedPoints = 0;
   static const int weeklyTotalPoints = 350;
@@ -445,6 +446,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
 
   Widget _buildPointsHeader() {
     return Container(
+      key: const Key('points_display'),
       padding: const EdgeInsets.all(16),
       color: Colors.green.shade50,
       child: Row(
@@ -454,6 +456,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           const SizedBox(width: 8),
           Text(
             'Total Points: $totalPoints',
+            key: const Key('total_points_text'),
             style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -478,12 +481,41 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                "Today's progress",
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.green.shade700,
-                  fontWeight: FontWeight.w500,
+              GestureDetector(
+                onTap: () async {
+                  final user = FirebaseAuth.instance.currentUser;
+                  if (user == null) return;
+                  await showDailyGoalDialog(
+                    context,
+                    userId: user.uid,
+                    currentGoal: dailyGoalPoints,
+                  );
+                  if (!mounted) return;
+                  final doc = await FirebaseFirestore.instance
+                      .collection('users')
+                      .doc(user.uid)
+                      .get();
+                  if (mounted) {
+                    setState(() {
+                      dailyGoalPoints =
+                          (doc.data()?['dailyGoal'] ?? 100) as int;
+                    });
+                  }
+                },
+                child: Row(
+                  children: [
+                    Text(
+                      "Today's progress",
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.green.shade700,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(Icons.edit_outlined,
+                        size: 13, color: Colors.green.shade500),
+                  ],
                 ),
               ),
               Text(
@@ -589,6 +621,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         setState(() {
           allTasks = loadedTasks;
           totalPoints = (userDoc.data()?['points'] ?? 0) as int;
+          dailyGoalPoints = (userDoc.data()?['dailyGoal'] ?? 100) as int;
           isLoading = false;
         });
       }
@@ -753,6 +786,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         width: double.infinity,
         height: 50,
         child: ElevatedButton(
+          key: const Key('claim_points_button'),
           onPressed: selectedTaskIds.isEmpty
               ? null
               : (isUndoMode ? undoTaskCompletion : claimPoints),

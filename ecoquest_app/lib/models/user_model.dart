@@ -18,6 +18,7 @@ class UserModel {
   final List<String> completedDates;
   final String bio;
   final String profileImageUrl;
+  final int dailyGoal;
 
   UserModel({
     required this.uid,
@@ -37,6 +38,7 @@ class UserModel {
     this.completedDates = const [],
     this.bio = '',
     this.profileImageUrl = '',
+    this.dailyGoal = 100,
   });
 
   Map<String, dynamic> toMap() {
@@ -60,6 +62,7 @@ class UserModel {
       'completedDates': completedDates,
       'bio': bio,
       'profileImageUrl': profileImageUrl,
+      'dailyGoal': dailyGoal,
     };
   }
 
@@ -82,6 +85,7 @@ class UserModel {
       completedDates: List<String>.from(data['completedDates'] ?? []),
       bio: data['bio'] ?? '',
       profileImageUrl: data['profileImageUrl'] ?? '',
+      dailyGoal: data['dailyGoal'] ?? 100,
     );
   }
 
@@ -98,6 +102,7 @@ class UserModel {
     int? quizCurrentIndex,
     String? bio,
     String? profileImageUrl,
+    int? dailyGoal,
   }) {
     return UserModel(
       uid: uid,
@@ -114,6 +119,7 @@ class UserModel {
       quizCurrentIndex: quizCurrentIndex ?? this.quizCurrentIndex,
       bio: bio ?? this.bio,
       profileImageUrl: profileImageUrl ?? this.profileImageUrl,
+      dailyGoal: dailyGoal ?? this.dailyGoal,
     );
   }
 }
