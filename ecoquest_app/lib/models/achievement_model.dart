@@ -1,13 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-enum AchievementType {
-  ecoTasks,
-  points,
-  friends,
-  leaderboard,
-  streak,
-  other
-}
+enum AchievementType { ecoTasks, points, friends, leaderboard, streak, other }
 
 class AchievementModel {
   final String id;

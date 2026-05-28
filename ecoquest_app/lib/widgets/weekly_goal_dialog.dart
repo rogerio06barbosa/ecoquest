@@ -12,8 +12,7 @@ Future<void> showWeeklyGoalDialog(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) =>
-        _WeeklyGoalSheet(userId: userId, currentGoal: currentGoal),
+    builder: (_) => _WeeklyGoalSheet(userId: userId, currentGoal: currentGoal),
   );
 }
 
@@ -99,8 +98,7 @@ class _WeeklyGoalSheetState extends State<_WeeklyGoalSheet> {
                 selectedColor: Colors.green.shade600,
                 labelStyle: TextStyle(
                   color: selected ? Colors.white : Colors.black87,
-                  fontWeight:
-                      selected ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: selected ? FontWeight.bold : FontWeight.normal,
                 ),
               );
             }).toList(),
@@ -149,11 +147,9 @@ class _WeeklyGoalSheetState extends State<_WeeklyGoalSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('200 pts',
-                  style:
-                      TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+                  style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
               Text('3000 pts',
-                  style:
-                      TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+                  style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
             ],
           ),
           const SizedBox(height: 28),
@@ -176,8 +172,8 @@ class _WeeklyGoalSheetState extends State<_WeeklyGoalSheet> {
                           strokeWidth: 2, color: Colors.white),
                     )
                   : const Text('Save Goal',
-                      style: TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold)),
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             ),
           ),
         ],
