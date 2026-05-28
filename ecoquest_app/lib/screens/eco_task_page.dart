@@ -27,6 +27,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
   String? lastMessage;
   bool showMessage = false;
   bool isLoading = true;
+  bool isClaiming = false;
   bool isRefillButtonLocked = true;
   Timer? _countdownTimer;
   String remainingTime = "";
@@ -295,7 +296,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
   }
 
   Future<void> claimPoints() async {
-    if (selectedTaskIds.isEmpty) return;
+    if (selectedTaskIds.isEmpty || isClaiming) return;
+    setState(() => isClaiming = true);
 
     if (!widget.isOnline) {
       if (mounted) {
@@ -319,18 +321,25 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           ),
         );
       }
+      setState(() => isClaiming = false);
       return;
     }
 
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
+    if (user == null) {
+      setState(() => isClaiming = false);
+      return;
+    }
 
     final firestore = FirebaseFirestore.instance;
     final tasksToClaim = allTasks
         .where((t) => selectedTaskIds.contains(t.id) && !t.isClaimed)
         .toList();
 
-    if (tasksToClaim.isEmpty) return;
+    if (tasksToClaim.isEmpty) {
+      setState(() => isClaiming = false);
+      return;
+    }
 
     final missingProof = tasksToClaim
         .where((t) =>
@@ -352,6 +361,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
             duration: const Duration(seconds: 4),
           ),
         );
+        setState(() => isClaiming = false);
       }
       return;
     }
@@ -452,6 +462,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
             task.isClaimed = true;
           }
           selectedTaskIds.clear();
+          isClaiming = false;
         });
 
         final notifService = NotificationService();
@@ -478,6 +489,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         setState(() {
           lastMessage = 'Error claiming tasks';
           showMessage = true;
+          isClaiming = false;
         });
       }
     }
@@ -925,7 +937,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         height: 50,
         child: ElevatedButton(
           key: const Key('claim_points_button'),
-          onPressed: selectedTaskIds.isEmpty
+          onPressed: selectedTaskIds.isEmpty || isClaiming
               ? null
               : (isUndoMode ? undoTaskCompletion : claimPoints),
           style: ElevatedButton.styleFrom(
