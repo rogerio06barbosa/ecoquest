@@ -2,32 +2,36 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'dart:math'; 
+import 'dart:math';
 
 class AIService {
   final FirebaseFirestore _db;
-  final Future<GenerateContentResponse> Function(Iterable<Content> prompt) _generateContent;
+  final Future<GenerateContentResponse> Function(Iterable<Content> prompt)
+      _generateContent;
 
   AIService({
     FirebaseFirestore? db,
-    Future<GenerateContentResponse> Function(Iterable<Content> prompt)? generateContent,
+    Future<GenerateContentResponse> Function(Iterable<Content> prompt)?
+        generateContent,
   })  : _db = db ?? FirebaseFirestore.instance,
         _generateContent = generateContent ??
-            ((prompt) => FirebaseAI.googleAI().generativeModel(
+            ((prompt) => FirebaseAI.googleAI()
+                .generativeModel(
                   model: 'gemini-3-flash-preview',
-                ).generateContent(prompt));
+                )
+                .generateContent(prompt));
 
   final List<String> _ecoTopics = [
-    'water conservation', 
-    'energy efficiency', 
-    'recycling and waste sorting', 
-    'sustainable mobility and transport', 
-    'reducing single-use plastics', 
-    'sustainable food and zero waste', 
+    'water conservation',
+    'energy efficiency',
+    'recycling and waste sorting',
+    'sustainable mobility and transport',
+    'reducing single-use plastics',
+    'sustainable food and zero waste',
     'composting and gardening',
-    'sustainable fashion and second-hand clothing', 
+    'sustainable fashion and second-hand clothing',
     'e-waste and batteries',
-    'digital pollution and cloud storage', 
+    'digital pollution and cloud storage',
     'biodiversity preservation'
   ];
 
@@ -36,9 +40,10 @@ class AIService {
       final random = Random();
       String randomTopic = _ecoTopics[random.nextInt(_ecoTopics.length)];
 
-      final msg = "Generate $count unique eco-friendly daily tasks strictly focused on the topic of '$randomTopic'. "
+      final msg =
+          "Generate $count unique eco-friendly daily tasks strictly focused on the topic of '$randomTopic'. "
           "Return strictly raw JSON: [{'title': '...', 'description': '...'}]. No markdown, no conversational text.";
-      
+
       final response = await _generateContent([Content.text(msg)]);
       return response.text ?? "[]";
     } catch (e) {
@@ -49,7 +54,7 @@ class AIService {
 
   Future<void> populateTasksPool(int totalToGenerate) async {
     int generated = 0;
-    const stepSize = 10; 
+    const stepSize = 10;
 
     while (generated < totalToGenerate) {
       int remaining = totalToGenerate - generated;
@@ -71,13 +76,17 @@ class AIService {
       final random = Random();
       String randomTopic = _ecoTopics[random.nextInt(_ecoTopics.length)];
 
-      final msg = "Generate $count unique eco-friendly daily tasks strictly focused on the topic of '$randomTopic'. "
+      final msg =
+          "Generate $count unique eco-friendly daily tasks strictly focused on the topic of '$randomTopic'. "
           "Return strictly raw JSON format without markdown: [{'title': '...', 'description': '...'}].";
 
       final response = await _generateContent([Content.text(msg)]);
 
       if (response.text != null) {
-        String cleanJson = response.text!.replaceAll('```json', '').replaceAll('```', '').trim();
+        String cleanJson = response.text!
+            .replaceAll('```json', '')
+            .replaceAll('```', '')
+            .trim();
         List<dynamic> newTasks = jsonDecode(cleanJson);
         final collection = _db.collection('tasks_pool');
 
@@ -90,7 +99,7 @@ class AIService {
               'title': t['title'].toString(),
               'description': t['description'].toString(),
               'topic': randomTopic,
-              'randomToken': random.nextDouble(), 
+              'randomToken': random.nextDouble(),
               'createdAt': FieldValue.serverTimestamp(),
             });
             operationCount++;
@@ -118,9 +127,10 @@ class AIService {
       final random = Random();
       String randomTopic = _ecoTopics[random.nextInt(_ecoTopics.length)];
 
-      final msg = "Generate $count unique multiple-choice questions about sustainability, specifically focusing on '$randomTopic'. "
+      final msg =
+          "Generate $count unique multiple-choice questions about sustainability, specifically focusing on '$randomTopic'. "
           "Return strictly raw JSON: [{'question': '...', 'options': ['...', '...', '...', '...'], 'answer': '...'}]. No markdown.";
-      
+
       final response = await _generateContent([Content.text(msg)]);
       return response.text ?? "[]";
     } catch (e) {
@@ -142,7 +152,7 @@ class AIService {
         generated += currentRequestCount;
         debugPrint("🚀 Questions Progress: $generated/$totalToGenerate added.");
       }
-      
+
       await Future.delayed(const Duration(seconds: 12));
     }
     debugPrint("✅ Questions Pool populated successfully!");
@@ -153,13 +163,17 @@ class AIService {
       final random = Random();
       String randomTopic = _ecoTopics[random.nextInt(_ecoTopics.length)];
 
-      final msg = "Generate $count unique multiple-choice questions about sustainability, specifically focusing on '$randomTopic'. "
+      final msg =
+          "Generate $count unique multiple-choice questions about sustainability, specifically focusing on '$randomTopic'. "
           "Return strictly raw JSON format: [{'question': '...', 'options': ['...', '...', '...', '...'], 'answer': '...'}]. No markdown.";
 
       final response = await _generateContent([Content.text(msg)]);
 
       if (response.text != null) {
-        String cleanJson = response.text!.replaceAll('```json', '').replaceAll('```', '').trim();
+        String cleanJson = response.text!
+            .replaceAll('```json', '')
+            .replaceAll('```', '')
+            .trim();
         List<dynamic> newQuestions = jsonDecode(cleanJson);
         final collection = _db.collection('questions_pool');
 
@@ -167,12 +181,14 @@ class AIService {
         int operationCount = 0;
 
         for (var q in newQuestions) {
-          if (q['question'] != null && q['answer'] != null && q['options'] != null) {
+          if (q['question'] != null &&
+              q['answer'] != null &&
+              q['options'] != null) {
             batch.set(collection.doc(), {
               'question': q['question'].toString(),
               'options': List<String>.from(q['options']),
               'answer': q['answer'].toString(),
-              'topic': randomTopic, 
+              'topic': randomTopic,
               'randomToken': random.nextDouble(),
               'createdAt': FieldValue.serverTimestamp(),
             });

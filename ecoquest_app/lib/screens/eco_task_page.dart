@@ -63,8 +63,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         if (mounted) {
           setState(() {
             isRefillButtonLocked = true;
-            remainingTime =
-                "${difference.inHours.toString().padLeft(2, '0')}h"
+            remainingTime = "${difference.inHours.toString().padLeft(2, '0')}h"
                 "${(difference.inMinutes % 60).toString().padLeft(2, '0')}m";
           });
         }
@@ -108,7 +107,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     super.dispose();
   }
 
-  Future<void> _refillTasksIfNeeded(int currentCount, {int target = 10, bool isManualRefill = false}) async {
+  Future<void> _refillTasksIfNeeded(int currentCount,
+      {int target = 10, bool isManualRefill = false}) async {
     if (currentCount >= 10) return;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
@@ -124,7 +124,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       if (toAdd <= 0) return;
 
       final double randomTarget = Random().nextDouble();
-      
+
       var poolSnap = await firestore
           .collection('tasks_pool')
           .where('randomToken', isGreaterThanOrEqualTo: randomTarget)
@@ -148,7 +148,11 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       if (selectedDocs.isNotEmpty) {
         for (var doc in selectedDocs) {
           final data = doc.data() as Map<String, dynamic>;
-          final newDocRef = firestore.collection('users').doc(user.uid).collection('eco_tasks').doc();
+          final newDocRef = firestore
+              .collection('users')
+              .doc(user.uid)
+              .collection('eco_tasks')
+              .doc();
           batch.set(newDocRef, {
             'title': data['title'],
             'description': data['description'],
@@ -157,11 +161,15 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           });
         }
       } else {
-        final aiService = AIService(); 
+        final aiService = AIService();
         String response = await aiService.generateTasks(count: toAdd);
         List<dynamic> aiTasks = jsonDecode(response);
         for (var taskData in aiTasks) {
-          final newDocRef = firestore.collection('users').doc(user.uid).collection('eco_tasks').doc();
+          final newDocRef = firestore
+              .collection('users')
+              .doc(user.uid)
+              .collection('eco_tasks')
+              .doc();
           batch.set(newDocRef, {
             'title': taskData['title'],
             'description': taskData['description'],
@@ -172,11 +180,14 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       }
 
       if (isManualRefill) {
-        batch.set(userDocRef, {
-          'lastRefillDate': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+        batch.set(
+            userDocRef,
+            {
+              'lastRefillDate': FieldValue.serverTimestamp(),
+            },
+            SetOptions(merge: true));
       }
-      
+
       await batch.commit();
       debugPrint("Refill $toAdd tasks finished.");
     } catch (e) {
@@ -191,12 +202,14 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     final firestore = FirebaseFirestore.instance;
     final DateTime now = DateTime.now();
     final DateTime startOfToday = DateTime(now.year, now.month, now.day);
-    final DateTime startOfWeek = startOfToday.subtract(Duration(days: now.weekday - 1));
+    final DateTime startOfWeek =
+        startOfToday.subtract(Duration(days: now.weekday - 1));
 
     final claimedSnapshot = await firestore
         .collection('claimed_points')
         .where('user_id', isEqualTo: user.uid)
-        .where('claimed_at', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfWeek))
+        .where('claimed_at',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfWeek))
         .get();
 
     int thisWeekPoints = 0;
@@ -207,7 +220,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
       if (data['claimed_at'] != null) {
         final DateTime claimedAt = (data['claimed_at'] as Timestamp).toDate();
         final int taskPoints = (data['points'] ?? 25) as int;
-        
+
         thisWeekPoints += taskPoints;
         if (!claimedAt.isBefore(startOfToday)) {
           todayPoints += taskPoints;
@@ -244,11 +257,13 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         selectedTaskIds.remove(task.id);
       } else {
         if (selectedTaskIds.isNotEmpty) {
-          final firstSelected = allTasks.firstWhere((t) => t.id == selectedTaskIds.first);
+          final firstSelected =
+              allTasks.firstWhere((t) => t.id == selectedTaskIds.first);
           if (firstSelected.isClaimed != task.isClaimed) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Please select only claimed OR unclaimed tasks at a time.'),
+                content: Text(
+                    'Please select only claimed OR unclaimed tasks at a time.'),
                 backgroundColor: Colors.orange,
               ),
             );
@@ -271,7 +286,7 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         .toList();
 
     if (tasksToClaim.isEmpty) return;
-    final int earnedPoints = tasksToClaim.fold(0, (sum, t) => sum + t.points);
+    final int earnedPoints = tasksToClaim.fold(0, (acc, t) => acc + t.points);
 
     try {
       final userRef = firestore.collection('users').doc(user.uid);
@@ -284,10 +299,12 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         final data = userSnap.data()!;
         final currentPoints = (data['points'] ?? 0) as int;
         final int currentStreak = data['currentStreak'] ?? 0;
-        final List<String> history = List<String>.from(data['completedDates'] ?? []);
+        final List<String> history =
+            List<String>.from(data['completedDates'] ?? []);
 
         final now = DateTime.now().toUtc();
-        final todayStr = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')}";
+        final todayStr =
+            "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}";
         final Timestamp? lastTaskTimestamp = data['lastTaskDate'];
 
         int newStreak = currentStreak;
@@ -296,9 +313,11 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           newStreak = 1;
         } else {
           final lastDate = lastTaskTimestamp.toDate().toUtc();
-          final lastTaskDateOnly = DateTime.utc(lastDate.year, lastDate.month, lastDate.day);
+          final lastTaskDateOnly =
+              DateTime.utc(lastDate.year, lastDate.month, lastDate.day);
           final todayDateOnly = DateTime.utc(now.year, now.month, now.day);
-          final int dayDifference = todayDateOnly.difference(lastTaskDateOnly).inDays;
+          final int dayDifference =
+              todayDateOnly.difference(lastTaskDateOnly).inDays;
 
           if (dayDifference == 1) {
             newStreak += 1;
@@ -307,7 +326,9 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           }
         }
 
-        if (newStreak > 0 && newStreak % 10 == 0 && !history.contains(todayStr)) {
+        if (newStreak > 0 &&
+            newStreak % 10 == 0 &&
+            !history.contains(todayStr)) {
           bonusEarned = 25;
         }
 
@@ -323,7 +344,11 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         });
 
         for (final task in tasksToClaim) {
-          final taskRef = firestore.collection('users').doc(user.uid).collection('eco_tasks').doc(task.id);
+          final taskRef = firestore
+              .collection('users')
+              .doc(user.uid)
+              .collection('eco_tasks')
+              .doc(task.id);
           transaction.update(taskRef, {'isClaimed': true});
 
           final claimId = '${user.uid}_${task.id}';
@@ -331,24 +356,27 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           transaction.set(claimRef, {
             'user_id': user.uid,
             'task_id': task.id,
-            'points': task.points, 
+            'points': task.points,
             'claimed_at': FieldValue.serverTimestamp(),
           });
         }
       });
 
-      final newAchievements = await AchievementService().checkAfterClaim(user.uid);
+      final newAchievements =
+          await AchievementService().checkAfterClaim(user.uid);
 
       if (mounted) {
         setState(() {
           totalPoints += (earnedPoints + bonusEarned);
           dailyEarnedPoints += earnedPoints;
-          weeklyEarnedPoints += earnedPoints; 
+          weeklyEarnedPoints += earnedPoints;
           lastMessage = bonusEarned > 0
               ? 'Epic! +$earnedPoints points & a +25 Streak Bonus! 🔥'
               : 'Well done! +$earnedPoints eco-points earned 🌱';
           showMessage = true;
-          for (final task in tasksToClaim) { task.isClaimed = true; }
+          for (final task in tasksToClaim) {
+            task.isClaimed = true;
+          }
           selectedTaskIds.clear();
         });
 
@@ -426,7 +454,10 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           const SizedBox(width: 8),
           Text(
             'Total Points: $totalPoints',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF58ED62)),
+            style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF58ED62)),
           ),
         ],
       ),
@@ -434,7 +465,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
   }
 
   Widget _buildDailyProgressBar() {
-    final double percent = (dailyEarnedPoints / dailyGoalPoints).clamp(0.0, 1.0);
+    final double percent =
+        (dailyEarnedPoints / dailyGoalPoints).clamp(0.0, 1.0);
     final int percentInt = (percent * 100).round();
 
     return Container(
@@ -484,7 +516,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
   }
 
   Widget _buildWeeklyProgressBar() {
-    final double percent = (weeklyEarnedPoints / weeklyTotalPoints).clamp(0.0, 1.0);
+    final double percent =
+        (weeklyEarnedPoints / weeklyTotalPoints).clamp(0.0, 1.0);
     final int percentInt = (percent * 100).round();
 
     return Container(
@@ -562,8 +595,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
 
       unawaited(checkRefillStatus());
     } catch (e) {
-      debugPrint("🔥 ERRO REAL NO FIREBASE: $e"); 
-      
+      debugPrint("🔥 ERRO REAL NO FIREBASE: $e");
+
       if (mounted) {
         setState(() {
           lastMessage = 'Error loading data';
@@ -585,14 +618,16 @@ class EcoTaskPageState extends State<EcoTaskPage> {
               onPressed: isRefillButtonLocked
                   ? null
                   : () async {
-                      int currentActiveCount = allTasks.where((t) => !t.isClaimed).length;
+                      int currentActiveCount =
+                          allTasks.where((t) => !t.isClaimed).length;
 
                       if (currentActiveCount < 10) {
                         setState(() => isLoading = true);
 
                         try {
                           int newLimit = (currentActiveCount + 5).clamp(0, 10);
-                          await _refillTasksIfNeeded(currentActiveCount, target: newLimit, isManualRefill: true);
+                          await _refillTasksIfNeeded(currentActiveCount,
+                              target: newLimit, isManualRefill: true);
 
                           final now = DateTime.now();
 
@@ -611,9 +646,10 @@ class EcoTaskPageState extends State<EcoTaskPage> {
                         }
                       }
                     },
-              icon: Icon(isRefillButtonLocked && remainingTime.isNotEmpty
-                  ? Icons.timer_outlined
-                  : Icons.add,
+              icon: Icon(
+                  isRefillButtonLocked && remainingTime.isNotEmpty
+                      ? Icons.timer_outlined
+                      : Icons.add,
                   size: 25),
               label: Text(
                 isRefillButtonLocked
@@ -625,7 +661,9 @@ class EcoTaskPageState extends State<EcoTaskPage> {
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFF58ED62),
                 side: BorderSide(
-                  color: isRefillButtonLocked ? Colors.grey : const Color(0xFF58ED62),
+                  color: isRefillButtonLocked
+                      ? Colors.grey
+                      : const Color(0xFF58ED62),
                 ),
                 disabledForegroundColor: Colors.grey,
               ),
@@ -654,7 +692,11 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         final claimRef = firestore.collection('claimed_points').doc(claimId);
         batch.delete(claimRef);
 
-        final taskRef = firestore.collection('users').doc(user.uid).collection('eco_tasks').doc(task.id);
+        final taskRef = firestore
+            .collection('users')
+            .doc(user.uid)
+            .collection('eco_tasks')
+            .doc(task.id);
         batch.update(taskRef, {'isClaimed': false});
 
         removedPoints += task.points;
@@ -700,7 +742,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
   Widget _buildClaimButton() {
     bool isUndoMode = false;
     if (selectedTaskIds.isNotEmpty) {
-      final firstSelected = allTasks.firstWhere((t) => t.id == selectedTaskIds.first);
+      final firstSelected =
+          allTasks.firstWhere((t) => t.id == selectedTaskIds.first);
       isUndoMode = firstSelected.isClaimed;
     }
 
@@ -714,7 +757,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
               ? null
               : (isUndoMode ? undoTaskCompletion : claimPoints),
           style: ElevatedButton.styleFrom(
-            backgroundColor: isUndoMode ? Colors.orange.shade400 : const Color(0xFF58ED62),
+            backgroundColor:
+                isUndoMode ? Colors.orange.shade400 : const Color(0xFF58ED62),
             foregroundColor: Colors.white,
             disabledBackgroundColor: Colors.grey.shade300,
           ),
@@ -736,7 +780,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         lastMessage!,
         textAlign: TextAlign.center,
         style: TextStyle(
-          color: widget.isOnline ? Colors.green.shade800 : Colors.orange.shade800,
+          color:
+              widget.isOnline ? Colors.green.shade800 : Colors.orange.shade800,
           fontWeight: FontWeight.w500,
         ),
       ),

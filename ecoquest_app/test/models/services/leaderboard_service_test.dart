@@ -89,12 +89,24 @@ void main() {
     });
 
     test('returns entries ordered by points descending', () async {
-      await fakeFirestore.collection('users').doc('uid1').set(
-          {'first_name': 'A', 'last_name': 'A', 'email': 'a@a.com', 'points': 50});
-      await fakeFirestore.collection('users').doc('uid2').set(
-          {'first_name': 'B', 'last_name': 'B', 'email': 'b@b.com', 'points': 200});
-      await fakeFirestore.collection('users').doc('uid3').set(
-          {'first_name': 'C', 'last_name': 'C', 'email': 'c@c.com', 'points': 100});
+      await fakeFirestore.collection('users').doc('uid1').set({
+        'first_name': 'A',
+        'last_name': 'A',
+        'email': 'a@a.com',
+        'points': 50
+      });
+      await fakeFirestore.collection('users').doc('uid2').set({
+        'first_name': 'B',
+        'last_name': 'B',
+        'email': 'b@b.com',
+        'points': 200
+      });
+      await fakeFirestore.collection('users').doc('uid3').set({
+        'first_name': 'C',
+        'last_name': 'C',
+        'email': 'c@c.com',
+        'points': 100
+      });
 
       final service = LeaderboardService(
         firestore: fakeFirestore,
@@ -109,10 +121,18 @@ void main() {
     });
 
     test('assigns rank starting from 1', () async {
-      await fakeFirestore.collection('users').doc('uid1').set(
-          {'first_name': 'A', 'last_name': 'A', 'email': 'a@a.com', 'points': 300});
-      await fakeFirestore.collection('users').doc('uid2').set(
-          {'first_name': 'B', 'last_name': 'B', 'email': 'b@b.com', 'points': 100});
+      await fakeFirestore.collection('users').doc('uid1').set({
+        'first_name': 'A',
+        'last_name': 'A',
+        'email': 'a@a.com',
+        'points': 300
+      });
+      await fakeFirestore.collection('users').doc('uid2').set({
+        'first_name': 'B',
+        'last_name': 'B',
+        'email': 'b@b.com',
+        'points': 100
+      });
 
       final service = LeaderboardService(
         firestore: fakeFirestore,
@@ -126,10 +146,18 @@ void main() {
     });
 
     test('marks current user correctly', () async {
-      await fakeFirestore.collection('users').doc('uid_me').set(
-          {'first_name': 'Me', 'last_name': 'User', 'email': 'me@me.com', 'points': 500});
-      await fakeFirestore.collection('users').doc('uid_other').set(
-          {'first_name': 'Other', 'last_name': 'User', 'email': 'other@me.com', 'points': 200});
+      await fakeFirestore.collection('users').doc('uid_me').set({
+        'first_name': 'Me',
+        'last_name': 'User',
+        'email': 'me@me.com',
+        'points': 500
+      });
+      await fakeFirestore.collection('users').doc('uid_other').set({
+        'first_name': 'Other',
+        'last_name': 'User',
+        'email': 'other@me.com',
+        'points': 200
+      });
 
       final service = LeaderboardService(
         firestore: fakeFirestore,
@@ -147,8 +175,12 @@ void main() {
 
     test('respects limit parameter', () async {
       for (int i = 0; i < 10; i++) {
-        await fakeFirestore.collection('users').doc('uid$i').set(
-            {'first_name': 'User', 'last_name': '$i', 'email': 'u$i@u.com', 'points': i * 10});
+        await fakeFirestore.collection('users').doc('uid$i').set({
+          'first_name': 'User',
+          'last_name': '$i',
+          'email': 'u$i@u.com',
+          'points': i * 10
+        });
       }
 
       final service = LeaderboardService(
@@ -175,12 +207,24 @@ void main() {
     });
 
     test('includes current user and friends sorted by points', () async {
-      await fakeFirestore.collection('users').doc('uid_me').set(
-          {'first_name': 'Me', 'last_name': 'X', 'email': 'me@x.com', 'points': 80});
-      await fakeFirestore.collection('users').doc('friend1').set(
-          {'first_name': 'F1', 'last_name': 'X', 'email': 'f1@x.com', 'points': 200});
-      await fakeFirestore.collection('users').doc('friend2').set(
-          {'first_name': 'F2', 'last_name': 'X', 'email': 'f2@x.com', 'points': 50});
+      await fakeFirestore.collection('users').doc('uid_me').set({
+        'first_name': 'Me',
+        'last_name': 'X',
+        'email': 'me@x.com',
+        'points': 80
+      });
+      await fakeFirestore.collection('users').doc('friend1').set({
+        'first_name': 'F1',
+        'last_name': 'X',
+        'email': 'f1@x.com',
+        'points': 200
+      });
+      await fakeFirestore.collection('users').doc('friend2').set({
+        'first_name': 'F2',
+        'last_name': 'X',
+        'email': 'f2@x.com',
+        'points': 50
+      });
 
       await fakeFirestore
           .collection('users')
@@ -209,10 +253,18 @@ void main() {
     });
 
     test('assigns sequential ranks after sorting', () async {
-      await fakeFirestore.collection('users').doc('uid_me').set(
-          {'first_name': 'Me', 'last_name': 'X', 'email': 'me@x.com', 'points': 10});
-      await fakeFirestore.collection('users').doc('friend1').set(
-          {'first_name': 'F1', 'last_name': 'X', 'email': 'f1@x.com', 'points': 90});
+      await fakeFirestore.collection('users').doc('uid_me').set({
+        'first_name': 'Me',
+        'last_name': 'X',
+        'email': 'me@x.com',
+        'points': 10
+      });
+      await fakeFirestore.collection('users').doc('friend1').set({
+        'first_name': 'F1',
+        'last_name': 'X',
+        'email': 'f1@x.com',
+        'points': 90
+      });
 
       await fakeFirestore
           .collection('users')
@@ -233,8 +285,12 @@ void main() {
     });
 
     test('returns only current user when no friends exist', () async {
-      await fakeFirestore.collection('users').doc('uid_me').set(
-          {'first_name': 'Me', 'last_name': 'X', 'email': 'me@x.com', 'points': 100});
+      await fakeFirestore.collection('users').doc('uid_me').set({
+        'first_name': 'Me',
+        'last_name': 'X',
+        'email': 'me@x.com',
+        'points': 100
+      });
 
       final service = LeaderboardService(
         firestore: fakeFirestore,
@@ -249,12 +305,20 @@ void main() {
     });
 
     test('handles more than 10 friends using batching', () async {
-      await fakeFirestore.collection('users').doc('uid_me').set(
-          {'first_name': 'Me', 'last_name': 'X', 'email': 'me@x.com', 'points': 500});
+      await fakeFirestore.collection('users').doc('uid_me').set({
+        'first_name': 'Me',
+        'last_name': 'X',
+        'email': 'me@x.com',
+        'points': 500
+      });
 
       for (int i = 1; i <= 12; i++) {
-        await fakeFirestore.collection('users').doc('friend$i').set(
-            {'first_name': 'F$i', 'last_name': 'X', 'email': 'f$i@x.com', 'points': i * 10});
+        await fakeFirestore.collection('users').doc('friend$i').set({
+          'first_name': 'F$i',
+          'last_name': 'X',
+          'email': 'f$i@x.com',
+          'points': i * 10
+        });
         await fakeFirestore
             .collection('users')
             .doc('uid_me')
@@ -288,8 +352,14 @@ void main() {
     });
 
     test('returns rank 1 when user has highest points', () async {
-      await fakeFirestore.collection('users').doc('uid_me').set({'points': 500});
-      await fakeFirestore.collection('users').doc('uid_other').set({'points': 100});
+      await fakeFirestore
+          .collection('users')
+          .doc('uid_me')
+          .set({'points': 500});
+      await fakeFirestore
+          .collection('users')
+          .doc('uid_other')
+          .set({'points': 100});
 
       final service = LeaderboardService(
         firestore: fakeFirestore,
@@ -302,7 +372,10 @@ void main() {
     });
 
     test('returns correct rank when others score higher', () async {
-      await fakeFirestore.collection('users').doc('uid_me').set({'points': 100});
+      await fakeFirestore
+          .collection('users')
+          .doc('uid_me')
+          .set({'points': 100});
       await fakeFirestore.collection('users').doc('uid_a').set({'points': 300});
       await fakeFirestore.collection('users').doc('uid_b').set({'points': 200});
 
@@ -342,11 +415,20 @@ void main() {
       expect(stream, emitsDone);
     });
 
-    test('emits entries ordered by points descending with correct ranks', () async {
-      await fakeFirestore.collection('users').doc('uid1').set(
-          {'first_name': 'A', 'last_name': 'A', 'email': 'a@a.com', 'points': 10});
-      await fakeFirestore.collection('users').doc('uid2').set(
-          {'first_name': 'B', 'last_name': 'B', 'email': 'b@b.com', 'points': 999});
+    test('emits entries ordered by points descending with correct ranks',
+        () async {
+      await fakeFirestore.collection('users').doc('uid1').set({
+        'first_name': 'A',
+        'last_name': 'A',
+        'email': 'a@a.com',
+        'points': 10
+      });
+      await fakeFirestore.collection('users').doc('uid2').set({
+        'first_name': 'B',
+        'last_name': 'B',
+        'email': 'b@b.com',
+        'points': 999
+      });
 
       final service = LeaderboardService(
         firestore: fakeFirestore,
@@ -361,8 +443,12 @@ void main() {
     });
 
     test('emits updated list when Firestore document changes', () async {
-      await fakeFirestore.collection('users').doc('uid1').set(
-          {'first_name': 'A', 'last_name': 'A', 'email': 'a@a.com', 'points': 50});
+      await fakeFirestore.collection('users').doc('uid1').set({
+        'first_name': 'A',
+        'last_name': 'A',
+        'email': 'a@a.com',
+        'points': 50
+      });
 
       final service = LeaderboardService(
         firestore: fakeFirestore,
@@ -374,7 +460,10 @@ void main() {
       final first = await stream.first;
       expect(first[0].points, 50);
 
-      await fakeFirestore.collection('users').doc('uid1').update({'points': 150});
+      await fakeFirestore
+          .collection('users')
+          .doc('uid1')
+          .update({'points': 150});
 
       final second = await stream.first;
       expect(second[0].points, 150);

@@ -17,7 +17,7 @@ class PointsBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min, 
+        mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.eco, size: 20, color: Colors.white),
           const SizedBox(width: 5),

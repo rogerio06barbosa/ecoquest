@@ -10,13 +10,13 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     setupFirebaseCoreMocks();
     await Firebase.initializeApp();
-    
+
     FirebaseFirestore.instance.useFirestoreEmulator('localhost', 8080);
     FirebaseAuth.instance.useAuthEmulator('localhost', 9099);
   });
 
   test('searchUsers', () async {
-    final service = FriendsService(); 
+    final service = FriendsService();
 
     await FirebaseFirestore.instance.collection('users').doc('friend_999').set({
       'first_name': 'Carlos',

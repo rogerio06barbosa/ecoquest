@@ -70,7 +70,7 @@ class FriendsService {
     final uid = _uid;
     if (uid == null) return {};
     final snap =
-    await _db.collection('users').doc(uid).collection('friends').get();
+        await _db.collection('users').doc(uid).collection('friends').get();
     return snap.docs.map((d) => d.id).toSet();
   }
 
@@ -79,7 +79,7 @@ class FriendsService {
     if (uid == null) return AddFriendResult.notLoggedIn;
 
     final friendRef =
-    _db.collection('users').doc(uid).collection('friends').doc(friend.uid);
+        _db.collection('users').doc(uid).collection('friends').doc(friend.uid);
     if ((await friendRef.get()).exists) return AddFriendResult.alreadyFriend;
 
     final existingOutgoing = await _db
@@ -130,8 +130,8 @@ class FriendsService {
         .where('status', isEqualTo: 'pending')
         .snapshots()
         .map((snap) => snap.docs
-        .map((d) => FriendRequestModel.fromFirestore(d.data(), d.id))
-        .toList());
+            .map((d) => FriendRequestModel.fromFirestore(d.data(), d.id))
+            .toList());
   }
 
   Future<void> acceptFriendRequest(String requestId, String fromUid) async {

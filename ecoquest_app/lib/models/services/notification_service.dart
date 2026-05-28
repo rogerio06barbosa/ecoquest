@@ -132,7 +132,9 @@ class NotificationService {
     DateTime? parseDate(dynamic rawDate) {
       if (rawDate == null) return null;
       if (rawDate is Timestamp) return rawDate.toDate();
-      if (rawDate is String && rawDate.isNotEmpty) return DateTime.tryParse(rawDate);
+      if (rawDate is String && rawDate.isNotEmpty) {
+        return DateTime.tryParse(rawDate);
+      }
       return null;
     }
 
@@ -162,7 +164,8 @@ class NotificationService {
     }
 
     if (currentStreak > 0) {
-      final bool lostFlagStillSet = data['streakLostNotified'] as bool? ?? false;
+      final bool lostFlagStillSet =
+          data['streakLostNotified'] as bool? ?? false;
       if (lostFlagStillSet) {
         await docRef.update({'streakLostNotified': false});
       }
@@ -217,7 +220,8 @@ class NotificationService {
     await showNotificationInternal(
       id: 1,
       title: 'EcoQuest',
-      body: "Hey, you haven't reached the daily goal in a while. It's time to get back on track!",
+      body:
+          "Hey, you haven't reached the daily goal in a while. It's time to get back on track!",
     );
   }
 
@@ -233,7 +237,8 @@ class NotificationService {
     await showNotificationInternal(
       id: 3,
       title: '🔥 Your streak is at risk!',
-      body: "You have a $streakCount-day streak — don't let it slip! Complete today's quiz to keep it alive.",
+      body:
+          "You have a $streakCount-day streak — don't let it slip! Complete today's quiz to keep it alive.",
     );
   }
 
@@ -241,7 +246,8 @@ class NotificationService {
     await showNotificationInternal(
       id: 4,
       title: '💔 Streak lost…',
-      body: "Oh no — you missed a day and lost your streak. Don't worry, start a new one today!",
+      body:
+          "Oh no — you missed a day and lost your streak. Don't worry, start a new one today!",
     );
   }
 }

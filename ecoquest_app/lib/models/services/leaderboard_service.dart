@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 
 enum LeaderboardType { global, friends }
 
@@ -76,7 +77,7 @@ class LeaderboardService {
               ))
           .toList();
     } catch (e) {
-      print('Error fetching global leaderboard: $e');
+      debugPrint('Error fetching global leaderboard: $e');
       return [];
     }
   }
@@ -131,7 +132,7 @@ class LeaderboardService {
 
       return entries;
     } catch (e) {
-      print('Error fetching friends leaderboard: $e');
+      debugPrint('Error fetching friends leaderboard: $e');
       return [];
     }
   }
@@ -152,7 +153,7 @@ class LeaderboardService {
 
       return higherRankedCount.count! + 1;
     } catch (e) {
-      print('Error getting user rank: $e');
+      debugPrint('Error getting user rank: $e');
       return null;
     }
   }

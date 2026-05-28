@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'dart:convert'; 
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,10 +8,10 @@ import 'package:image_picker/image_picker.dart';
 import '../models/user_model.dart';
 import '../widgets/profile_view.dart';
 import '../widgets/profile_edit_form.dart';
-import '../widgets/points_badge.dart'; 
+import '../widgets/points_badge.dart';
 
 class UserProfileScreen extends StatefulWidget {
-  const UserProfileScreen({Key? key}) : super(key: key);
+  const UserProfileScreen({super.key});
 
   @override
   State<UserProfileScreen> createState() => _UserProfileScreenState();
@@ -20,7 +20,7 @@ class UserProfileScreen extends StatefulWidget {
 class _UserProfileScreenState extends State<UserProfileScreen> {
   final _auth = FirebaseAuth.instance;
   final _firestore = FirebaseFirestore.instance;
-  
+
   final _formKey = GlobalKey<FormState>();
   final _firstNameController = TextEditingController();
   final _lastNameController = TextEditingController();
@@ -52,7 +52,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       if (user == null) return;
 
       final doc = await _firestore.collection('users').doc(user.uid).get();
-      
+
       if (doc.exists && doc.data() != null) {
         setState(() {
           _currentUser = UserModel.fromFirestore(doc.data()!, doc.id);
@@ -80,7 +80,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         'bio': _bioController.text.trim(),
       };
 
-      await _firestore.collection('users').doc(_currentUser!.uid).update(updatedData);
+      await _firestore
+          .collection('users')
+          .doc(_currentUser!.uid)
+          .update(updatedData);
 
       setState(() {
         _currentUser = _currentUser!.copyWith(
@@ -102,10 +105,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   Future<void> _updateProfilePicture() async {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(
-      source: ImageSource.gallery, 
-      imageQuality: 30,      
-      maxWidth: 200,         
-      maxHeight: 200,        
+      source: ImageSource.gallery,
+      imageQuality: 30,
+      maxWidth: 200,
+      maxHeight: 200,
     );
 
     if (pickedFile == null) return;
@@ -114,7 +117,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
     try {
       final file = File(pickedFile.path);
-      
+
       final bytes = await file.readAsBytes();
       final base64Image = base64Encode(bytes);
 
@@ -177,13 +180,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           if (!_isEditing)
             IconButton(
               icon: const Icon(Icons.logout),
-              onPressed: () => _auth.signOut(), 
+              onPressed: () => _auth.signOut(),
             ),
         ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
-        child: _isEditing 
+        child: _isEditing
             ? ProfileEditForm(
                 formKey: _formKey,
                 firstNameController: _firstNameController,

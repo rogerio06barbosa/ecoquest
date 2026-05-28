@@ -7,10 +7,10 @@ class ProfileView extends StatelessWidget {
   final VoidCallback onEditPressed;
 
   const ProfileView({
-    Key? key,
+    super.key,
     required this.currentUser,
     required this.onEditPressed,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,10 +33,13 @@ class ProfileView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text("Bio", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              const Text("Bio",
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
               const SizedBox(height: 8),
               Text(
-                currentUser.bio.isNotEmpty ? currentUser.bio : "Hi! I'm an EcoQuest User.",
+                currentUser.bio.isNotEmpty
+                    ? currentUser.bio
+                    : "Hi! I'm an EcoQuest User.",
                 style: const TextStyle(fontSize: 16),
               ),
             ],

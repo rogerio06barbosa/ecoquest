@@ -5,12 +5,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../screens/user_profile_screen.dart';
 import '../widgets/profile_avatar.dart';
 import '../models/user_model.dart';
-import '../models/services/quiz_service.dart'; 
-//import '../models/services/ai_service.dart'; 
+import '../models/services/quiz_service.dart';
+//import '../models/services/ai_service.dart';
 import '../models/services/notification_service.dart';
 import '../models/services/achievement_service.dart';
 import '../widgets/quiz_invite_card.dart';
-import '../widgets/points_badge.dart'; 
+import '../widgets/points_badge.dart';
 
 class DashboardScreen extends StatefulWidget {
   final FirebaseAuth auth;
@@ -28,7 +28,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final QuizService _quizService = QuizService();
 
   //bool _isGenerating = false;
-  
+
   @override
   void initState() {
     super.initState();
@@ -72,27 +72,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return const Scaffold(body: Center(child: Text('Error loading data.')));
+          return const Scaffold(
+              body: Center(child: Text('Error loading data.')));
         }
 
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return const Scaffold(
+              body: Center(child: CircularProgressIndicator()));
         }
 
         if (!snapshot.hasData || !snapshot.data!.exists) {
-          return Scaffold(body: Center(child: Text('Hi, ${currentUser!.displayName ?? "User"}')));
+          return Scaffold(
+              body: Center(
+                  child: Text('Hi, ${currentUser!.displayName ?? "User"}')));
         }
 
         final data = snapshot.data!.data() as Map<String, dynamic>;
         final userData = UserModel.fromFirestore(data, snapshot.data!.id);
-      
+
         final bool hasSavedProgress =
             userData.quizCache != null && userData.quizCache!.isNotEmpty;
 
         return Scaffold(
           appBar: PreferredSize(
             preferredSize: const Size.fromHeight(65.0),
-            child: AppBar(  
+            child: AppBar(
               title: const Text('EcoQuest Dashboard'),
               centerTitle: true,
               backgroundColor: Colors.white,
@@ -100,10 +104,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               leadingWidth: 80,
               leading: Padding(
                 padding: const EdgeInsets.only(left: 20.0),
-                child: Center( 
+                child: Center(
                   child: ProfileAvatar(
                     imageUrl: userData.profileImageUrl,
-                    radius: 30, 
+                    radius: 30,
                     showEditIcon: false,
                     onTap: () {
                       Navigator.push(
@@ -123,7 +127,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ],
             ),
-          ),  
+          ),
           body: SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.all(20.0),
@@ -132,26 +136,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   Text(
                     'Welcome, ${userData.firstName}!',
-                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        fontSize: 28, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 20),
-                  
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       if (userData.currentStreak > 0)
                         _buildStreakBadge(userData.currentStreak),
-                      if (userData.currentStreak > 0)
-                        const SizedBox(width: 10),
-                        
+                      if (userData.currentStreak > 0) const SizedBox(width: 10),
                       PointsBadge(points: userData.points),
                     ],
                   ),
                   const SizedBox(height: 25),
-                  
                   _buildHistoryCalendar(userData.completedDates),
                   const SizedBox(height: 25),
-            
                   FutureBuilder<List<dynamic>>(
                     future: Future.wait([
                       _quizService.isQuizLocked(),
@@ -168,7 +168,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       );
                     },
                   ),
-                
                   const SizedBox(height: 25),
                   _buildDashButton(
                     context,
@@ -330,7 +329,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)
+          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10)
         ],
       ),
       child: Column(
@@ -345,8 +344,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               final dateStr =
                   "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
               final isCompleted = completedDates.contains(dateStr);
-              final isToday =
-                  date.day == now.day && date.month == now.month;
+              final isToday = date.day == now.day && date.month == now.month;
 
               return Column(
                 children: [
@@ -370,9 +368,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: Icon(
                       isCompleted ? Icons.check : Icons.close,
                       size: 18,
-                      color: isCompleted
-                          ? Colors.white
-                          : Colors.grey.shade400,
+                      color: isCompleted ? Colors.white : Colors.grey.shade400,
                     ),
                   ),
                 ],
@@ -406,8 +402,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           onPressed: () => Navigator.pushNamed(context, route),
           icon: Icon(icon),
           label: Text(label,
-              style: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.bold)),
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         ),
       ),
     );

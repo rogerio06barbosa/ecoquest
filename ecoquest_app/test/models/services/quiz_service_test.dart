@@ -12,7 +12,8 @@ MockFirebaseAuth _makeAuth({String uid = 'uid_test'}) => MockFirebaseAuth(
 
 MockFirebaseAuth _makeUnauthenticated() => MockFirebaseAuth(signedIn: false);
 
-QuizService _makeService(FakeFirebaseFirestore firestore, MockFirebaseAuth auth) =>
+QuizService _makeService(
+        FakeFirebaseFirestore firestore, MockFirebaseAuth auth) =>
     QuizService(firestore: firestore, auth: auth);
 
 void main() {
@@ -188,7 +189,8 @@ void main() {
     });
 
     test('returns remaining hours when quiz was taken 10h ago', () async {
-      final recentDate = DateTime.now().subtract(const Duration(hours: 10, minutes: 0));
+      final recentDate =
+          DateTime.now().subtract(const Duration(hours: 10, minutes: 0));
 
       await fakeFirestore.collection('users').doc('uid_test').set({
         'lastQuizDate': Timestamp.fromDate(recentDate),
@@ -204,7 +206,8 @@ void main() {
     });
 
     test('returns remaining hours when quiz was taken 23h ago', () async {
-      final recentDate = DateTime.now().subtract(const Duration(hours: 23, minutes: 0));
+      final recentDate =
+          DateTime.now().subtract(const Duration(hours: 23, minutes: 0));
 
       await fakeFirestore.collection('users').doc('uid_test').set({
         'lastQuizDate': Timestamp.fromDate(recentDate),

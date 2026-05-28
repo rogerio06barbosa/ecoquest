@@ -36,16 +36,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         if (_userGlobalRank != null && _service.currentUserId != null) {
           final newAchievements = await AchievementService()
               .checkLeaderboardAchievements(
-              _service.currentUserId!,
-              _userGlobalRank!
-          );
+                  _service.currentUserId!, _userGlobalRank!);
 
           // Show achievement notifications
           if (mounted && newAchievements.isNotEmpty) {
             for (final achievement in newAchievements) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('🏆 Achievement unlocked: ${achievement.title}!'),
+                  content:
+                      Text('🏆 Achievement unlocked: ${achievement.title}!'),
                   backgroundColor: const Color(0xFF58ED62),
                   duration: const Duration(seconds: 3),
                 ),
@@ -99,24 +98,25 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _entries.isEmpty
-                ? Center(
-              child: Text(
-                _currentType == LeaderboardType.friends
-                    ? 'No friends yet. Add friends to compete!'
-                    : 'No users found',
-                style: const TextStyle(fontSize: 16, color: Colors.grey),
-              ),
-            )
-                : RefreshIndicator(
-              onRefresh: _loadLeaderboard,
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                itemCount: _entries.length,
-                itemBuilder: (context, index) {
-                  return _buildLeaderboardTile(_entries[index]);
-                },
-              ),
-            ),
+                    ? Center(
+                        child: Text(
+                          _currentType == LeaderboardType.friends
+                              ? 'No friends yet. Add friends to compete!'
+                              : 'No users found',
+                          style:
+                              const TextStyle(fontSize: 16, color: Colors.grey),
+                        ),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: _loadLeaderboard,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          itemCount: _entries.length,
+                          itemBuilder: (context, index) {
+                            return _buildLeaderboardTile(_entries[index]);
+                          },
+                        ),
+                      ),
           ),
         ],
       ),
@@ -217,15 +217,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     final medalColor = entry.rank == 1
         ? Colors.amber
         : entry.rank == 2
-        ? Colors.grey.shade400
-        : Colors.orange.shade300;
+            ? Colors.grey.shade400
+            : Colors.orange.shade300;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: entry.isCurrentUser
-            ? Colors.green.shade50
-            : Colors.white,
+        color: entry.isCurrentUser ? Colors.green.shade50 : Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: entry.isCurrentUser
@@ -235,7 +233,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -250,7 +248,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               child: Text(
                 entry.fullName,
                 style: TextStyle(
-                  fontWeight: entry.isCurrentUser ? FontWeight.bold : FontWeight.w600,
+                  fontWeight:
+                      entry.isCurrentUser ? FontWeight.bold : FontWeight.w600,
                   fontSize: 16,
                 ),
               ),
@@ -289,18 +288,18 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       child: Center(
         child: isTopThree
             ? const Icon(
-          Icons.emoji_events,
-          color: Colors.white,
-          size: 28,
-        )
+                Icons.emoji_events,
+                color: Colors.white,
+                size: 28,
+              )
             : Text(
-          '#$rank',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-            color: Colors.grey.shade700,
-          ),
-        ),
+                '#$rank',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  color: Colors.grey.shade700,
+                ),
+              ),
       ),
     );
   }

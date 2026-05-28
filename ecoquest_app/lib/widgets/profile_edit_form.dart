@@ -14,7 +14,7 @@ class ProfileEditForm extends StatelessWidget {
   final VoidCallback onUpdatePicture;
 
   const ProfileEditForm({
-    Key? key,
+    super.key,
     required this.formKey,
     required this.firstNameController,
     required this.lastNameController,
@@ -24,7 +24,7 @@ class ProfileEditForm extends StatelessWidget {
     required this.onSave,
     required this.onCancel,
     required this.onUpdatePicture,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

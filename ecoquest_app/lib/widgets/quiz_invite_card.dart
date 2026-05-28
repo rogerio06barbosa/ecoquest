@@ -27,7 +27,8 @@ class QuizInviteCard extends StatelessWidget {
       color: isLocked ? Colors.grey.shade100 : Colors.green.shade50,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(15),
-        side: BorderSide(color: isLocked ? Colors.grey.shade300 : Colors.green.shade200),
+        side: BorderSide(
+            color: isLocked ? Colors.grey.shade300 : Colors.green.shade200),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -45,12 +46,15 @@ class QuizInviteCard extends StatelessWidget {
                 children: [
                   Text(
                     isLocked ? 'Quiz Locked' : 'Available Quiz',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 18),
                   ),
                   Text(
-                    isLocked 
-                      ? 'Back in $timeRemaining' 
-                      : (hasProgress ? 'Continue your progress!' : 'Earn extra points now.'),
+                    isLocked
+                        ? 'Back in $timeRemaining'
+                        : (hasProgress
+                            ? 'Continue your progress!'
+                            : 'Earn extra points now.'),
                     style: const TextStyle(fontSize: 13),
                   ),
                 ],
@@ -62,7 +66,8 @@ class QuizInviteCard extends StatelessWidget {
                 backgroundColor: isLocked ? Colors.grey : Colors.green,
                 foregroundColor: Colors.white,
               ),
-              child: Text(isLocked ? 'Locked' : (hasProgress ? 'Continue' : 'Play')),
+              child: Text(
+                  isLocked ? 'Locked' : (hasProgress ? 'Continue' : 'Play')),
             ),
           ],
         ),

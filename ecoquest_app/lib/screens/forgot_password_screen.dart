@@ -49,9 +49,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           backgroundColor: Colors.green,
         ),
       );
-      
+
       Navigator.pop(context);
-      
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 

@@ -89,7 +89,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(msg),
       backgroundColor:
-      color ?? (isError ? Colors.redAccent : Colors.grey.shade700),
+          color ?? (isError ? Colors.redAccent : Colors.grey.shade700),
       behavior: SnackBarBehavior.floating,
     ));
   }
@@ -168,7 +168,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                           shape: BoxShape.circle,
                         ),
                         constraints:
-                        const BoxConstraints(minWidth: 18, minHeight: 18),
+                            const BoxConstraints(minWidth: 18, minHeight: 18),
                         child: Text(
                           '$pendingCount',
                           style: const TextStyle(
@@ -370,70 +370,70 @@ class _AddFriendSheetState extends State<_AddFriendSheet> {
             else if (_searched && _results.isEmpty)
               const Center(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Text('No users found.',
-                        style: TextStyle(color: Colors.grey)),
-                  ))
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text('No users found.',
+                    style: TextStyle(color: Colors.grey)),
+              ))
             else if (_results.isNotEmpty)
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 280),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: _results.length,
-                    itemBuilder: (_, i) {
-                      final user = _results[i];
-                      final isFriend = _localFriendUids.contains(user.uid);
-                      final isRequested = _requestedUids.contains(user.uid);
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 280),
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: _results.length,
+                  itemBuilder: (_, i) {
+                    final user = _results[i];
+                    final isFriend = _localFriendUids.contains(user.uid);
+                    final isRequested = _requestedUids.contains(user.uid);
 
-                      return ListTile(
-                        leading: ProfileAvatar(
-                          imageUrl: user.profileImageUrl,
-                          radius: 22,
-                        ),
-                        title: Text(user.fullName),
-                        subtitle: Row(
-                          children: [
-                            const Icon(Icons.eco, size: 13, color: _green),
-                            const SizedBox(width: 4),
-                            Text('${user.points} eco-points',
-                                style: const TextStyle(fontSize: 12)),
-                          ],
-                        ),
-                        trailing: isFriend
-                            ? Chip(
-                          label: const Text('Friend',
-                              style: TextStyle(fontSize: 11)),
-                          backgroundColor: Colors.green.shade50,
-                          padding: EdgeInsets.zero,
-                        )
-                            : isRequested
-                            ? Chip(
-                          label: const Text('Requested',
-                              style: TextStyle(fontSize: 11)),
-                          backgroundColor: Colors.orange.shade50,
-                          avatar: const Icon(Icons.schedule,
-                              size: 14, color: Colors.orange),
-                          padding: EdgeInsets.zero,
-                        )
-                            : ElevatedButton(
-                          key: Key('send_request_${user.uid}'),
-                          onPressed: () => _doSend(user),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _green,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12),
-                            minimumSize: const Size(0, 32),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(6)),
-                          ),
-                          child: const Text('Add',
-                              style: TextStyle(fontSize: 12)),
-                        ),
-                      );
-                    },
-                  ),
+                    return ListTile(
+                      leading: ProfileAvatar(
+                        imageUrl: user.profileImageUrl,
+                        radius: 22,
+                      ),
+                      title: Text(user.fullName),
+                      subtitle: Row(
+                        children: [
+                          const Icon(Icons.eco, size: 13, color: _green),
+                          const SizedBox(width: 4),
+                          Text('${user.points} eco-points',
+                              style: const TextStyle(fontSize: 12)),
+                        ],
+                      ),
+                      trailing: isFriend
+                          ? Chip(
+                              label: const Text('Friend',
+                                  style: TextStyle(fontSize: 11)),
+                              backgroundColor: Colors.green.shade50,
+                              padding: EdgeInsets.zero,
+                            )
+                          : isRequested
+                              ? Chip(
+                                  label: const Text('Requested',
+                                      style: TextStyle(fontSize: 11)),
+                                  backgroundColor: Colors.orange.shade50,
+                                  avatar: const Icon(Icons.schedule,
+                                      size: 14, color: Colors.orange),
+                                  padding: EdgeInsets.zero,
+                                )
+                              : ElevatedButton(
+                                  key: Key('send_request_${user.uid}'),
+                                  onPressed: () => _doSend(user),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: _green,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12),
+                                    minimumSize: const Size(0, 32),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(6)),
+                                  ),
+                                  child: const Text('Add',
+                                      style: TextStyle(fontSize: 12)),
+                                ),
+                    );
+                  },
                 ),
+              ),
           ],
         ),
       ),
@@ -472,7 +472,7 @@ class _IncomingRequestsSheetState extends State<_IncomingRequestsSheet> {
     final userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId != null) {
       final newAchievements =
-      await widget.achievementService.checkAfterClaim(userId);
+          await widget.achievementService.checkAfterClaim(userId);
       if (newAchievements.isNotEmpty && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -500,7 +500,7 @@ class _IncomingRequestsSheetState extends State<_IncomingRequestsSheet> {
   @override
   Widget build(BuildContext context) {
     final active =
-    widget.requests.where((r) => !_actedIds.contains(r.id)).toList();
+        widget.requests.where((r) => !_actedIds.contains(r.id)).toList();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),

@@ -41,7 +41,6 @@ class AchievementService {
   Future<List<AchievementModel>> _checkAllTypes(String userId) async {
     final newlyUnlocked = <AchievementModel>[];
 
-    // All independent reads fire in parallel
     final results = await Future.wait([
       _getEcoTasksCount(userId),
       _db.collection('users').doc(userId).get(),
@@ -60,12 +59,10 @@ class AchievementService {
     final points = (userData?['points'] ?? 0) as int;
     final streak = (userData?['currentStreak'] ?? 0) as int;
 
-    // Build map of existing user achievement docs to avoid per-doc reads in the loop
     final userAchMap = {
       for (final d in userAchSnap.docs) d.id: d.data() as Map<String, dynamic>,
     };
 
-    // Collect all writes into a single batch instead of individual awaited writes
     final batch = _db.batch();
 
     for (final doc in achievementsSnap.docs) {
@@ -89,17 +86,23 @@ class AchievementService {
           .doc(achievement.id);
 
       if (!alreadyUnlocked && currentProgress >= achievement.requiredCount) {
-        batch.set(userAchRef, {
-          'unlocked': true,
-          'unlockedAt': FieldValue.serverTimestamp(),
-          'progress': currentProgress,
-        }, SetOptions(merge: true));
+        batch.set(
+            userAchRef,
+            {
+              'unlocked': true,
+              'unlockedAt': FieldValue.serverTimestamp(),
+              'progress': currentProgress,
+            },
+            SetOptions(merge: true));
         newlyUnlocked.add(achievement);
       } else if (_autoTrackedTypes.contains(achievement.type)) {
-        batch.set(userAchRef, {
-          'progress': currentProgress,
-          'unlocked': alreadyUnlocked,
-        }, SetOptions(merge: true));
+        batch.set(
+            userAchRef,
+            {
+              'progress': currentProgress,
+              'unlocked': alreadyUnlocked,
+            },
+            SetOptions(merge: true));
       }
     }
 
@@ -125,7 +128,7 @@ class AchievementService {
     final newProgress = currentProgress + 1;
 
     final achDoc =
-    await _db.collection('achievements').doc(achievementId).get();
+        await _db.collection('achievements').doc(achievementId).get();
     final achievement = AchievementModel.fromFirestore(achDoc);
 
     await userAchRef.set({
@@ -143,12 +146,12 @@ class AchievementService {
   }
 
   int _getProgressForType(
-      AchievementType type, {
-        required int ecoCount,
-        required int points,
-        required int streak,
-        required int friendsCount,
-      }) {
+    AchievementType type, {
+    required int ecoCount,
+    required int points,
+    required int streak,
+    required int friendsCount,
+  }) {
     switch (type) {
       case AchievementType.ecoTasks:
         return ecoCount;
@@ -172,11 +175,8 @@ class AchievementService {
   }
 
   Future<int> _getFriendsCount(String userId) async {
-    final snap = await _db
-        .collection('users')
-        .doc(userId)
-        .collection('friends')
-        .get();
+    final snap =
+        await _db.collection('users').doc(userId).collection('friends').get();
     return snap.docs.length;
   }
 
@@ -265,7 +265,7 @@ class AchievementService {
         final aType = (a['achievement'] as AchievementModel).type;
         final bType = (b['achievement'] as AchievementModel).type;
         final typeCompare =
-        (_typeOrder[aType] ?? 99).compareTo(_typeOrder[bType] ?? 99);
+            (_typeOrder[aType] ?? 99).compareTo(_typeOrder[bType] ?? 99);
         if (typeCompare != 0) return typeCompare;
         final aCount = (a['achievement'] as AchievementModel).requiredCount;
         final bCount = (b['achievement'] as AchievementModel).requiredCount;

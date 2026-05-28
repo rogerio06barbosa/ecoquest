@@ -76,7 +76,8 @@ void main() {
       expect(service.shownNotifications.any((n) => n['id'] == 1), true);
     });
 
-    test('does not show incentive notification when daysWithoutGoal < 3', () async {
+    test('does not show incentive notification when daysWithoutGoal < 3',
+        () async {
       await fakeFirestore.collection('users').doc('uid_test').set({
         'days_without_goal': 2,
         'reached_weekly_goal': false,
@@ -144,7 +145,8 @@ void main() {
       expect(service.shownNotifications, isEmpty);
     });
 
-    test('shows streak lost notification when streak is 0 and 24h+ passed', () async {
+    test('shows streak lost notification when streak is 0 and 24h+ passed',
+        () async {
       final lastActivity = DateTime.now().subtract(const Duration(hours: 25));
 
       await fakeFirestore.collection('users').doc('uid_test').set({
@@ -164,7 +166,8 @@ void main() {
       expect(service.shownNotifications.any((n) => n['id'] == 4), true);
     });
 
-    test('does not show streak lost notification when already notified', () async {
+    test('does not show streak lost notification when already notified',
+        () async {
       final lastActivity = DateTime.now().subtract(const Duration(hours: 25));
 
       await fakeFirestore.collection('users').doc('uid_test').set({
@@ -184,7 +187,8 @@ void main() {
       expect(service.shownNotifications.any((n) => n['id'] == 4), false);
     });
 
-    test('does not show streak lost notification when less than 24h passed', () async {
+    test('does not show streak lost notification when less than 24h passed',
+        () async {
       final lastActivity = DateTime.now().subtract(const Duration(hours: 20));
 
       await fakeFirestore.collection('users').doc('uid_test').set({
@@ -203,7 +207,8 @@ void main() {
       expect(service.shownNotifications.any((n) => n['id'] == 4), false);
     });
 
-    test('shows streak at risk notification when 20-23h since last activity', () async {
+    test('shows streak at risk notification when 20-23h since last activity',
+        () async {
       final lastActivity = DateTime.now().subtract(const Duration(hours: 21));
       final now = DateTime.now();
       final todayStr =
@@ -230,7 +235,9 @@ void main() {
       expect(updatedDoc.data()?['streakRiskNotifiedDate'], todayStr);
     });
 
-    test('does not show streak at risk notification when already notified today', () async {
+    test(
+        'does not show streak at risk notification when already notified today',
+        () async {
       final lastActivity = DateTime.now().subtract(const Duration(hours: 21));
       final now = DateTime.now();
       final todayStr =
@@ -252,7 +259,8 @@ void main() {
       expect(service.shownNotifications.any((n) => n['id'] == 3), false);
     });
 
-    test('does not show streak at risk when less than 20h since last activity', () async {
+    test('does not show streak at risk when less than 20h since last activity',
+        () async {
       final lastActivity = DateTime.now().subtract(const Duration(hours: 10));
 
       await fakeFirestore.collection('users').doc('uid_test').set({
@@ -271,11 +279,12 @@ void main() {
       expect(service.shownNotifications.any((n) => n['id'] == 3), false);
     });
 
-    test('resets streakLostNotified flag when streak becomes active again', () async {
+    test('resets streakLostNotified flag when streak becomes active again',
+        () async {
       await fakeFirestore.collection('users').doc('uid_test').set({
         'currentStreak': 2,
-        'lastQuizDate':
-            Timestamp.fromDate(DateTime.now().subtract(const Duration(hours: 1))),
+        'lastQuizDate': Timestamp.fromDate(
+            DateTime.now().subtract(const Duration(hours: 1))),
         'streakLostNotified': true,
       });
 
@@ -311,7 +320,8 @@ void main() {
       expect(service.shownNotifications.any((n) => n['id'] == 4), true);
     });
 
-    test('uses most recent date when both quiz and task dates are present', () async {
+    test('uses most recent date when both quiz and task dates are present',
+        () async {
       final olderDate = DateTime.now().subtract(const Duration(hours: 30));
       final recentDate = DateTime.now().subtract(const Duration(hours: 21));
 
@@ -377,7 +387,8 @@ void main() {
       expect(service.shownNotifications[0]['id'], 2);
     });
 
-    test('showStreakAtRiskNotification uses id 3 and includes streak count', () async {
+    test('showStreakAtRiskNotification uses id 3 and includes streak count',
+        () async {
       final service = TestableNotificationService(
         firestore: fakeFirestore,
         auth: _makeAuth(),
@@ -386,7 +397,8 @@ void main() {
       await service.showStreakAtRiskNotification(7);
 
       expect(service.shownNotifications[0]['id'], 3);
-      expect((service.shownNotifications[0]['body'] as String).contains('7'), true);
+      expect((service.shownNotifications[0]['body'] as String).contains('7'),
+          true);
     });
 
     test('showStreakLostNotification uses id 4', () async {

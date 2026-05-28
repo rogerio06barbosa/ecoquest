@@ -50,11 +50,13 @@ class UserModel {
       'points': points,
       'days_without_goal': daysWithoutGoal,
       'reached_weekly_goal': reachedWeeklyGoal,
-      'lastQuizDate': lastQuizDate != null ? Timestamp.fromDate(lastQuizDate!) : null,
+      'lastQuizDate':
+          lastQuizDate != null ? Timestamp.fromDate(lastQuizDate!) : null,
       'quizCache': quizCache,
       'quizCurrentIndex': quizCurrentIndex,
       'currentStreak': currentStreak,
-      'lastTaskDate': lastTaskDate != null ? Timestamp.fromDate(lastTaskDate!) : null,
+      'lastTaskDate':
+          lastTaskDate != null ? Timestamp.fromDate(lastTaskDate!) : null,
       'completedDates': completedDates,
       'bio': bio,
       'profileImageUrl': profileImageUrl,
@@ -98,10 +100,10 @@ class UserModel {
     String? profileImageUrl,
   }) {
     return UserModel(
-      uid: uid, 
+      uid: uid,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
-      email: email, 
+      email: email,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       hasSeenGuide: hasSeenGuide ?? this.hasSeenGuide,
       points: points ?? this.points,

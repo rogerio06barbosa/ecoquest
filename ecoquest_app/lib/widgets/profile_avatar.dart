@@ -1,4 +1,4 @@
-import 'dart:convert'; 
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -9,12 +9,12 @@ class ProfileAvatar extends StatelessWidget {
   final VoidCallback? onTap;
 
   const ProfileAvatar({
-    Key? key,
+    super.key,
     required this.imageUrl,
     this.radius = 60,
     this.showEditIcon = false,
     this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

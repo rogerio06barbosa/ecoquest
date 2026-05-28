@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 
 class QuizService {
   final FirebaseFirestore _db;
@@ -24,10 +25,10 @@ class QuizService {
       if (lastDate == null) return false;
 
       final difference = DateTime.now().difference(lastDate.toDate());
-      
+
       return difference.inHours < 3;
     } catch (e) {
-      print("Error verifying quiz lock: $e");
+      debugPrint("Error verifying quiz lock: $e");
       return false;
     }
   }
@@ -41,7 +42,7 @@ class QuizService {
         'quizCurrentIndex': currentIndex,
       });
     } catch (e) {
-      print("Error saving quiz progress: $e");
+      debugPrint("Error saving quiz progress: $e");
     }
   }
 
@@ -55,7 +56,7 @@ class QuizService {
         'quizCurrentIndex': 0,
       });
     } catch (e) {
-      print("Error ending quiz: $e");
+      debugPrint("Error ending quiz: $e");
     }
   }
 
@@ -65,22 +66,21 @@ class QuizService {
     try {
       final doc = await _db.collection('users').doc(_userId).get();
       final lastDate = doc.data()?['lastQuizDate'] as Timestamp?;
-      
+
       if (lastDate == null) return "";
 
       final nextAvailable = lastDate.toDate().add(const Duration(hours: 3));
       final remaining = nextAvailable.difference(DateTime.now());
 
-      if (remaining.isNegative) return ""; 
+      if (remaining.isNegative) return "";
 
       if (remaining.inHours > 0) {
-        return "${remaining.inHours}h ${remaining.inMinutes.remainder(60)}m"; 
-      } 
-      else {
+        return "${remaining.inHours}h ${remaining.inMinutes.remainder(60)}m";
+      } else {
         return "${remaining.inMinutes}m";
       }
     } catch (e) {
-      print("Error getting time remaining: $e");
+      debugPrint("Error getting time remaining: $e");
       return "";
     }
   }

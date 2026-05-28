@@ -16,7 +16,8 @@ void main() {
     service = AchievementService(db: fakeFirestore, auth: mockAuth);
   });
 
-  test('checkExternalAchievement desbloqueia se atingir o requiredCount', () async {
+  test('checkExternalAchievement desbloqueia se atingir o requiredCount',
+      () async {
     await fakeFirestore.collection('achievements').doc('ach_1').set({
       'type': 'other',
       'requiredCount': 2,
@@ -29,10 +30,11 @@ void main() {
         .doc('ach_1')
         .set({'progress': 1, 'unlocked': false});
 
-    final unlocked = await service.checkExternalAchievement('user_123', 'ach_1');
+    final unlocked =
+        await service.checkExternalAchievement('user_123', 'ach_1');
 
     expect(unlocked.length, 1);
-    
+
     final doc = await fakeFirestore
         .collection('users')
         .doc('user_123')
@@ -44,7 +46,9 @@ void main() {
     expect(doc.data()?['progress'], 2);
   });
 
-  test('checkLeaderboardAchievements desbloqueia se o rank for <= requiredCount', () async {
+  test(
+      'checkLeaderboardAchievements desbloqueia se o rank for <= requiredCount',
+      () async {
     await fakeFirestore.collection('achievements').doc('lead_1').set({
       'type': 'leaderboard',
       'requiredCount': 10,
