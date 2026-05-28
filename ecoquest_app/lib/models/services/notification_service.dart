@@ -26,49 +26,15 @@ class NotificationService {
   })  : _db = firestore ?? FirebaseFirestore.instance,
         _auth = auth ?? FirebaseAuth.instance;
 
-  Future<bool> requestPermission() async {
-    bool? granted = false;
-
-    if (Platform.isAndroid) {
-      final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
-          _notificationsPlugin.resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
-
-      granted = await androidImplementation?.requestNotificationsPermission();
-    } else if (Platform.isIOS) {
-      final IOSFlutterLocalNotificationsPlugin? iosImplementation =
-          _notificationsPlugin.resolvePlatformSpecificImplementation<
-              IOSFlutterLocalNotificationsPlugin>();
-
-      granted = await iosImplementation?.requestPermissions(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-    } else if (Platform.isMacOS) {
-      final MacOSFlutterLocalNotificationsPlugin? macOsImplementation =
-          _notificationsPlugin.resolvePlatformSpecificImplementation<
-              MacOSFlutterLocalNotificationsPlugin>();
-
-      granted = await macOsImplementation?.requestPermissions(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-    }
-
-    return granted ?? true;
-  }
-
   Future<void> init() async {
     const AndroidInitializationSettings androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
 
     const DarwinInitializationSettings darwinSettings =
         DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
     );
 
     const InitializationSettings settings = InitializationSettings(
@@ -78,16 +44,40 @@ class NotificationService {
     );
 
     await _notificationsPlugin.initialize(settings);
+  }
 
-    await _notificationsPlugin
-        .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>()
-        ?.requestPermissions(alert: true, badge: true, sound: true);
+  Future<bool> requestPermission() async {
+    bool granted = false;
 
-    await _notificationsPlugin
-        .resolvePlatformSpecificImplementation<
-            MacOSFlutterLocalNotificationsPlugin>()
-        ?.requestPermissions(alert: true, badge: true, sound: true);
+    if (Platform.isAndroid) {
+      final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
+          _notificationsPlugin.resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+      granted =
+          await androidPlugin?.requestNotificationsPermission() ?? false;
+    } else if (Platform.isIOS) {
+      final IOSFlutterLocalNotificationsPlugin? iosPlugin =
+          _notificationsPlugin.resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin>();
+      granted = await iosPlugin?.requestPermissions(
+            alert: true,
+            badge: true,
+            sound: true,
+          ) ??
+          false;
+    } else if (Platform.isMacOS) {
+      final MacOSFlutterLocalNotificationsPlugin? macPlugin =
+          _notificationsPlugin.resolvePlatformSpecificImplementation<
+              MacOSFlutterLocalNotificationsPlugin>();
+      granted = await macPlugin?.requestPermissions(
+            alert: true,
+            badge: true,
+            sound: true,
+          ) ??
+          false;
+    }
+
+    return granted;
   }
 
   Future<void> checkGoalsAndNotify() async {
@@ -230,6 +220,22 @@ class NotificationService {
       id: 2,
       title: 'EcoQuest',
       body: "Congratulations! You've reached all of your goals! Keep it up! :)",
+    );
+  }
+
+  Future<void> showDailyGoalReachedNotification() async {
+    await showNotificationInternal(
+      id: 5,
+      title: '🎉 Daily goal reached!',
+      body: "Amazing! You've hit your daily points goal. Keep up the great work!",
+    );
+  }
+
+  Future<void> showWeeklyGoalReachedNotification() async {
+    await showNotificationInternal(
+      id: 6,
+      title: '🏆 Weekly goal reached!',
+      body: "Incredible! You've reached your weekly points goal. You're on fire! 🔥",
     );
   }
 

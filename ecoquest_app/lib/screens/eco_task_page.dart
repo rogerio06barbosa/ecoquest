@@ -10,6 +10,7 @@ import '../models/services/achievement_service.dart';
 import '../models/services/ai_service.dart';
 import '../widgets/daily_goal_dialog.dart';
 import '../widgets/weekly_goal_dialog.dart';
+import '../models/services/notification_service.dart';
 
 class EcoTaskPage extends StatefulWidget {
   final bool isOnline;
@@ -368,6 +369,9 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           await AchievementService().checkAfterClaim(user.uid);
 
       if (mounted) {
+        final bool wasDailyGoalDone = dailyEarnedPoints >= dailyGoalPoints;
+        final bool wasWeeklyGoalDone = weeklyEarnedPoints >= weeklyGoalPoints;
+
         setState(() {
           totalPoints += (earnedPoints + bonusEarned);
           dailyEarnedPoints += earnedPoints;
@@ -381,6 +385,14 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           }
           selectedTaskIds.clear();
         });
+
+        final notifService = NotificationService();
+        if (!wasDailyGoalDone && dailyEarnedPoints >= dailyGoalPoints) {
+          unawaited(notifService.showDailyGoalReachedNotification());
+        }
+        if (!wasWeeklyGoalDone && weeklyEarnedPoints >= weeklyGoalPoints) {
+          unawaited(notifService.showWeeklyGoalReachedNotification());
+        }
 
         if (newAchievements.isNotEmpty) {
           for (final a in newAchievements) {

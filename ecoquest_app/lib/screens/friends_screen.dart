@@ -546,8 +546,6 @@ class _IncomingRequestsSheetState extends State<_IncomingRequestsSheet> {
                     ),
                     title: Text(req.fromFullName,
                         style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text(req.fromEmail,
-                        style: const TextStyle(fontSize: 12)),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

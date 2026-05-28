@@ -52,9 +52,7 @@ class FriendsService {
     return snap.docs
         .where((d) => d.id != _uid)
         .map((d) => FriendModel.fromFirestore(d.data(), d.id))
-        .where((u) =>
-            u.fullName.toLowerCase().contains(q) ||
-            u.email.toLowerCase().contains(q))
+        .where((u) => u.fullName.toLowerCase().contains(q))
         .toList();
   }
 
