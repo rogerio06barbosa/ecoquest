@@ -208,7 +208,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           );
                         },
                         key: const Key('login_forgot_password'),
-                        child: const Text('Reset here',
+                        child: const Text('Reset password',
                             style: TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ],

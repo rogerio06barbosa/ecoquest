@@ -8,7 +8,6 @@ import 'package:image_picker/image_picker.dart';
 import '../models/user_model.dart';
 import '../widgets/profile_view.dart';
 import '../widgets/profile_edit_form.dart';
-import '../widgets/points_badge.dart'; 
 
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({Key? key}) : super(key: key);
@@ -169,10 +168,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       appBar: AppBar(
         title: Text(_isEditing ? 'Edit Profile' : 'My Profile'),
         actions: [
-          if (!_isEditing)
-            Center(
-              child: PointsBadge(points: _currentUser!.points),
-            ),
           const SizedBox(width: 30),
           if (!_isEditing)
             IconButton(

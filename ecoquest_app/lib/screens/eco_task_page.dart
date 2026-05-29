@@ -8,6 +8,7 @@ import '../models/eco_task.dart';
 import '../widgets/task_tile.dart';
 import '../models/services/achievement_service.dart';
 import '../models/services/ai_service.dart';
+import '../widgets/user_onboarding.dart'; 
 
 class EcoTaskPage extends StatefulWidget {
   final bool isOnline;
@@ -375,6 +376,114 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     await checkRefillStatus();
   }
 
+  Future<void> loadUserData() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      setState(() => isLoading = false);
+      return;
+    }
+
+    try {
+      final firestore = FirebaseFirestore.instance;
+
+      List<EcoTask> loadedTasks = await loadTasks();
+
+      if (loadedTasks.isEmpty) {
+        await _refillTasksIfNeeded(0, target: 10);
+        loadedTasks = await loadTasks();
+      }
+
+      final userDoc = await firestore.collection('users').doc(user.uid).get();
+
+      if (mounted) {
+        setState(() {
+          allTasks = loadedTasks;
+          totalPoints = (userDoc.data()?['points'] ?? 0) as int;
+          isLoading = false;
+        });
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && allTasks.isNotEmpty) {
+            UserOnboarding().continueEcoTasksTutorial(context);
+          }
+        });
+      }
+
+      await checkRefillStatus();
+    } catch (e) {
+      debugPrint("🔥 ERRO REAL NO FIREBASE: $e"); 
+      
+      if (mounted) {
+        setState(() {
+          lastMessage = 'Error loading data';
+          showMessage = true;
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> undoTaskCompletion() async {
+    if (selectedTaskIds.isEmpty) return;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final firestore = FirebaseFirestore.instance;
+    int removedPoints = 0;
+
+    try {
+      final batch = firestore.batch();
+
+      for (final task in allTasks) {
+        if (!selectedTaskIds.contains(task.id)) continue;
+
+        final claimId = '${user.uid}_${task.id}';
+        final claimRef = firestore.collection('claimed_points').doc(claimId);
+        batch.delete(claimRef);
+
+        final taskRef = firestore.collection('users').doc(user.uid).collection('eco_tasks').doc(task.id);
+        batch.update(taskRef, {'isClaimed': false});
+
+        removedPoints += task.points;
+      }
+
+      final userRef = firestore.collection('users').doc(user.uid);
+      await firestore.runTransaction((transaction) async {
+        final userSnap = await transaction.get(userRef);
+        final currentPoints = (userSnap.data()?['points'] ?? 0) as int;
+        transaction.update(userRef, {'points': currentPoints - removedPoints});
+      });
+
+      await batch.commit();
+
+      if (mounted) {
+        setState(() {
+          totalPoints -= removedPoints;
+          dailyEarnedPoints -= removedPoints;
+          weeklyEarnedPoints -= removedPoints;
+
+          lastMessage = 'Tasks unclaimed. -$removedPoints points removed.';
+          showMessage = true;
+
+          for (final task in allTasks) {
+            if (selectedTaskIds.contains(task.id)) {
+              task.isClaimed = false;
+            }
+          }
+          selectedTaskIds.clear();
+        });
+        await checkRefillStatus();
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          lastMessage = 'Error to undo task completion';
+          showMessage = true;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -399,11 +508,14 @@ class EcoTaskPageState extends State<EcoTaskPage> {
                         itemCount: allTasks.length,
                         itemBuilder: (context, index) {
                           final task = allTasks[index];
-                          return TaskTile(
-                            task: task,
-                            isSelected: selectedTaskIds.contains(task.id),
-                            isClaimed: task.isClaimed,
-                            onTap: () => toggleTaskSelection(task),
+                          return Container(
+                            key: index == 0 ? UserOnboarding().firstTaskKey : null,
+                            child: TaskTile(
+                              task: task,
+                              isSelected: selectedTaskIds.contains(task.id),
+                              isClaimed: task.isClaimed,
+                              onTap: () => toggleTaskSelection(task),
+                            ),
                           );
                         },
                       ),
@@ -533,47 +645,6 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     );
   }
 
-  Future<void> loadUserData() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      setState(() => isLoading = false);
-      return;
-    }
-
-    try {
-      final firestore = FirebaseFirestore.instance;
-
-      List<EcoTask> loadedTasks = await loadTasks();
-
-      if (loadedTasks.isEmpty) {
-        await _refillTasksIfNeeded(0, target: 10);
-        loadedTasks = await loadTasks();
-      }
-
-      final userDoc = await firestore.collection('users').doc(user.uid).get();
-
-      if (mounted) {
-        setState(() {
-          allTasks = loadedTasks;
-          totalPoints = (userDoc.data()?['points'] ?? 0) as int;
-          isLoading = false;
-        });
-      }
-
-      await checkRefillStatus();
-    } catch (e) {
-      debugPrint("🔥 ERRO REAL NO FIREBASE: $e"); 
-      
-      if (mounted) {
-        setState(() {
-          lastMessage = 'Error loading data';
-          showMessage = true;
-          isLoading = false;
-        });
-      }
-    }
-  }
-
   Widget _buildRefillButton() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -634,67 +705,6 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         ],
       ),
     );
-  }
-
-  Future<void> undoTaskCompletion() async {
-    if (selectedTaskIds.isEmpty) return;
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
-
-    final firestore = FirebaseFirestore.instance;
-    int removedPoints = 0;
-
-    try {
-      final batch = firestore.batch();
-
-      for (final task in allTasks) {
-        if (!selectedTaskIds.contains(task.id)) continue;
-
-        final claimId = '${user.uid}_${task.id}';
-        final claimRef = firestore.collection('claimed_points').doc(claimId);
-        batch.delete(claimRef);
-
-        final taskRef = firestore.collection('users').doc(user.uid).collection('eco_tasks').doc(task.id);
-        batch.update(taskRef, {'isClaimed': false});
-
-        removedPoints += task.points;
-      }
-
-      final userRef = firestore.collection('users').doc(user.uid);
-      await firestore.runTransaction((transaction) async {
-        final userSnap = await transaction.get(userRef);
-        final currentPoints = (userSnap.data()?['points'] ?? 0) as int;
-        transaction.update(userRef, {'points': currentPoints - removedPoints});
-      });
-
-      await batch.commit();
-
-      if (mounted) {
-        setState(() {
-          totalPoints -= removedPoints;
-          dailyEarnedPoints -= removedPoints;
-          weeklyEarnedPoints -= removedPoints;
-
-          lastMessage = 'Tasks unclaimed. -$removedPoints points removed.';
-          showMessage = true;
-
-          for (final task in allTasks) {
-            if (selectedTaskIds.contains(task.id)) {
-              task.isClaimed = false;
-            }
-          }
-          selectedTaskIds.clear();
-        });
-        await checkRefillStatus();
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          lastMessage = 'Error to undo task completion';
-          showMessage = true;
-        });
-      }
-    }
   }
 
   Widget _buildClaimButton() {

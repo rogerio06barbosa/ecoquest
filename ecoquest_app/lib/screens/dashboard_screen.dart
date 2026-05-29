@@ -11,6 +11,7 @@ import '../models/services/notification_service.dart';
 import '../models/services/achievement_service.dart';
 import '../widgets/quiz_invite_card.dart';
 import '../widgets/points_badge.dart'; 
+import '../widgets/user_onboarding.dart';
 
 class DashboardScreen extends StatefulWidget {
   final FirebaseAuth auth;
@@ -27,8 +28,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   final QuizService _quizService = QuizService();
 
-  //bool _isGenerating = false;
-  
   @override
   void initState() {
     super.initState();
@@ -57,6 +56,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
     await widget.auth.signOut();
     if (!context.mounted) return;
     Navigator.pushReplacementNamed(context, '/login');
+  }
+
+  // Dialog for manual tutorial trigger
+  void _showTutorialDialog(BuildContext context, String uid) {
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: const Text('Tutorial Guide'),
+          content: const Text('Do you want to start the tutorial guide?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('No'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                UserOnboarding().forceRestartTutorial(context, uid);
+              },
+              child: const Text('Yes', style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -89,11 +114,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final bool hasSavedProgress =
             userData.quizCache != null && userData.quizCache!.isNotEmpty;
 
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (UserOnboarding().isTutorialActive) {
+            UserOnboarding().resumeDashboardTutorial(context);
+          } else {
+            UserOnboarding().checkAndShowDashboardTutorial(
+              context, 
+              userData.hasSeenGuide, 
+              userData.uid,
+            );
+          }
+        });
+
         return Scaffold(
           appBar: PreferredSize(
             preferredSize: const Size.fromHeight(65.0),
             child: AppBar(  
-              title: const Text('EcoQuest Dashboard'),
+              title: const Text('EcoQuest Dashboard', style: TextStyle(fontSize: 21)),
               centerTitle: true,
               backgroundColor: Colors.white,
               scrolledUnderElevation: 0,
@@ -101,25 +138,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
               leading: Padding(
                 padding: const EdgeInsets.only(left: 20.0),
                 child: Center( 
-                  child: ProfileAvatar(
-                    imageUrl: userData.profileImageUrl,
-                    radius: 30, 
-                    showEditIcon: false,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const UserProfileScreen(),
-                        ),
-                      );
-                    },
+                  child: Container(
+                    key: UserOnboarding().profileKey,
+                    child: ProfileAvatar(
+                      imageUrl: userData.profileImageUrl,
+                      radius: 30, 
+                      showEditIcon: false,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const UserProfileScreen()),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
               actions: [
                 IconButton(
+                  onPressed: () => _showTutorialDialog(context, userData.uid),
+                  icon: const Icon(Icons.help_outline),
+                  tooltip: 'Watch Tutorial',
+                ),
+                IconButton(
                   onPressed: () => _logout(context),
                   icon: const Icon(Icons.logout),
+                  tooltip: 'Logout',
                 ),
               ],
             ),
@@ -136,20 +180,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   const SizedBox(height: 20),
                   
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      if (userData.currentStreak > 0)
-                        _buildStreakBadge(userData.currentStreak),
-                      if (userData.currentStreak > 0)
-                        const SizedBox(width: 10),
-                        
-                      PointsBadge(points: userData.points),
-                    ],
+                  Container(
+                    key: UserOnboarding().statsKey,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        if (userData.currentStreak > 0)
+                          _buildStreakBadge(userData.currentStreak),
+                        if (userData.currentStreak > 0)
+                          const SizedBox(width: 10),
+                        PointsBadge(points: userData.points),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 25),
                   
-                  _buildHistoryCalendar(userData.completedDates),
+                  Container(
+                    key: UserOnboarding().weeklyActivityKey,
+                    child: _buildHistoryCalendar(userData.completedDates),
+                  ),
                   const SizedBox(height: 25),
             
                   FutureBuilder<List<dynamic>>(
@@ -161,21 +210,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       final isLocked = serviceSnapshot.data?[0] ?? false;
                       final timeRemaining = serviceSnapshot.data?[1] ?? "";
 
-                      return QuizInviteCard(
-                        isLocked: isLocked,
-                        timeRemaining: timeRemaining,
-                        hasProgress: hasSavedProgress,
+                      return Container(
+                        key: UserOnboarding().quizKey,
+                        child: QuizInviteCard(
+                          isLocked: isLocked,
+                          timeRemaining: timeRemaining,
+                          hasProgress: hasSavedProgress,
+                        ),
                       );
                     },
                   ),
                 
                   const SizedBox(height: 25),
+                  
                   _buildDashButton(
                     context,
                     label: 'Daily Eco-Tasks',
                     icon: Icons.assignment_turned_in,
                     route: '/ecotask',
                     color: Colors.green.shade600,
+                    targetKey: UserOnboarding().ecoTasksKey,
                   ),
                   _buildDashButton(
                     context,
@@ -183,6 +237,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     icon: Icons.emoji_events,
                     route: '/achievements',
                     color: Colors.orange.shade600,
+                    targetKey: UserOnboarding().achievementsDashKey,
                   ),
                   _buildDashButton(
                     context,
@@ -190,6 +245,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     icon: Icons.leaderboard,
                     route: '/leaderboard',
                     color: Colors.blue.shade600,
+                    targetKey: UserOnboarding().leaderboardDashKey, 
                   ),
                   _buildDashButton(
                     context,
@@ -197,91 +253,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     icon: Icons.people,
                     route: '/friends',
                     color: Colors.deepPurple.shade600,
+                    targetKey: UserOnboarding().friendsDashKey, 
                   ),
                   const SizedBox(height: 40),
-                  /*
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: ElevatedButton(
-                      onPressed: _isGenerating
-                          ? null // Bloqueia o botão enquanto gera
-                          : () async {
-                              setState(() {
-                                _isGenerating = true; // Ativa o estado de carregamento
-                              });
-
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Generating Quiz Questions! Grab a coffee... ☕')),
-                              );
-
-                              try {
-                                final ai = AIService();
-                                
-                                // Removida a linha das tasks. Gera apenas 40 questões para ir sobre seguro.
-                                debugPrint("--- STARTING QUESTIONS GENERATION ---");
-                                await ai.populateQuestionsPool(40);
-                                
-                                if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('✅ Quiz Pool populated successfully!')),
-                                  );
-                                }
-                              } catch (e) {
-                                debugPrint("Generation error caught: $e");
-                              } finally {
-                                if (mounted) {
-                                  setState(() {
-                                    _isGenerating = false; // Desbloqueia o botão no fim
-                                  });
-                                }
-                              }
-                            },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _isGenerating ? Colors.grey : Colors.blue.shade700, 
-                        foregroundColor: Colors.white,
-                      ),
-                      child: Text(_isGenerating ? 'GENERATING QUESTIONS... PLEASE WAIT' : 'GERAR APENAS QUESTÕES (QUIZ)'),
-                    ),
-                  )
-                  */
-                  /*
-                  const Divider(height: 50),
-
-                  const Text('Admin Tools', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 15),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      ElevatedButton.icon(
-                        onPressed: () => NotificationService().showIncentiveNotification(),
-                        icon: const Icon(Icons.notifications),
-                        label: const Text('Notify'),
-                      ),
-
-                      SizedBox(height: 20),
-
-                      ElevatedButton.icon(
-                        onPressed: () async {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Filling pool with 10 questions...'))
-                          );
-                          await aiService.refreshGlobalQuestionPool(10);
-                        },
-                        icon: const Icon(Icons.data_object, color: Colors.orange),
-                        label: Text('Fill Pool', style: TextStyle(color: Colors.amber.shade900)),
-                      ),
-
-                      SizedBox(height: 20),
-
-                      ElevatedButton.icon(
-                        onPressed: () => Navigator.pushNamed(context, '/aiDashboard'),
-                        icon: const Icon(Icons.psychology, color: Colors.blue),
-                        label: Text('AI Dashboard', style: TextStyle(color: Colors.blue.shade900)),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 40),
-                  */
                 ],
               ),
             ),
@@ -390,6 +364,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required IconData icon,
     required String route,
     required Color color,
+    Key? targetKey,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
@@ -397,17 +372,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
         width: double.infinity,
         height: 60,
         child: ElevatedButton.icon(
+          key: targetKey, 
           style: ElevatedButton.styleFrom(
             backgroundColor: color,
             foregroundColor: Colors.white,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
           ),
-          onPressed: () => Navigator.pushNamed(context, route),
+          onPressed: () async {
+            await Navigator.pushNamed(context, route);
+            
+            if (UserOnboarding().isTutorialActive) {
+              UserOnboarding().resumeDashboardTutorial(context);
+            }
+          },
           icon: Icon(icon),
-          label: Text(label,
-              style: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.bold)),
+          label: Text(
+            label,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
         ),
       ),
     );
