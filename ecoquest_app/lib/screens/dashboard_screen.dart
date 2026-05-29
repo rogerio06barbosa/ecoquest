@@ -409,6 +409,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           onPressed: () async {
             await Navigator.pushNamed(context, route);
 
+            if (!context.mounted) return;
             if (UserOnboarding().isTutorialActive) {
               UserOnboarding().resumeDashboardTutorial(context);
             }
