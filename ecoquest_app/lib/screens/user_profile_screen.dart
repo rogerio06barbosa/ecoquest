@@ -8,7 +8,6 @@ import 'package:image_picker/image_picker.dart';
 import '../models/user_model.dart';
 import '../widgets/profile_view.dart';
 import '../widgets/profile_edit_form.dart';
-import '../widgets/points_badge.dart';
 
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
