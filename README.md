@@ -429,7 +429,7 @@ The sprint successfully delivered the project's core foundation: authentication,
 
 The sprint cleared the bulk of the backlog accumulated across Sprints 1 and 2, accepting 13 items.
 
-Clan features (#21, #22, #23, #24) were dropped from scope as their implementation was no longer feasible within the project timeline.
+Clan features (#21, #22, #23, #24) and user/admin roles (#31) were dropped from scope as their implementation was no longer feasible within the project timeline.
 
 Monitor Platform Usage (#10), Unit Testing (#26), and the Splash Screen bug (#27) remain open at sprint end.
 
