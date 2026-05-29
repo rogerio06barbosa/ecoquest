@@ -11,12 +11,15 @@ import '../models/services/notification_service.dart';
 import '../models/services/achievement_service.dart';
 import '../widgets/quiz_invite_card.dart';
 import '../widgets/points_badge.dart';
+import '../models/streak_utils.dart';
 
 class DashboardScreen extends StatefulWidget {
   final FirebaseAuth auth;
+  final FirebaseFirestore firestore;
 
-  DashboardScreen({super.key, FirebaseAuth? auth})
-      : auth = auth ?? FirebaseAuth.instance;
+  DashboardScreen({super.key, FirebaseAuth? auth, FirebaseFirestore? firestore})
+      : auth = auth ?? FirebaseAuth.instance,
+        firestore = firestore ?? FirebaseFirestore.instance;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -31,7 +34,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _checkAchievements();
+    _checkAndResetStreak();
     NotificationService().checkStreakAndNotify();
+  }
+
+  Future<void> _checkAndResetStreak() async {
+    final user = currentUser;
+    if (user == null) return;
+
+    final userRef = widget.firestore.collection('users').doc(user.uid);
+    final snap = await userRef.get();
+    if (!snap.exists) return;
+
+    final data = snap.data()!;
+    final int currentStreak = data['currentStreak'] ?? 0;
+    if (currentStreak == 0) return;
+
+    final lastTimestamp = data['lastTaskDate'] as Timestamp?;
+    final lastDate = lastTimestamp?.toDate().toUtc();
+
+    if (shouldResetStreak(lastTaskDate: lastDate, now: DateTime.now().toUtc())) {
+      await userRef.update({'currentStreak': 0});
+    }
   }
 
   Future<void> _checkAchievements() async {
@@ -62,7 +86,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
 
     return StreamBuilder<DocumentSnapshot>(
-      stream: FirebaseFirestore.instance
+      stream: widget.firestore
           .collection('users')
           .doc(currentUser!.uid)
           .snapshots(),

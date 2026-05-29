@@ -12,6 +12,7 @@ import '../widgets/daily_goal_dialog.dart';
 import '../widgets/weekly_goal_dialog.dart';
 import '../widgets/task_proof_sheet.dart';
 import '../models/services/notification_service.dart';
+import '../models/streak_utils.dart';
 
 class EcoTaskPage extends StatefulWidget {
   final bool isOnline;
@@ -387,30 +388,17 @@ class EcoTaskPageState extends State<EcoTaskPage> {
             "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}";
         final Timestamp? lastTaskTimestamp = data['lastTaskDate'];
 
-        int newStreak = currentStreak;
+        final int newStreak = calculateNewStreak(
+          currentStreak: currentStreak,
+          lastTaskDate: lastTaskTimestamp?.toDate().toUtc(),
+          now: now,
+        );
 
-        if (lastTaskTimestamp == null) {
-          newStreak = 1;
-        } else {
-          final lastDate = lastTaskTimestamp.toDate().toUtc();
-          final lastTaskDateOnly =
-              DateTime.utc(lastDate.year, lastDate.month, lastDate.day);
-          final todayDateOnly = DateTime.utc(now.year, now.month, now.day);
-          final int dayDifference =
-              todayDateOnly.difference(lastTaskDateOnly).inDays;
-
-          if (dayDifference == 1) {
-            newStreak += 1;
-          } else if (dayDifference > 1) {
-            newStreak = 1;
-          }
-        }
-
-        if (newStreak > 0 &&
-            newStreak % 10 == 0 &&
-            !history.contains(todayStr)) {
-          bonusEarned = 25;
-        }
+        bonusEarned = calculateStreakBonus(
+          newStreak: newStreak,
+          completedDates: history,
+          todayStr: todayStr,
+        );
 
         if (!history.contains(todayStr)) {
           history.add(todayStr);

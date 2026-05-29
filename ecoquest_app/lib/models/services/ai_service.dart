@@ -4,18 +4,27 @@ import 'package:firebase_ai/firebase_ai.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:math';
 
+typedef GenerateContentFn = Future<String?> Function(String prompt);
+
+GenerateContentFn _buildDefaultFn() {
+  final model = FirebaseAI.googleAI().generativeModel(
+    model: 'gemini-3-flash-preview',
+  );
+  return (prompt) async {
+    final response = await model.generateContent([Content.text(prompt)]);
+    return response.text;
+  };
+}
+
 class AIService {
   final FirebaseFirestore _db;
-  final GenerativeModel _model;
+  final GenerateContentFn _generate;
 
   AIService({
     FirebaseFirestore? db,
-    GenerativeModel? model,
+    GenerateContentFn? generate,
   })  : _db = db ?? FirebaseFirestore.instance,
-        _model = model ??
-            FirebaseAI.googleAI().generativeModel(
-              model: 'gemini-3-flash-preview',
-            );
+        _generate = generate ?? _buildDefaultFn();
 
   final List<String> _ecoTopics = [
     'water conservation',
@@ -40,8 +49,7 @@ class AIService {
           "Generate $count unique eco-friendly daily tasks strictly focused on the topic of '$randomTopic'. "
           "Return strictly raw JSON: [{'title': '...', 'description': '...'}]. No markdown, no conversational text.";
 
-      final response = await _model.generateContent([Content.text(msg)]);
-      return response.text ?? "[]";
+      return await _generate(msg) ?? "[]";
     } catch (e) {
       debugPrint("Error generating tasks: $e");
       return '[]';
@@ -76,13 +84,11 @@ class AIService {
           "Generate $count unique eco-friendly daily tasks strictly focused on the topic of '$randomTopic'. "
           "Return strictly raw JSON format without markdown: [{'title': '...', 'description': '...'}].";
 
-      final response = await _model.generateContent([Content.text(msg)]);
+      final text = await _generate(msg);
 
-      if (response.text != null) {
-        String cleanJson = response.text!
-            .replaceAll('```json', '')
-            .replaceAll('```', '')
-            .trim();
+      if (text != null) {
+        String cleanJson =
+            text.replaceAll('```json', '').replaceAll('```', '').trim();
         List<dynamic> newTasks = jsonDecode(cleanJson);
         final collection = _db.collection('tasks_pool');
 
@@ -127,8 +133,7 @@ class AIService {
           "Generate $count unique multiple-choice questions about sustainability, specifically focusing on '$randomTopic'. "
           "Return strictly raw JSON: [{'question': '...', 'options': ['...', '...', '...', '...'], 'answer': '...'}]. No markdown.";
 
-      final response = await _model.generateContent([Content.text(msg)]);
-      return response.text ?? "[]";
+      return await _generate(msg) ?? "[]";
     } catch (e) {
       debugPrint("Error generating questions: $e");
       return '[]';
@@ -163,13 +168,11 @@ class AIService {
           "Generate $count unique multiple-choice questions about sustainability, specifically focusing on '$randomTopic'. "
           "Return strictly raw JSON format: [{'question': '...', 'options': ['...', '...', '...', '...'], 'answer': '...'}]. No markdown.";
 
-      final response = await _model.generateContent([Content.text(msg)]);
+      final text = await _generate(msg);
 
-      if (response.text != null) {
-        String cleanJson = response.text!
-            .replaceAll('```json', '')
-            .replaceAll('```', '')
-            .trim();
+      if (text != null) {
+        String cleanJson =
+            text.replaceAll('```json', '').replaceAll('```', '').trim();
         List<dynamic> newQuestions = jsonDecode(cleanJson);
         final collection = _db.collection('questions_pool');
 
@@ -211,7 +214,7 @@ class AIService {
   Future<Map<String, dynamic>> checkStatus() async {
     final stopwatch = Stopwatch()..start();
     try {
-      await _model.generateContent([Content.text('ping')]);
+      await _generate('ping');
       stopwatch.stop();
       return {
         'connected': true,
