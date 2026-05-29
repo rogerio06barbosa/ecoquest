@@ -321,19 +321,34 @@ Release tags follow the scheme: `v0.1.x` (Sprint 1) · `v0.2.x` (Sprint 2) · `v
 
 ### Sprint 0
 
-`Begin`
-
-`End`
+No board state was recorded for this sprint.
 
 ---
 
 ### Sprint 1
 
-`Begin`
-
-`End`
+**End**
 
 ![Sprint 1 scrumboard](docs/images/sprint-1_end.png)
+
+**Completed**
+
+| Issue | Title |
+|---|---|
+| [#4](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/4) | First App Skeleton/Prototype |
+| [#2](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/2) | User Registration & Authentication |
+| [#13](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/13) | Earning Eco-Points |
+| [#15](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/15) | Set Up Backend Database |
+| [#8](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/8) | Log Completion of an Eco-Task |
+
+**Not completed**
+
+- [#11](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/11) Point Tracking and Metrics
+- [#7](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/7) Track Daily and Weekly Eco-Goals Progress
+- [#3](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/3) EcoQuest Vision & Readme Documentation
+- [#9](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/9) User Onboarding
+- [#12](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/12) Notifications
+- [#10](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/10) Monitor Platform Usage
 
 **Retrospective**
 
@@ -344,11 +359,31 @@ Release tags follow the scheme: `v0.1.x` (Sprint 1) · `v0.2.x` (Sprint 2) · `v
 
 ### Sprint 2
 
-`Begin`
+**End**
 
-`End`
+![Sprint 2 scrumboard](docs/images/sprint-2_end.png)
 
-![Sprint 1 scrumboard](docs/images/sprint-2_end.png)
+**Completed**
+
+| Issue | Title |
+|---|---|
+| [#25](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/25) | AI API Integration |
+| [#29](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/29) | Stay logged-in |
+| [#5](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/5) | Unlocking Eco Achievements |
+| [#28](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/28) | Market Study |
+
+**Not completed**
+
+- [#11](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/11) Point Tracking and Metrics
+- [#7](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/7) Track Daily and Weekly Eco-Goals Progress
+- [#16](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/16) Eco-Points Verification
+- [#14](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/14) Community Leaderboard
+- [#6](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/6) Managing a Friends List
+- [#3](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/3) EcoQuest Vision & Readme Documentation
+- [#9](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/9) User Onboarding
+- [#12](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/12) Notifications
+- [#26](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/26) Unit Testing
+- [#30](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/30) Allow Users to Undo Task Completion
 
 **Retrospective**
 
@@ -359,9 +394,33 @@ Release tags follow the scheme: `v0.1.x` (Sprint 1) · `v0.2.x` (Sprint 2) · `v
 
 ### Sprint 3
 
-`Begin`
+**End**
 
-`End`
+> [!CAUTION]
+> Board screenshot to be added. FIXME
+
+**Completed**
+
+| Issue | Title |
+|---|---|
+| [#19](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/19) | Daily Goals Congratulatory Notification |
+| [#18](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/18) | 3-Day Inactivity Notification |
+| [#33](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/33) | CONTRIBUTING.md |
+| [#34](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/34) | User Profile |
+| [#32](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/32) | Forgot Password |
+| [#6](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/6) | Managing a Friends List |
+| [#16](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/16) | Eco-Points Verification |
+| [#30](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/30) | Allow Users to Undo Task Completion |
+| [#14](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/14) | Community Leaderboard |
+| [#9](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/9) | User Onboarding |
+| [#12](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/12) | Notifications |
+| [#11](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/11) | Point Tracking and Metrics |
+| [#7](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/7) | Track Daily and Weekly Eco-Goals Progress |
+
+**Not completed**
+
+> [!CAUTION]
+> To be filled at sprint end. FIXME
 
 **Retrospective**
 
