@@ -352,8 +352,9 @@ No board state was recorded for this sprint.
 
 **Retrospective**
 
-> [!CAUTION]
-> To be added. FIXME
+The sprint successfully delivered the project's core foundation: authentication, database setup, eco-task logging, and the eco-points backend were all accepted before the April 13 deadline.
+
+6 of 11 planned items were not completed. The unfinished items were predominantly UI-facing and integration-heavy features — the progress dashboard (#11, #7), onboarding flow (#9), notifications (#12), and platform monitoring (#10) — which required more groundwork than was available after establishing the backend. These carried into Sprint 2.
 
 ---
 
@@ -387,8 +388,9 @@ No board state was recorded for this sprint.
 
 **Retrospective**
 
-> [!CAUTION]
-> To be added. FIXME
+4 items were accepted before the deadline: AI API integration (#25), stay-logged-in fix (#29), Eco Achievements (#5), and Market Study (#28). Managing a Friends List (#6) was implemented but not formally accepted by the deadline.
+
+10 items were not completed. All 4 items carried over from Sprint 1 (#11, #7, #9, #12) remained unfinished, joined by new Sprint 2 items: Eco-Points Verification (#16), Community Leaderboard (#14), Allow Undo (#30), Unit Testing (#26), and the ongoing Readme (#3). The accumulated carry-over from Sprint 1 weighed heavily on Sprint 2 capacity.
 
 ---
 
@@ -424,8 +426,11 @@ No board state was recorded for this sprint.
 
 **Retrospective**
 
-> [!CAUTION]
-> To be added. FIXME
+The sprint cleared the bulk of the backlog accumulated across Sprints 1 and 2, accepting 13 items. The original deadline of May 25 was extended by 4 days to accommodate the volume of carry-over work.
+
+Clan features (#21, #22, #23, #24) were dropped from scope as their implementation was no longer feasible within the project timeline.
+
+Monitor Platform Usage (#10), Unit Testing (#26), and the Splash Screen bug (#27) remain open at sprint end.
 
 ---
 
