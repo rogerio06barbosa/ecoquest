@@ -267,8 +267,7 @@ The system is composed of two main nodes:
 | `video_player` | Onboarding video playback |
 | `mocktail` | Mocking in tests |
 
-> [!CAUTION]
-> A UML deployment diagram will be added here. FIXME
+![Physical Architecture](docs/images/physical_architecture.png)
 
 ### Functional Prototype
 <!--
@@ -279,8 +278,17 @@ In this subsection please describe which feature, or part of it, you have implem
 At this phase, instead of a complete user story, you can simply implement a small part of a feature that demonstrates thay you can use the technology, for example, show a screen with the app credits (name and authors).
 -->
 
-> [!CAUTION]
-> To be filled in as the prototype is developed. FIXME
+The functional prototype was developed during Sprint 1 and validated the core technology decisions before the full feature set was built.
+
+The prototype integrated the three main layers of the stack in a single working vertical slice:
+
+- **Firebase Authentication** — user registration and login working end-to-end, with the authenticated user's name displayed on the dashboard
+- **Cloud Firestore** — user data persisted and retrieved from the database
+- **Flutter UI** — navigation between screens and a working dashboard
+
+The notification system was also prototyped in this phase, with a dedicated test area on the dashboard used to validate local notification delivery before integrating it into the actual goal flow.
+
+![Functional Prototype](docs/images/prototype.png)
 
 ---
 
@@ -399,8 +407,7 @@ The sprint successfully delivered the project's core foundation: authentication,
 
 **End**
 
-> [!CAUTION]
-> Board screenshot to be added. FIXME
+![Sprint 3 scrumboard](docs/images/sprint-3_end.png)
 
 **Completed**
 
@@ -415,23 +422,28 @@ The sprint successfully delivered the project's core foundation: authentication,
 | [#16](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/16) | Eco-Points Verification |
 | [#30](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/30) | Allow Users to Undo Task Completion |
 | [#14](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/14) | Community Leaderboard |
+| [#26](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/26) | Unit Testing |
 | [#9](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/9) | User Onboarding |
 | [#12](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/12) | Notifications |
 | [#11](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/11) | Point Tracking and Metrics |
 | [#7](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/7) | Track Daily and Weekly Eco-Goals Progress |
+| [#3](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/3) | EcoQuest Vision & Readme Documentation *(ongoing across all sprints, completed at sprint end)* |
 
-**Not completed**
+**Closed as out of scope**
 
-> [!CAUTION]
-> To be filled at sprint end. FIXME
+- [#10](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/10) Monitor Platform Usage
+- [#27](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/27) Splash Screen color mismatch and Icon clipping
+- [#22](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/22) Clan Creation & Management
+- [#21](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/21) Clan Structure & XP Logic
+- [#23](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/23) Weekly Clan Quests
+- [#24](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/24) Global Clan Leaderboard
+- [#31](https://github.com/LEIC-ES-2025-26-2LEIC10/T3/issues/31) Define User Roles (Admin, User)
 
 **Retrospective**
 
-The sprint cleared the bulk of the backlog accumulated across Sprints 1 and 2, accepting 13 items.
+The sprint cleared the bulk of the backlog accumulated across Sprints 1 and 2, accepting 14 items including Unit Testing. The original deadline of May 25 was extended by 5 days to accommodate the volume of carry-over work.
 
-Clan features (#21, #22, #23, #24) and user/admin roles (#31) were dropped from scope as their implementation was no longer feasible within the project timeline.
-
-Monitor Platform Usage (#10), Unit Testing (#26), and the Splash Screen bug (#27) remain open at sprint end.
+7 items were closed as out of scope (`wontfix`): Monitor Platform Usage, the Splash Screen bug, user role management, and all 4 clan features, which were no longer feasible within the project timeline.
 
 ---
 
