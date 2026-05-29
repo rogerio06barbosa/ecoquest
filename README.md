@@ -352,7 +352,7 @@ No board state was recorded for this sprint.
 
 **Retrospective**
 
-The sprint successfully delivered the project's core foundation: authentication, database setup, eco-task logging, and the eco-points backend were all accepted before the April 13 deadline.
+The sprint successfully delivered the project's core foundation: authentication, database setup, eco-task logging, and the eco-points backend were all accepted before the April 13<sup>th</sup> deadline.
 
 6 of 11 planned items were not completed. The unfinished items were predominantly UI-facing and integration-heavy features — the progress dashboard (#11, #7), onboarding flow (#9), notifications (#12), and platform monitoring (#10) — which required more groundwork than was available after establishing the backend. These carried into Sprint 2.
 
@@ -426,7 +426,7 @@ The sprint successfully delivered the project's core foundation: authentication,
 
 **Retrospective**
 
-The sprint cleared the bulk of the backlog accumulated across Sprints 1 and 2, accepting 13 items. The original deadline of May 25 was extended by 4 days to accommodate the volume of carry-over work.
+The sprint cleared the bulk of the backlog accumulated across Sprints 1 and 2, accepting 13 items.
 
 Clan features (#21, #22, #23, #24) were dropped from scope as their implementation was no longer feasible within the project timeline.
 
