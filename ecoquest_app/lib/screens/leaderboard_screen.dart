@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/services/leaderboard_service.dart';
 import '../models/services/achievement_service.dart';
+import '../widgets/user_onboarding.dart'; 
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
@@ -32,13 +33,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         entries = await _service.getGlobalLeaderboard(limit: 100);
         _userGlobalRank = await _service.getCurrentUserGlobalRank();
 
-        // Check leaderboard achievements
         if (_userGlobalRank != null && _service.currentUserId != null) {
           final newAchievements = await AchievementService()
               .checkLeaderboardAchievements(
                   _service.currentUserId!, _userGlobalRank!);
 
-          // Show achievement notifications
           if (mounted && newAchievements.isNotEmpty) {
             for (final achievement in newAchievements) {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -61,6 +60,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         setState(() {
           _entries = entries;
           _isLoading = false;
+        });
+        
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          UserOnboarding().continueLeaderboardTutorial(context);
         });
       }
     } catch (e) {
@@ -125,6 +128,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   Widget _buildTypeSelector() {
     return Container(
+      key: UserOnboarding().leaderboardSelectorKey,
       margin: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.grey.shade200,

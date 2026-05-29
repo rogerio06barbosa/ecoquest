@@ -13,6 +13,7 @@ import '../widgets/weekly_goal_dialog.dart';
 import '../widgets/task_proof_sheet.dart';
 import '../models/services/notification_service.dart';
 import '../models/streak_utils.dart';
+import '../widgets/user_onboarding.dart'; 
 
 class EcoTaskPage extends StatefulWidget {
   final bool isOnline;
@@ -354,8 +355,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           SnackBar(
             content: Text(
               missingProof.length == 1
-                  ? '📷 "${missingProof.first.title}" requires proof. Tap the camera icon to upload.'
-                  : '📷 ${missingProof.length} tasks require proof before claiming.',
+                  ? '⚠️ "${missingProof.first.title}" requires proof. Tap the camera icon to upload.'
+                  : '⚠️ ${missingProof.length} tasks require proof before claiming.',
             ),
             backgroundColor: Colors.orange.shade700,
             behavior: SnackBarBehavior.floating,
@@ -443,8 +444,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
           dailyEarnedPoints += earnedPoints;
           weeklyEarnedPoints += earnedPoints;
           lastMessage = bonusEarned > 0
-              ? 'Epic! +$earnedPoints points & a +25 Streak Bonus! 🔥'
-              : 'Well done! +$earnedPoints eco-points earned 🌱';
+              ? 'Epic! +$earnedPoints points & a +25 Streak Bonus! 🎉'
+              : 'Well done! +$earnedPoints eco-points earned 🌍';
           showMessage = true;
           for (final task in tasksToClaim) {
             task.isClaimed = true;
@@ -485,6 +486,120 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     unawaited(checkRefillStatus());
   }
 
+  Future<void> loadUserData() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      setState(() => isLoading = false);
+      return;
+    }
+
+    try {
+      final firestore = FirebaseFirestore.instance;
+
+      List<EcoTask> loadedTasks = await loadTasks();
+
+      if (loadedTasks.isEmpty) {
+        await _refillTasksIfNeeded(0, target: 10);
+        loadedTasks = await loadTasks();
+      }
+
+      final userDoc = await firestore.collection('users').doc(user.uid).get();
+
+      if (mounted) {
+        setState(() {
+          allTasks = loadedTasks;
+          totalPoints = (userDoc.data()?['points'] ?? 0) as int;
+          dailyGoalPoints = (userDoc.data()?['dailyGoal'] ?? 100) as int;
+          weeklyGoalPoints = (userDoc.data()?['weeklyGoal'] ?? 350) as int;
+          isLoading = false;
+        });
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && allTasks.isNotEmpty) {
+            UserOnboarding().continueEcoTasksTutorial(context);
+          }
+        });
+      }
+
+      unawaited(checkRefillStatus());
+    } catch (e) {
+      debugPrint("❌ ERRO REAL NO FIREBASE: $e");
+
+      if (mounted) {
+        setState(() {
+          lastMessage = 'Error loading data';
+          showMessage = true;
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> undoTaskCompletion() async {
+    if (selectedTaskIds.isEmpty) return;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final firestore = FirebaseFirestore.instance;
+    int removedPoints = 0;
+
+    try {
+      final batch = firestore.batch();
+
+      for (final task in allTasks) {
+        if (!selectedTaskIds.contains(task.id)) continue;
+
+        final claimId = '${user.uid}_${task.id}';
+        final claimRef = firestore.collection('claimed_points').doc(claimId);
+        batch.delete(claimRef);
+
+        final taskRef = firestore
+            .collection('users')
+            .doc(user.uid)
+            .collection('eco_tasks')
+            .doc(task.id);
+        batch.update(taskRef, {'isClaimed': false});
+
+        removedPoints += task.points;
+      }
+
+      final userRef = firestore.collection('users').doc(user.uid);
+      await firestore.runTransaction((transaction) async {
+        final userSnap = await transaction.get(userRef);
+        final currentPoints = (userSnap.data()?['points'] ?? 0) as int;
+        transaction.update(userRef, {'points': currentPoints - removedPoints});
+      });
+
+      await batch.commit();
+
+      if (mounted) {
+        setState(() {
+          totalPoints -= removedPoints;
+          dailyEarnedPoints -= removedPoints;
+          weeklyEarnedPoints -= removedPoints;
+
+          lastMessage = 'Tasks unclaimed. -$removedPoints points removed.';
+          showMessage = true;
+
+          for (final task in allTasks) {
+            if (selectedTaskIds.contains(task.id)) {
+              task.isClaimed = false;
+            }
+          }
+          selectedTaskIds.clear();
+        });
+        unawaited(checkRefillStatus());
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          lastMessage = 'Error to undo task completion';
+          showMessage = true;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -509,38 +624,40 @@ class EcoTaskPageState extends State<EcoTaskPage> {
                         itemCount: allTasks.length,
                         itemBuilder: (context, index) {
                           final task = allTasks[index];
-                          return TaskTile(
-                            task: task,
-                            isSelected: selectedTaskIds.contains(task.id),
-                            isClaimed: task.isClaimed,
-                            onTap: () => toggleTaskSelection(task),
-                            onUploadProof:
-                                task.requiresVerification && !task.isClaimed
-                                    ? () {
-                                        final user =
-                                            FirebaseAuth.instance.currentUser;
-                                        if (user == null) return;
-                                        showTaskProofSheet(
-                                          context,
-                                          userId: user.uid,
-                                          taskId: task.id,
-                                          taskTitle: task.title,
-                                          taskDescription: task.description,
-                                          existingProofUrl: task.proofUrl,
-                                          onProofUploaded: (url) {
-                                            if (mounted) {
-                                              setState(() {
-                                                task.proofUrl = url;
-                                                selectedTaskIds
-                                                  ..clear()
-                                                  ..add(task.id);
-                                              });
-                                              claimPoints();
-                                            }
-                                          },
-                                        );
-                                      }
-                                    : null,
+                          return Container(
+                            key: index == 0 ? UserOnboarding().firstTaskKey : null,
+                            child: TaskTile(
+                              task: task,
+                              isSelected: selectedTaskIds.contains(task.id),
+                              isClaimed: task.isClaimed,
+                              onTap: () => toggleTaskSelection(task),
+                              onUploadProof:
+                                  task.requiresVerification && !task.isClaimed
+                                      ? () {
+                                          final user = FirebaseAuth.instance.currentUser;
+                                          if (user == null) return;
+                                          showTaskProofSheet(
+                                            context,
+                                            userId: user.uid,
+                                            taskId: task.id,
+                                            taskTitle: task.title,
+                                            taskDescription: task.description,
+                                            existingProofUrl: task.proofUrl,
+                                            onProofUploaded: (url) {
+                                              if (mounted) {
+                                                setState(() {
+                                                  task.proofUrl = url;
+                                                  selectedTaskIds
+                                                    ..clear()
+                                                    ..add(task.id);
+                                                });
+                                                claimPoints();
+                                              }
+                                            },
+                                          );
+                                        }
+                                      : null,
+                            ),
                           );
                         },
                       ),
@@ -735,49 +852,6 @@ class EcoTaskPageState extends State<EcoTaskPage> {
     );
   }
 
-  Future<void> loadUserData() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      setState(() => isLoading = false);
-      return;
-    }
-
-    try {
-      final firestore = FirebaseFirestore.instance;
-
-      List<EcoTask> loadedTasks = await loadTasks();
-
-      if (loadedTasks.isEmpty) {
-        await _refillTasksIfNeeded(0, target: 10);
-        loadedTasks = await loadTasks();
-      }
-
-      final userDoc = await firestore.collection('users').doc(user.uid).get();
-
-      if (mounted) {
-        setState(() {
-          allTasks = loadedTasks;
-          totalPoints = (userDoc.data()?['points'] ?? 0) as int;
-          dailyGoalPoints = (userDoc.data()?['dailyGoal'] ?? 100) as int;
-          weeklyGoalPoints = (userDoc.data()?['weeklyGoal'] ?? 350) as int;
-          isLoading = false;
-        });
-      }
-
-      unawaited(checkRefillStatus());
-    } catch (e) {
-      debugPrint("🔥 ERRO REAL NO FIREBASE: $e");
-
-      if (mounted) {
-        setState(() {
-          lastMessage = 'Error loading data';
-          showMessage = true;
-          isLoading = false;
-        });
-      }
-    }
-  }
-
   Widget _buildRefillButton() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -843,71 +917,6 @@ class EcoTaskPageState extends State<EcoTaskPage> {
         ],
       ),
     );
-  }
-
-  Future<void> undoTaskCompletion() async {
-    if (selectedTaskIds.isEmpty) return;
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
-
-    final firestore = FirebaseFirestore.instance;
-    int removedPoints = 0;
-
-    try {
-      final batch = firestore.batch();
-
-      for (final task in allTasks) {
-        if (!selectedTaskIds.contains(task.id)) continue;
-
-        final claimId = '${user.uid}_${task.id}';
-        final claimRef = firestore.collection('claimed_points').doc(claimId);
-        batch.delete(claimRef);
-
-        final taskRef = firestore
-            .collection('users')
-            .doc(user.uid)
-            .collection('eco_tasks')
-            .doc(task.id);
-        batch.update(taskRef, {'isClaimed': false});
-
-        removedPoints += task.points;
-      }
-
-      final userRef = firestore.collection('users').doc(user.uid);
-      await firestore.runTransaction((transaction) async {
-        final userSnap = await transaction.get(userRef);
-        final currentPoints = (userSnap.data()?['points'] ?? 0) as int;
-        transaction.update(userRef, {'points': currentPoints - removedPoints});
-      });
-
-      await batch.commit();
-
-      if (mounted) {
-        setState(() {
-          totalPoints -= removedPoints;
-          dailyEarnedPoints -= removedPoints;
-          weeklyEarnedPoints -= removedPoints;
-
-          lastMessage = 'Tasks unclaimed. -$removedPoints points removed.';
-          showMessage = true;
-
-          for (final task in allTasks) {
-            if (selectedTaskIds.contains(task.id)) {
-              task.isClaimed = false;
-            }
-          }
-          selectedTaskIds.clear();
-        });
-        unawaited(checkRefillStatus());
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          lastMessage = 'Error to undo task completion';
-          showMessage = true;
-        });
-      }
-    }
   }
 
   Widget _buildClaimButton() {
