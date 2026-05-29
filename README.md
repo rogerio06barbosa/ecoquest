@@ -22,6 +22,7 @@ It is organised by the following activities:
   - [Sprint 2](#sprint-2)
   - [Sprint 3](#sprint-3)
   - [Final Release](#final-release)
+- [AI](#ai)
 - [Happiness Meter](#happiness-meter)
 
 Contributions are currently expected to be made exclusively by the initial team, but we may open them to the community after the course ends — in all areas: requirements, technologies, development, experimentation, testing, etc.
@@ -436,6 +437,15 @@ Monitor Platform Usage (#10), Unit Testing (#26), and the Splash Screen bug (#27
 
 ### Final Release
 
+
+---
+
+## AI
+
+Throughout the project, AI tools were used to assist with code generation. Issues where AI assistance was involved are tagged with the `Mr. AI` label on the ScrumBoard.
+
+The team was responsible for all product decisions: requirements gathering, feature design, architecture, and the full backend implementation were done without AI. 
+AI was used as a coding tool — given a clear specification of what was needed, it generated large parts of the Flutter code. All generated code was reviewed, tested, and integrated by the team.
 
 ---
 
