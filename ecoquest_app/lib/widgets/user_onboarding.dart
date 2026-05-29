@@ -10,7 +10,7 @@ class UserOnboarding {
   final GlobalKey profileKey = GlobalKey();
   final GlobalKey statsKey = GlobalKey();
   final GlobalKey quizKey = GlobalKey();
-  
+
   final GlobalKey ecoTasksKey = GlobalKey();
   final GlobalKey achievementsDashKey = GlobalKey();
   final GlobalKey leaderboardDashKey = GlobalKey();
@@ -27,7 +27,8 @@ class UserOnboarding {
   String? _currentUserId;
   final Set<String> _completedScreens = {};
 
-  void checkAndShowDashboardTutorial(BuildContext context, bool hasSeenGuide, String userId) {
+  void checkAndShowDashboardTutorial(
+      BuildContext context, bool hasSeenGuide, String userId) {
     if (!hasSeenGuide && !isTutorialActive && context.mounted) {
       isTutorialActive = true;
       _currentUserId = userId;
@@ -63,41 +64,55 @@ class UserOnboarding {
     List<TargetFocus> targets = [];
 
     if (_completedScreens.contains('friends')) {
-      targets = [_buildResumeTarget(
-        identify: "tutorial_completed",
-        key: profileKey, 
-        title: "All Set! 🎉",
-        subtitle: "Congratulations! You've completed the onboarding tour. You're now ready to crush your eco-goals and compete with your friends.",
-        buttonText: "Start Playing!", 
-        onButtonPressed: () {
-          isTutorialActive = false;
-          _saveGuideProgressToFirestore();
-        }
-      )];
-    } else if (_completedScreens.contains('leaderboard') && !_completedScreens.contains('friends')) {
-      targets = [_buildResumeTarget(
-        identify: "next_friends",
-        key: friendsDashKey,
-        title: "Connect with Friends!",
-        subtitle: "Finally, let's open the Friends panel to finish your setup and prepare for challenges.",
-        align: ContentAlign.top, 
-      )];
-    } else if (_completedScreens.contains('achievements') && !_completedScreens.contains('leaderboard')) {
-      targets = [_buildResumeTarget(
-        identify: "next_leaderboard",
-        key: leaderboardDashKey,
-        title: "Check the Rankings!",
-        subtitle: "You're doing great. Let's see where you stand globally on the Leaderboard.",
-        align: ContentAlign.top, 
-      )];
-    } else if (_completedScreens.contains('eco_tasks') && !_completedScreens.contains('achievements')) {
-      targets = [_buildResumeTarget(
-        identify: "next_achievements",
-        key: achievementsDashKey,
-        title: "Next Step: Achievements!",
-        subtitle: "Awesome job completing your tasks! Now let's explore your unlocked rewards and achievements.",
-        align: ContentAlign.top, 
-      )];
+      targets = [
+        _buildResumeTarget(
+            identify: "tutorial_completed",
+            key: profileKey,
+            title: "All Set! 🎉",
+            subtitle:
+                "Congratulations! You've completed the onboarding tour. You're now ready to crush your eco-goals and compete with your friends.",
+            buttonText: "Start Playing!",
+            onButtonPressed: () {
+              isTutorialActive = false;
+              _saveGuideProgressToFirestore();
+            })
+      ];
+    } else if (_completedScreens.contains('leaderboard') &&
+        !_completedScreens.contains('friends')) {
+      targets = [
+        _buildResumeTarget(
+          identify: "next_friends",
+          key: friendsDashKey,
+          title: "Connect with Friends!",
+          subtitle:
+              "Finally, let's open the Friends panel to finish your setup and prepare for challenges.",
+          align: ContentAlign.top,
+        )
+      ];
+    } else if (_completedScreens.contains('achievements') &&
+        !_completedScreens.contains('leaderboard')) {
+      targets = [
+        _buildResumeTarget(
+          identify: "next_leaderboard",
+          key: leaderboardDashKey,
+          title: "Check the Rankings!",
+          subtitle:
+              "You're doing great. Let's see where you stand globally on the Leaderboard.",
+          align: ContentAlign.top,
+        )
+      ];
+    } else if (_completedScreens.contains('eco_tasks') &&
+        !_completedScreens.contains('achievements')) {
+      targets = [
+        _buildResumeTarget(
+          identify: "next_achievements",
+          key: achievementsDashKey,
+          title: "Next Step: Achievements!",
+          subtitle:
+              "Awesome job completing your tasks! Now let's explore your unlocked rewards and achievements.",
+          align: ContentAlign.top,
+        )
+      ];
     }
 
     if (targets.isNotEmpty) {
@@ -112,9 +127,9 @@ class UserOnboarding {
   }
 
   TargetFocus _buildResumeTarget({
-    required String identify, 
-    required GlobalKey key, 
-    required String title, 
+    required String identify,
+    required GlobalKey key,
+    required String title,
     required String subtitle,
     String buttonText = "Got it!",
     VoidCallback? onButtonPressed,
@@ -131,15 +146,22 @@ class UserOnboarding {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(title, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+              Text(title,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold)),
               const SizedBox(height: 10),
-              Text(subtitle, style: const TextStyle(color: Colors.white, fontSize: 18)),
+              Text(subtitle,
+                  style: const TextStyle(color: Colors.white, fontSize: 18)),
               Padding(
                 padding: const EdgeInsets.only(top: 15.0),
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF005088)),
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: const Color(0xFF005088)),
                     onPressed: () {
                       controller.next();
                       if (onButtonPressed != null) onButtonPressed();
@@ -157,25 +179,30 @@ class UserOnboarding {
 
   void continueEcoTasksTutorial(BuildContext context) {
     if (!isTutorialActive || _completedScreens.contains('eco_tasks')) return;
-    _safeShowTutorial(context, 'eco_tasks', firstTaskKey, _getEcoTasksTargets());
+    _safeShowTutorial(
+        context, 'eco_tasks', firstTaskKey, _getEcoTasksTargets());
   }
 
   void continueAchievementsTutorial(BuildContext context) {
     if (!isTutorialActive || _completedScreens.contains('achievements')) return;
-    _safeShowTutorial(context, 'achievements', achievementFirstCardKey, _getAchievementsTargets());
+    _safeShowTutorial(context, 'achievements', achievementFirstCardKey,
+        _getAchievementsTargets());
   }
 
   void continueLeaderboardTutorial(BuildContext context) {
     if (!isTutorialActive || _completedScreens.contains('leaderboard')) return;
-    _safeShowTutorial(context, 'leaderboard', leaderboardSelectorKey, _getLeaderboardTargets());
+    _safeShowTutorial(context, 'leaderboard', leaderboardSelectorKey,
+        _getLeaderboardTargets());
   }
 
   void continueFriendsTutorial(BuildContext context) {
     if (!isTutorialActive || _completedScreens.contains('friends')) return;
-    _safeShowTutorial(context, 'friends', friendsAddButtonKey, _getFriendsTargets());
+    _safeShowTutorial(
+        context, 'friends', friendsAddButtonKey, _getFriendsTargets());
   }
 
-  void _safeShowTutorial(BuildContext context, String screenKey, GlobalKey targetKey, List<TargetFocus> targets) {
+  void _safeShowTutorial(BuildContext context, String screenKey,
+      GlobalKey targetKey, List<TargetFocus> targets) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       void trigger() {
         if (context.mounted && targetKey.currentContext != null) {
@@ -183,6 +210,7 @@ class UserOnboarding {
           _showScreenTutorial(context, targets);
         }
       }
+
       if (targetKey.currentContext != null) {
         trigger();
       } else {
@@ -198,7 +226,7 @@ class UserOnboarding {
       hideSkip: true,
       paddingFocus: 10,
       opacityShadow: 0.9,
-      onFinish: () => debugPrint("Sub-screen tutorial finished"), 
+      onFinish: () => debugPrint("Sub-screen tutorial finished"),
       onSkip: () {
         _skipAllTutorials();
         return true;
@@ -209,7 +237,10 @@ class UserOnboarding {
   Future<void> _saveGuideProgressToFirestore() async {
     if (_currentUserId != null) {
       try {
-        await FirebaseFirestore.instance.collection('users').doc(_currentUserId).update({
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(_currentUserId)
+            .update({
           'has_seen_guide': true,
         });
         debugPrint("Progresso do Onboarding guardado com sucesso no Firebase!");
@@ -221,11 +252,13 @@ class UserOnboarding {
 
   void _skipAllTutorials() {
     isTutorialActive = false;
-    _completedScreens.addAll(['eco_tasks', 'achievements', 'leaderboard', 'friends']);
+    _completedScreens
+        .addAll(['eco_tasks', 'achievements', 'leaderboard', 'friends']);
     _saveGuideProgressToFirestore();
   }
 
-  Widget _buildTutorialControls(TutorialCoachMarkController controller, {bool isLast = false}) {
+  Widget _buildTutorialControls(TutorialCoachMarkController controller,
+      {bool isLast = false}) {
     return Padding(
       padding: const EdgeInsets.only(top: 20.0),
       child: Row(
@@ -233,10 +266,13 @@ class UserOnboarding {
         children: [
           TextButton(
             onPressed: () => controller.skip(),
-            child: const Text("Skip Tutorial", style: TextStyle(color: Colors.white70)),
+            child: const Text("Skip Tutorial",
+                style: TextStyle(color: Colors.white70)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF005088)),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: const Color(0xFF005088)),
             onPressed: () => controller.next(),
             child: Text(isLast ? "Got it!" : "Next Step"),
           ),
@@ -258,9 +294,15 @@ class UserOnboarding {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text("Your Profile", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                const Text("Your Profile",
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
-                const Text("Here you can customize your avatar and check your profile progress.", style: TextStyle(color: Colors.white, fontSize: 18)),
+                const Text(
+                    "Here you can customize your avatar and check your profile progress.",
+                    style: TextStyle(color: Colors.white, fontSize: 18)),
                 _buildTutorialControls(controller),
               ],
             ),
@@ -279,9 +321,15 @@ class UserOnboarding {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text("Your Performance", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                const Text("Your Performance",
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
-                const Text("Monitor your active daily streak and accumulated experience points here.", style: TextStyle(color: Colors.white, fontSize: 18)),
+                const Text(
+                    "Monitor your active daily streak and accumulated experience points here.",
+                    style: TextStyle(color: Colors.white, fontSize: 18)),
                 _buildTutorialControls(controller),
               ],
             ),
@@ -300,9 +348,15 @@ class UserOnboarding {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text("Weekly Activity", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                const Text("Weekly Activity",
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
-                const Text("Track your daily consistency throughout the week. Complete your missions to keep the logs active!", style: TextStyle(color: Colors.white, fontSize: 18)),
+                const Text(
+                    "Track your daily consistency throughout the week. Complete your missions to keep the logs active!",
+                    style: TextStyle(color: Colors.white, fontSize: 18)),
                 _buildTutorialControls(controller),
               ],
             ),
@@ -321,9 +375,15 @@ class UserOnboarding {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text("Daily Eco Quiz", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                const Text("Daily Eco Quiz",
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
-                const Text("Answer eco-questions to validate knowledge and claim extra scores.", style: TextStyle(color: Colors.white, fontSize: 18)),
+                const Text(
+                    "Answer eco-questions to validate knowledge and claim extra scores.",
+                    style: TextStyle(color: Colors.white, fontSize: 18)),
                 _buildTutorialControls(controller),
               ],
             ),
@@ -342,10 +402,16 @@ class UserOnboarding {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text("Let's Get to Work!", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                const Text("Let's Get to Work!",
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
-                const Text("Click on Daily Eco-Tasks to start your journey. The guide will continue dynamically!", style: TextStyle(color: Colors.white, fontSize: 18)),
-                _buildTutorialControls(controller, isLast: true), 
+                const Text(
+                    "Click on Daily Eco-Tasks to start your journey. The guide will continue dynamically!",
+                    style: TextStyle(color: Colors.white, fontSize: 18)),
+                _buildTutorialControls(controller, isLast: true),
               ],
             ),
           ),
@@ -354,29 +420,110 @@ class UserOnboarding {
     ];
   }
 
-  List<TargetFocus> _getEcoTasksTargets() => [TargetFocus(identify: "first_eco_task", keyTarget: firstTaskKey, shape: ShapeLightFocus.RRect, contents: [TargetContent(align: ContentAlign.bottom, builder: (context, controller) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [const Text("Your Daily Missions", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)), const SizedBox(height: 10), const Text("Select tasks you've completed today to build your streak. Tap, then hit 'Claim Points'!", style: TextStyle(color: Colors.white, fontSize: 18)), _buildTutorialControls(controller, isLast: true)]))])];
-  List<TargetFocus> _getAchievementsTargets() => [TargetFocus(identify: "first_achievement", keyTarget: achievementFirstCardKey, shape: ShapeLightFocus.RRect, contents: [TargetContent(align: ContentAlign.bottom, builder: (context, controller) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [const Text("Your Trophies", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)), const SizedBox(height: 10), const Text("Here you can see all your unlocked achievements and what you need to do to unlock the rest!", style: TextStyle(color: Colors.white, fontSize: 18)), _buildTutorialControls(controller, isLast: true)]))])];
-  List<TargetFocus> _getLeaderboardTargets() => [TargetFocus(identify: "leaderboard_selector", keyTarget: leaderboardSelectorKey, shape: ShapeLightFocus.RRect, contents: [TargetContent(align: ContentAlign.bottom, builder: (context, controller) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [const Text("Global vs Friends", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)), const SizedBox(height: 10), const Text("Toggle here to see how you rank against the whole world, or just against your closest friends.", style: TextStyle(color: Colors.white, fontSize: 18)), _buildTutorialControls(controller, isLast: true)]))])];
-  
+  List<TargetFocus> _getEcoTasksTargets() => [
+        TargetFocus(
+            identify: "first_eco_task",
+            keyTarget: firstTaskKey,
+            shape: ShapeLightFocus.RRect,
+            contents: [
+              TargetContent(
+                  align: ContentAlign.bottom,
+                  builder: (context, controller) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text("Your Daily Missions",
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 10),
+                            const Text(
+                                "Select tasks you've completed today to build your streak. Tap, then hit 'Claim Points'!",
+                                style: TextStyle(
+                                    color: Colors.white, fontSize: 18)),
+                            _buildTutorialControls(controller, isLast: true)
+                          ]))
+            ])
+      ];
+  List<TargetFocus> _getAchievementsTargets() => [
+        TargetFocus(
+            identify: "first_achievement",
+            keyTarget: achievementFirstCardKey,
+            shape: ShapeLightFocus.RRect,
+            contents: [
+              TargetContent(
+                  align: ContentAlign.bottom,
+                  builder: (context, controller) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text("Your Trophies",
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 10),
+                            const Text(
+                                "Here you can see all your unlocked achievements and what you need to do to unlock the rest!",
+                                style: TextStyle(
+                                    color: Colors.white, fontSize: 18)),
+                            _buildTutorialControls(controller, isLast: true)
+                          ]))
+            ])
+      ];
+  List<TargetFocus> _getLeaderboardTargets() => [
+        TargetFocus(
+            identify: "leaderboard_selector",
+            keyTarget: leaderboardSelectorKey,
+            shape: ShapeLightFocus.RRect,
+            contents: [
+              TargetContent(
+                  align: ContentAlign.bottom,
+                  builder: (context, controller) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text("Global vs Friends",
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 10),
+                            const Text(
+                                "Toggle here to see how you rank against the whole world, or just against your closest friends.",
+                                style: TextStyle(
+                                    color: Colors.white, fontSize: 18)),
+                            _buildTutorialControls(controller, isLast: true)
+                          ]))
+            ])
+      ];
+
   List<TargetFocus> _getFriendsTargets() {
     return [
       TargetFocus(
         identify: "friends_add",
         keyTarget: friendsAddButtonKey,
         shape: ShapeLightFocus.RRect,
-        radius: 24, 
-        paddingFocus: 14,              
+        radius: 24,
+        paddingFocus: 14,
         contents: [
           TargetContent(
-            align: ContentAlign.top, 
-            builder: (context, controller) => SingleChildScrollView( 
+            align: ContentAlign.top,
+            builder: (context, controller) => SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text("Grow Your Network", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                  const Text("Grow Your Network",
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold)),
                   const SizedBox(height: 10),
-                  const Text("Tap here to search for other eco-warriors and send them a friend request.", style: TextStyle(color: Colors.white, fontSize: 18)),
+                  const Text(
+                      "Tap here to search for other eco-warriors and send them a friend request.",
+                      style: TextStyle(color: Colors.white, fontSize: 18)),
                   _buildTutorialControls(controller),
                 ],
               ),
@@ -391,15 +538,21 @@ class UserOnboarding {
         paddingFocus: 12,
         contents: [
           TargetContent(
-            align: ContentAlign.bottom, 
+            align: ContentAlign.bottom,
             builder: (context, controller) => SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text("Check Your Inbox", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+                  const Text("Check Your Inbox",
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold)),
                   const SizedBox(height: 10),
-                  const Text("When someone adds you, their request will appear right here. Accept them to start competing together!", style: TextStyle(color: Colors.white, fontSize: 18)),
+                  const Text(
+                      "When someone adds you, their request will appear right here. Accept them to start competing together!",
+                      style: TextStyle(color: Colors.white, fontSize: 18)),
                   _buildTutorialControls(controller, isLast: true),
                 ],
               ),
@@ -409,4 +562,4 @@ class UserOnboarding {
       ),
     ];
   }
-}  
+}

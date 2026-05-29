@@ -50,7 +50,10 @@ void main() {
       int calls = 0;
       final service = AIService(
         db: fakeFirestore,
-        generate: (_) async { calls++; return '[]'; },
+        generate: (_) async {
+          calls++;
+          return '[]';
+        },
       );
 
       await service.generateTasks(count: 5);
@@ -83,8 +86,7 @@ void main() {
 
   group('refreshGlobalTaskPool', () {
     test('returns true and writes tasks to Firestore for valid JSON', () async {
-      const json =
-          '[{"title": "Recycle", "description": "Sort your waste"}]';
+      const json = '[{"title": "Recycle", "description": "Sort your waste"}]';
       final service = _makeService(fakeFirestore, response: json);
 
       final result = await service.refreshGlobalTaskPool(1);
@@ -149,8 +151,10 @@ void main() {
 
       await service.refreshGlobalTaskPool(1);
 
-      final data =
-          (await fakeFirestore.collection('tasks_pool').get()).docs.first.data();
+      final data = (await fakeFirestore.collection('tasks_pool').get())
+          .docs
+          .first
+          .data();
       expect(data.containsKey('topic'), true);
       expect(data.containsKey('randomToken'), true);
     });
@@ -178,8 +182,7 @@ void main() {
       final result = await service.refreshGlobalQuestionPool(1);
 
       expect(result, true);
-      final snapshot =
-          await fakeFirestore.collection('questions_pool').get();
+      final snapshot = await fakeFirestore.collection('questions_pool').get();
       expect(snapshot.docs.length, 1);
       expect(snapshot.docs.first.data()['question'], 'Why recycle?');
     });
@@ -190,8 +193,7 @@ void main() {
 
       await service.refreshGlobalQuestionPool(1);
 
-      final snapshot =
-          await fakeFirestore.collection('questions_pool').get();
+      final snapshot = await fakeFirestore.collection('questions_pool').get();
       expect(snapshot.docs.length, 0);
     });
 

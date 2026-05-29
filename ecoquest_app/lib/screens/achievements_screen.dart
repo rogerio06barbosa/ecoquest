@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../models/services/achievement_service.dart';
 import '../models/achievement_model.dart';
 import '../widgets/achievement_card.dart';
-import '../widgets/user_onboarding.dart'; 
+import '../widgets/user_onboarding.dart';
 
 class AchievementsScreen extends StatelessWidget {
   const AchievementsScreen({super.key});
@@ -57,7 +57,9 @@ class AchievementsScreen extends StatelessWidget {
               final progress = items[index]['progress'] as int;
 
               return Container(
-                key: index == 0 ? UserOnboarding().achievementFirstCardKey : null,
+                key: index == 0
+                    ? UserOnboarding().achievementFirstCardKey
+                    : null,
                 child: AchievementCard(
                   achievement: achievement,
                   isUnlocked: isUnlocked,

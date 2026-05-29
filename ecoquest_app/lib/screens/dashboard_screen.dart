@@ -53,7 +53,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final lastTimestamp = data['lastTaskDate'] as Timestamp?;
     final lastDate = lastTimestamp?.toDate().toUtc();
 
-    if (shouldResetStreak(lastTaskDate: lastDate, now: DateTime.now().toUtc())) {
+    if (shouldResetStreak(
+        lastTaskDate: lastDate, now: DateTime.now().toUtc())) {
       await userRef.update({'currentStreak': 0});
     }
   }
@@ -97,7 +98,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Navigator.pop(dialogContext);
                 UserOnboarding().forceRestartTutorial(context, uid);
               },
-              child: const Text('Yes', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: const Text('Yes',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         );
@@ -133,8 +135,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               UserOnboarding().resumeDashboardTutorial(context);
             } else {
               UserOnboarding().checkAndShowDashboardTutorial(
-                context, 
-                userData.hasSeenGuide, 
+                context,
+                userData.hasSeenGuide,
                 userData.uid,
               );
             }
@@ -145,7 +147,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           appBar: PreferredSize(
             preferredSize: const Size.fromHeight(65.0),
             child: AppBar(
-              title: const Text('EcoQuest Dashboard', style: TextStyle(fontSize: 21)),
+              title: const Text('EcoQuest Dashboard',
+                  style: TextStyle(fontSize: 21)),
               centerTitle: true,
               backgroundColor: Colors.white,
               scrolledUnderElevation: 0,
@@ -400,8 +403,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           style: ElevatedButton.styleFrom(
             backgroundColor: color,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
           ),
           onPressed: () async {
             await Navigator.pushNamed(context, route);

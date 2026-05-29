@@ -31,7 +31,9 @@ int calculateStreakBonus({
   required List<String> completedDates,
   required String todayStr,
 }) {
-  if (newStreak > 0 && newStreak % 10 == 0 && !completedDates.contains(todayStr)) {
+  if (newStreak > 0 &&
+      newStreak % 10 == 0 &&
+      !completedDates.contains(todayStr)) {
     return 25;
   }
   return 0;

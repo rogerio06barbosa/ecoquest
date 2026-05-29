@@ -38,7 +38,9 @@ void main() {
       );
     });
 
-    test('returns 1 when there is no previous task date even with existing streak', () {
+    test(
+        'returns 1 when there is no previous task date even with existing streak',
+        () {
       expect(
         calculateNewStreak(currentStreak: 5, lastTaskDate: null, now: today),
         1,
@@ -47,14 +49,16 @@ void main() {
 
     test('increments streak when last task was yesterday', () {
       expect(
-        calculateNewStreak(currentStreak: 3, lastTaskDate: yesterday, now: today),
+        calculateNewStreak(
+            currentStreak: 3, lastTaskDate: yesterday, now: today),
         4,
       );
     });
 
     test('resets streak to 1 when last task was 2 days ago', () {
       expect(
-        calculateNewStreak(currentStreak: 7, lastTaskDate: twoDaysAgo, now: today),
+        calculateNewStreak(
+            currentStreak: 7, lastTaskDate: twoDaysAgo, now: today),
         1,
       );
     });
@@ -62,7 +66,8 @@ void main() {
     test('resets streak to 1 when gap is larger than 2 days', () {
       final longAgo = DateTime.utc(2025, 5, 1);
       expect(
-        calculateNewStreak(currentStreak: 10, lastTaskDate: longAgo, now: today),
+        calculateNewStreak(
+            currentStreak: 10, lastTaskDate: longAgo, now: today),
         1,
       );
     });
@@ -85,30 +90,35 @@ void main() {
   group('calculateStreakBonus', () {
     final todayStr = '2025-05-29';
 
-    test('returns 25 when streak is a multiple of 10 and today not claimed', () {
+    test('returns 25 when streak is a multiple of 10 and today not claimed',
+        () {
       expect(
-        calculateStreakBonus(newStreak: 10, completedDates: [], todayStr: todayStr),
+        calculateStreakBonus(
+            newStreak: 10, completedDates: [], todayStr: todayStr),
         25,
       );
     });
 
     test('returns 25 for streak 20', () {
       expect(
-        calculateStreakBonus(newStreak: 20, completedDates: [], todayStr: todayStr),
+        calculateStreakBonus(
+            newStreak: 20, completedDates: [], todayStr: todayStr),
         25,
       );
     });
 
     test('returns 0 when streak is not a multiple of 10', () {
       expect(
-        calculateStreakBonus(newStreak: 7, completedDates: [], todayStr: todayStr),
+        calculateStreakBonus(
+            newStreak: 7, completedDates: [], todayStr: todayStr),
         0,
       );
     });
 
     test('returns 0 when streak is 0', () {
       expect(
-        calculateStreakBonus(newStreak: 0, completedDates: [], todayStr: todayStr),
+        calculateStreakBonus(
+            newStreak: 0, completedDates: [], todayStr: todayStr),
         0,
       );
     });
@@ -124,7 +134,9 @@ void main() {
       );
     });
 
-    test('returns 25 when streak is multiple of 10 and other dates exist but not today', () {
+    test(
+        'returns 25 when streak is multiple of 10 and other dates exist but not today',
+        () {
       expect(
         calculateStreakBonus(
           newStreak: 30,

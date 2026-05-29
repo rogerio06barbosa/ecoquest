@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/services/leaderboard_service.dart';
 import '../models/services/achievement_service.dart';
-import '../widgets/user_onboarding.dart'; 
+import '../widgets/user_onboarding.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
@@ -61,7 +61,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           _entries = entries;
           _isLoading = false;
         });
-        
+
         WidgetsBinding.instance.addPostFrameCallback((_) {
           UserOnboarding().continueLeaderboardTutorial(context);
         });

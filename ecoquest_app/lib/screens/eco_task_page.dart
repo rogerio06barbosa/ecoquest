@@ -13,7 +13,7 @@ import '../widgets/weekly_goal_dialog.dart';
 import '../widgets/task_proof_sheet.dart';
 import '../models/services/notification_service.dart';
 import '../models/streak_utils.dart';
-import '../widgets/user_onboarding.dart'; 
+import '../widgets/user_onboarding.dart';
 
 class EcoTaskPage extends StatefulWidget {
   final bool isOnline;
@@ -625,7 +625,9 @@ class EcoTaskPageState extends State<EcoTaskPage> {
                         itemBuilder: (context, index) {
                           final task = allTasks[index];
                           return Container(
-                            key: index == 0 ? UserOnboarding().firstTaskKey : null,
+                            key: index == 0
+                                ? UserOnboarding().firstTaskKey
+                                : null,
                             child: TaskTile(
                               task: task,
                               isSelected: selectedTaskIds.contains(task.id),
@@ -634,7 +636,8 @@ class EcoTaskPageState extends State<EcoTaskPage> {
                               onUploadProof:
                                   task.requiresVerification && !task.isClaimed
                                       ? () {
-                                          final user = FirebaseAuth.instance.currentUser;
+                                          final user =
+                                              FirebaseAuth.instance.currentUser;
                                           if (user == null) return;
                                           showTaskProofSheet(
                                             context,

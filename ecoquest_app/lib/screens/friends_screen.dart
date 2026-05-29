@@ -5,7 +5,7 @@ import '../models/friend_request_model.dart';
 import '../models/services/friends_service.dart';
 import '../widgets/profile_avatar.dart';
 import '../models/services/achievement_service.dart';
-import '../widgets/user_onboarding.dart'; 
+import '../widgets/user_onboarding.dart';
 
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key});
@@ -153,7 +153,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
             centerTitle: true,
             actions: [
               Stack(
-                key: UserOnboarding().friendsRequestsKey, 
+                key: UserOnboarding().friendsRequestsKey,
                 clipBehavior: Clip.none,
                 children: [
                   IconButton(
@@ -190,7 +190,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
-            key: UserOnboarding().friendsAddButtonKey, 
+            key: UserOnboarding().friendsAddButtonKey,
             onPressed: _openAddFriendSheet,
             backgroundColor: _green,
             foregroundColor: Colors.white,
